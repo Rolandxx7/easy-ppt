@@ -75,6 +75,11 @@ the page-by-page manuscript first.
 
 ## Workflow
 
+The manuscript intake uses plain language and existing materials first. Ask only
+for essential gaps, normally one or two short questions to start, then draft the
+complete page content for a single review. Users can request changes in chat;
+knowledge of AI prompts or Markdown files is not required.
+
 | Step | Output | Gate |
 |---|---|---|
 | 1 Slide-by-slide manuscript | title, lead, and body per slide; editable HTML review page | user confirms `outline.md` |

@@ -6,46 +6,61 @@ page-by-page manuscript**. The skill's job is to help elicit, organize, and writ
 manuscript. An existing PPT or user-written slide copy is optional input, not a
 prerequisite.
 
+## Keep the interaction simple
+
+Assume the user knows their topic, not AI workflows or slide-writing methods.
+Call the deliverable “每页要放的文字” or “逐页内容草稿”. The agent owns outlining,
+narrative structure and file formats; do not ask the user to provide `outline.md`,
+a prompt, a narrative spine, or a finished manuscript. Accept rough notes and files.
+Explain the review fields once if useful: 标题是这一页讲什么，导语是一句话重点，正文是具体内容。
+
+Use existing conversation and materials first. When information is sufficient,
+draft immediately. When it is not, normally ask one or two short, easy questions
+in the first exchange, focused on what changes the actual content. This is a
+restraint guideline, not a reason to skip an indispensable fact. Avoid multi-part
+questions that hide a long questionnaire. Recommend routine choices such as page
+count and order, briefly stating the assumption alongside the draft; do not make
+each choice a separate approval gate. Never assume personal achievements, company
+results or numbers.
+
+For example, if all the user says is “帮我做一个面试 PPT”, start with:
+“是面试什么岗位？有简历或项目介绍的话直接发来，我来整理每页内容；没有材料也可以简单说说你的经历。”
+After reading a resume, ask only for an important missing fact, such as their role
+in the strongest relevant project. Do not automatically request company, format,
+2–4 projects, every action, every metric, page count and timing all at once.
+If the user has nothing written down, invite one relevant experience in their own
+words, organize it first, and follow up only where accuracy requires it.
+
 ## Intake and synthesis
 
-1. **Start from what the user said.** Identify the topic, purpose, speaker, audience,
-   occasion, required content, expected presentation time/page count, and available
-   materials. Use files and prior context already supplied; don't ask again for facts
-   they already gave.
-2. **Extract relevant source materials.** For `.pptx`, `.docx`, `.pdf`, `.md`, `.txt`,
-   and `.html`, run `scripts/extract_materials.py` to create a page-aware
-   `materials.md`. Treat old decks as evidence and context; retain their page order
-   only when the user asks for it. For scanned/image-only documents, use OCR or visual
-   transcription if available and disclose anything that cannot be read.
-3. **If context is missing, guide the user to supply raw information.** Ask a compact
-   set of targeted questions for only the gaps that affect the story. Invite rough
-   notes, examples, figures, links, or attachments; do not ask the user to write
-   finished slide copy. If the user has no materials, explicitly ask for the minimum
-   source facts needed to make a credible deck. Label any research needed to fill
-   general/background evidence separately from personal or company facts.
-4. **Tailor the questions to the task.** For an interview deck, ask about the target
-   role/company and interview format; the candidate's relevant experience; 2–4
-   projects or achievements; the candidate's own role, actions, and verifiable
-   outcomes; and any confidentiality or required-section constraints. For other
-   tasks, ask about the equivalent audience, decision, evidence, and constraints.
-   Bundle essential questions so the user can answer in bullets or attach materials.
-5. **Synthesize the argument and draft.** Decide the narrative spine and useful page
-   count from the goal, audience, time, and evidence. Write `outline.md` with exactly
-   three fields per page: `标题`, `导语`, and `正文`. Do not add separate source,
-   pending-question, note, or approval fields. Keep research provenance and unresolved
-   questions in `materials.md` or the conversation; ask about essential gaps before
-   finalizing, and never invent facts.
-6. **Render the review artifact.** Use the fixed template in
-   [文稿审阅页](outline-review.md) and run `scripts/render_outline_review.py` on
-   `<主题>/outline.md`. Give the user the generated `outline-review.html` link. They
-   can edit the three fields in the browser and download a revised `outline.md`.
-7. **Apply feedback and confirm.** Incorporate the returned file or conversational
-   edits, regenerate the review page when needed, and proceed to style only when the
-   user confirms the manuscript.
-
-For interview presentations, distinguish the candidate's contribution from team
-results. If an achievement lacks a metric, use a concrete deliverable, decision, or
-observed change only when supported; otherwise mark the evidence gap for the user.
+1. **Read before asking.** Infer the topic, purpose, audience and useful structure
+   from what is already available. These are the agent's planning dimensions,
+   not a checklist to send to the user.
+2. **Extract source materials.** For `.pptx`, `.docx`, `.pdf`, `.md`, `.txt`, and
+   `.html`, use `scripts/extract_materials.py` to save `materials.md`. Use OCR or
+   visual transcription for scans when available, and disclose unreadable content.
+   Treat old decks as evidence; preserve their page order when requested.
+3. **Resolve the minimum essential gaps.** Ask a short question when a fact is
+   indispensable. Otherwise write around an unsupported claim, use a supported
+   qualitative result, or omit an optional section. Do not invent facts, embed
+   pending placeholders in the review draft, or repeatedly ask for every possible
+   detail. Background research cannot establish personal or company achievements.
+4. **Draft the full page content.** Choose the narrative and propose a suitable
+   page count. Save `outline.md` with exactly three fields per page: `标题`, `导语`,
+   `正文`. Keep source notes and unresolved research in `materials.md`. Distinguish
+   individual contributions from team results; metrics must have evidence.
+5. **Present one reviewable draft.** Run `scripts/render_outline_review.py` as
+   described in [outline-review.md](outline-review.md). Link it as “查看和修改逐页内容”.
+   Say that the user can simply describe changes in chat. Browser editing and file
+   return are optional conveniences; explain them only as needed. Do not require
+   knowledge of Markdown or AI tools, or separate approval of the chapter skeleton.
+6. **Apply feedback and confirm once at the stage boundary.** The user reviews
+   title, lead and body together, not each page or field in a separate exchange.
+   A response such as “可以，就按这个做” approves the current manuscript. If they
+   ask for edits without approving the revised content, make the edits first and
+   present the revised draft for one confirmation. If they explicitly approve
+   those edits and authorize continuing, apply them and proceed to style without
+   another redundant confirmation. Do not ask about metadata or file mechanics.
 
 ## Page block
 

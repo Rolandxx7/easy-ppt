@@ -28,12 +28,16 @@ fields.
    ```
 
 3. The script writes `<主题>/outline-review.html`. Give the user a clickable link to
-   that file. The page allows direct editing of all three fields, saves browser-local
+   that file, labeled “查看和修改逐页内容”. Explain that they may simply reply with
+   changes in chat; downloading and returning a file is optional. The page allows
+   direct editing of all three fields, saves browser-local
    edits automatically, and downloads a revised Markdown file with the same three
    fields. The user can return the downloaded file or describe edits in chat.
 4. Replace `outline.md` with the returned revision or apply the requested changes,
-   regenerate the review page if it changed, and ask whether the manuscript is ready
-   to proceed. Do not ask them to confirm source metadata or other fields.
+   regenerate the review page if it changed, and obtain one approval of the current
+   complete manuscript before style. Follow [source-to-outline.md](source-to-outline.md)
+   for restrained questions and recognition of approval. Do not repeat an approval
+   already given or ask the user to confirm each page, metadata, or file mechanics.
 
 The HTML review page is a convenience artifact, not the source of truth. The returned
 `outline.md` remains canonical and is used by the presentation renderer and coverage

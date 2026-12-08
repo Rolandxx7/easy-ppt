@@ -132,8 +132,8 @@ textarea:hover,textarea:focus {{ border-color:#b9cce2; outline:none; background:
 </style>
 </head>
 <body>
-<header><h1>{title}｜逐页文稿</h1><div class="actions"><span id="status">可直接编辑；修改会保存在当前浏览器</span><button id="download">下载修改后的 outline.md</button></div></header>
-<p class="hint">请只审阅和修改每页的标题、导语、正文。完成后下载修改稿，并把文件发回对话；确认后再进入风格确认。</p>
+<header><h1>{title}｜逐页文稿</h1><div class="actions"><span id="status">可直接编辑；修改会保存在当前浏览器</span><button id="download">下载修改稿</button></div></header>
+<p class="hint">看看每页要放的文字是否合适：标题是这一页讲什么，导语是一句话重点，正文是具体内容。想调整的地方直接在对话里告诉我即可；也可以在这里修改后下载，把修改稿发回对话。内容确定后，我们再一起选 PPT 的样子。</p>
 <main>{cards}</main>
 <script>
 const storageKey = "ppt-outline-review-{digest}";

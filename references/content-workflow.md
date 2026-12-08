@@ -11,6 +11,10 @@ Every deck is spoken by someone, to someone, in a specific setting. Answer these
 | Audience & relationship | Internal (superior / peer / subordinate) or external (client / investor / public)? |
 | Wants vs. needs | What they want to hear (conclusions, results, stories) AND what they need to hear (risks, data, action items). Only giving wants is flattery; only giving needs is lecturing. |
 
+These are internal planning dimensions. Infer them from the conversation and files;
+do not turn this table into a user questionnaire. Follow
+[source-to-outline.md](source-to-outline.md) for minimal intake and manuscript review.
+
 **Tone split — non-negotiable:**
 
 - **Internal:** collaborative voice — "we", "together", "let's reuse"; emphasize process and team contribution; downplay individual heroics (except in self-appraisals).

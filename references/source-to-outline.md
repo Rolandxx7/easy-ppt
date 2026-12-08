@@ -31,11 +31,35 @@ in the strongest relevant project. Do not automatically request company, format,
 If the user has nothing written down, invite one relevant experience in their own
 words, organize it first, and follow up only where accuracy requires it.
 
+## Confirm the narrative position when missing
+
+Before drafting, establish three essentials: **站在谁的角度叙述、在什么场合、讲给什么人听**.
+Read the user's own statements and current-task materials first. If already clear,
+use them without asking again. A reference deck's speaker or audience does not
+establish the user's situation. Do not silently assume these essentials just to
+reduce the question count.
+
+If any essential is absent or ambiguous, ask about only the missing parts in one
+short question before drafting the full manuscript. For an otherwise empty brief:
+“这份 PPT 是以什么身份、在什么场合，讲给哪些人听？比如，以项目负责人身份，向部门领导汇报项目进展。”
+Use an example appropriate to the task, not the same business example every time.
+If the role and setting are already known, simply ask “主要讲给谁听？” rather than
+repeating the three-part question. Include this in the initial brief intake rather
+than adding a later approval round. Read and organize available evidence while
+waiting; do not finalize a manuscript in an assumed voice.
+
+Keep the resulting position in `materials.md` or working notes. It determines
+pronouns, emphasis, explanation depth and tone throughout the draft. It is not a
+fourth manuscript field, separate review checklist, or another confirmation after
+the user has answered. If they explicitly delegate the choice, propose a sensible
+position, state it briefly with the draft, and continue within that authorization.
+
 ## Intake and synthesis
 
-1. **Read before asking.** Infer the topic, purpose, audience and useful structure
-   from what is already available. These are the agent's planning dimensions,
-   not a checklist to send to the user.
+1. **Read before asking.** Establish topic and purpose from existing information.
+   Check narrative role, occasion and audience against the rule above; ask about
+   missing essentials before drafting. Plan structure yourself rather than sending
+   an intake checklist.
 2. **Extract source materials.** For `.pptx`, `.docx`, `.pdf`, `.md`, `.txt`, and
    `.html`, use `scripts/extract_materials.py` to save `materials.md`. Use OCR or
    visual transcription for scans when available, and disclose unreadable content.
@@ -79,6 +103,9 @@ lead rather than adding fields or workflow notes. Keep page layout guidance in
 `style.md`, not in the manuscript fields.
 
 ## Completion check
+
+- Narrative role, occasion and audience are established by the user or explicit
+  delegation; the draft uses that position consistently.
 
 - Every source page in scope maps to exactly one outline page unless the user agreed
   to split or merge pages.

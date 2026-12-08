@@ -1,6 +1,6 @@
 # Presentation Content Guidelines
 
-## 1. Narrative Positioning (do this before asking questions)
+## 1. Narrative Positioning (establish before drafting)
 
 Every deck is spoken by someone, to someone, in a specific setting. Answer these four questions before planning a single slide:
 
@@ -11,8 +11,10 @@ Every deck is spoken by someone, to someone, in a specific setting. Answer these
 | Audience & relationship | Internal (superior / peer / subordinate) or external (client / investor / public)? |
 | Wants vs. needs | What they want to hear (conclusions, results, stories) AND what they need to hear (risks, data, action items). Only giving wants is flattery; only giving needs is lecturing. |
 
-These are internal planning dimensions. Infer them from the conversation and files;
-do not turn this table into a user questionnaire. Follow
+Use the conversation and current-task materials to establish these dimensions.
+Narrative role, occasion and audience are essential: if missing, ask only the
+missing parts in one brief question before drafting. Do not infer them from a
+reference deck or send this table as a questionnaire. Follow
 [source-to-outline.md](source-to-outline.md) for minimal intake and manuscript review.
 
 **Tone split — non-negotiable:**
@@ -20,7 +22,8 @@ do not turn this table into a user questionnaire. Follow
 - **Internal:** collaborative voice — "we", "together", "let's reuse"; emphasize process and team contribution; downplay individual heroics (except in self-appraisals).
 - **External:** value voice — frame everything around the audience's benefit and differentiation; omit internal process and difficulties.
 
-Write the positioning into the header of outline.md so the whole deck stays consistent.
+Keep the positioning in `materials.md` or working notes and apply it consistently;
+do not add review fields to the three-field manuscript.
 
 ## 2. Lead with the Conclusion
 

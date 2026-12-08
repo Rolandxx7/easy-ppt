@@ -28,7 +28,10 @@ content and visual QA.
 ## The handoff prompt
 
 Pass the block below as the generation brief to the native component, inserting the
-full contents of `outline.md` and `style.md`. Call the component directly; do not
+full contents of `outline.md` and `style.md`, plus the linked component definitions,
+page bindings, representative sample, and required assets. Follow
+[component-library.md](component-library.md) for saving the implementation and its
+limitations. Call the component directly; do not
 present this prompt as a user task.
 
 ```text
@@ -57,6 +60,9 @@ STYLE RULES
 - Priority: user's explicit requirements and approved `style.md` first; actual
   renderer constraints second; skill defaults only where neither specifies a choice.
 - Apply the exact values and per-page rules in the approved style specification.
+- Reuse the supplied component IDs, geometry, assets, and page bindings. Instantiate
+  editable objects with manuscript copy; keep reference screenshots for comparison.
+  Preserve reusable layouts/groups or a rebuildable implementation when supported.
 - If an effect is unavailable in your template system, approximate it with the
   closest supported effect and list the approximation at the end.
 - Do not replace the approved style with default visual conventions. If an
@@ -68,6 +74,8 @@ SPECIFICATION
 <PASTE THE FULL outline.md HERE>
 
 <PASTE THE FULL style.md HERE>
+
+<INCLUDE LINKED components.json, REQUIRED ASSETS, AND REPRESENTATIVE SAMPLE>
 
 BEFORE YOU FINISH, verify and report:
 1. Every page from the specification exists, in the same order

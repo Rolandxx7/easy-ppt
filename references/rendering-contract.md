@@ -26,6 +26,17 @@ invent a good layout. Do not let a native component silently replace approved wo
 or values. The local HTML preview is only a layout sketch; visual QA must use pages
 rendered from the actual PPTX.
 
+## Reuse saved components
+
+Read the component definitions and assets linked by `style.md` before composing.
+Follow [component-library.md](component-library.md): save a renderer implementation,
+instantiate shared components by ID with approved manuscript copy, and retain the
+representative PPTX sample plus implementation mapping in `component-build.md`.
+Pass these resources to native tools as well as local builders. The bundled HTML
+converter does not read component definitions; the model-authored builder expands
+them into supported objects. Verify the sample and final pages against the source
+references, and distinguish saved definitions from implemented and checked components.
+
 ## Two renderer paths
 
 ### A callable native presentation component is available

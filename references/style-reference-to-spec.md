@@ -76,6 +76,15 @@ inspected and written down; do not describe them as script-extracted facts.
    materially different layout). Compare it to the reference, revise `style.md`, and
    ask the user to confirm the specification before generating the complete deck.
 
+## Persist components before generation
+
+Follow [component-library.md](component-library.md) to save the recurring structures
+needed by this deck in `components.json`, keep reference images and required assets
+in `style-assets/`, and build an editable representative sample when rendering is
+available. Link the component IDs, files, and page bindings from `style.md`; review
+them as part of the same style approval. Definitions alone are not a callable library:
+stage 3 must persist and reuse their renderer implementation.
+
 ## `style.md` minimum schema
 
 Make the confirmed rules renderer-ready: use exact HEX colors, font family and sizes,
@@ -108,7 +117,14 @@ infer missing design decisions from vague prose.
 - Roadmap/process page:
 - Chart, icon, and image rules:
 
+## Reusable components
+- Definitions: components.json
+- Reference images and assets: style-assets/
+- Representative sample: component-sample.pptx (or explicitly unverified)
+- Component IDs and intended uses: <only those needed by this deck>
+
 ## Page mapping
+- Component instances and manuscript bindings: components.json pages
 - P1: <layout family and visual focal point>
 - P2: <layout family and visual focal point>
 - <continue for pages where a specific treatment matters>

@@ -12,6 +12,13 @@ the same source of truth.
 ├── outline-review.html # editable manuscript review; regenerate from outline.md
 ├── style-preview.html # optional representative page for style review
 ├── style.md        # visual source of truth (stage 2, user confirmed)
+├── components.json # durable component definitions and page bindings
+├── style-assets/   # reference images and required reusable assets
+├── component-sample.pptx # editable representative component sample
+├── component-preview/ # images rendered from that sample
+├── component-build.md # implementation mapping, commands, and verification state
+├── build_slides.py # local HTML component builder, when used
+├── build_deck.py   # local python-pptx component builder, when used
 ├── slides.html     # intermediate, local path only
 ├── preview.html    # local HTML layout sketch, not the final PPT rendering
 ├── pptx-preview/   # page images rendered from final deck.pptx
@@ -23,10 +30,14 @@ Rules:
 - Create this directory when the user starts a deck. Keep generated artifacts together here.
 - Source materials may live anywhere the user keeps them; they are read-only inputs.
   Extracted text goes into `<主题>/materials.md`.
-- `outline.md` and `style.md` are the durable assets. `outline-review.html`,
+- `outline.md`, `style.md`, `components.json`, required `style-assets/`, and reusable
+  builder sources are durable assets. Component samples and previews are generated
+  artifacts; keep their verification status in `component-build.md`. Follow
+  [component-library.md](component-library.md) for the component lifecycle. `outline-review.html`,
   `style-preview.html`,
   `slides.html`, `preview.html`, and `pptx-preview/` are generated artifacts.
-  Regenerate the relevant output whenever either source changes. `preview.html` is
+  Regenerate affected outputs whenever the manuscript, style, component definitions,
+  assets, or builder implementation changes. `preview.html` is
   only an HTML layout sketch; `pptx-preview/` is rendered from the final PPTX. A style
   preview is optional and uses real manuscript copy, never workflow labels or preset names.
 - When a native presentation tool is available, the agent invokes it with `outline.md`

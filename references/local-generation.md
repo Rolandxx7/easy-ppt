@@ -22,7 +22,11 @@ and recurring patterns page by page.
 
 ## Build
 
-1. Read the approved `<主题>/outline.md` and `<主题>/style.md`. Follow the editable
+1. Read the approved `<主题>/outline.md`, `<主题>/style.md`, and its linked component
+   definitions and assets. Apply [component-library.md](component-library.md): save
+   shared component functions and a reproducible builder, render the representative
+   sample, and instantiate those components with approved copy throughout the deck.
+   Follow the editable
    object and visual rules in [slide-patterns.md](slide-patterns.md).
 2. Author `<主题>/slides.html` to the supported schema. Translate every page's title,
    lead, and body into an appropriate layout. Keep text, cards, shapes, tables, and

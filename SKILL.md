@@ -49,7 +49,7 @@ metadata:
 | 阶段 | 做什么 | 闸门 |
 |---|---|---|
 | **1 逐页文稿** | 从主题和相关材料起步，引导用户补充必要信息，由 Skill 起草每页仅含“标题、导语、正文”的 `outline.md`。随后运行 `render_outline_review.py` 生成可点击打开、可直接编辑并能下载修改稿的审阅页；将链接交给用户。用户下载回传修改后的 `outline.md`，或在对话中提出修改；只需确认这三项内容。 | **用户确认文稿后进入下一阶段** |
-| **2 风格规范** | 文稿确认后，先问用户是否有期望风格，并邀请上传 `style.md`、PPT、PDF、图片或链接。若没有，结合主题给出可视化参考方向，并在展示方向的同一条消息或选择界面中，主动说明也可上传喜欢的 PPT/PDF/图片模板、发送链接，或用文字描述偏好，不必局限于列出的方案；若用户觉得不合适，继续接收文字描述或新的图片/PPT/PDF样例，按 [风格提取规程](references/style-reference-to-spec.md) 迭代，直到形成并确认 `style.md`。 | **用户确认 `style.md` 后开始生成** |
+| **2 风格规范** | 文稿确认后，先问用户是否有期望风格，并邀请上传 `style.md`、PPT、PDF、图片或链接。若没有，结合主题给出可视化参考方向，并在展示方向的同一条消息或选择界面中，主动说明也可上传喜欢的 PPT/PDF/图片模板、发送链接，或用文字描述偏好，不必局限于列出的方案；若用户觉得不合适，继续接收文字描述或新的图片/PPT/PDF样例，按 [风格提取规程](references/style-reference-to-spec.md) 迭代；按 [组件保存与复用规程](references/component-library.md) 保存所需组件定义、参考素材与代表页样板，在 `style.md` 中引用并一并确认。 | **用户确认 `style.md` 后开始生成** |
 | **3 可编辑 PPT** | 用户确认两份规范后，读取[渲染职责契约](references/rendering-contract.md)。模型负责理解文稿、把 `style.md` 编译成逐页构图；有原生组件则 Skill 直接调用，没有则模型写本地页面规格、Skill 代码负责确定性渲染和机械校验。对预览进行视觉回环，按契约修正后交付 PPT。 | **PPT 已生成，内容、风格和可编辑性检查通过** |
 
 ## 交付路径
@@ -94,6 +94,7 @@ python scripts/verify_handoff.py deck.pptx --outline outline.md
 | 要写逐页完整文稿、不确定模板格式 | [逐页文稿模板](references/outline-template.md) |
 | 要定配色字号、选页型、写 HTML、看完整示例 | [版式模式](references/slide-patterns.md) |
 | 用户说风格偏好但无法联网调研 | [风格预设](references/style-presets.md) |
+| 需要保存模板组件、代表页样板并在生成中复用 | [组件保存与复用规程](references/component-library.md) |
 | 开始按确认的文稿和风格生成 PPT | [渲染职责契约](references/rendering-contract.md) |
 | 调用原生 presentation 组件生成 PPT | [原生生成规程](references/handoff.md) |
 | 宿主没有原生生成组件，需要由 Skill 本地生成 PPT | [本地生成规程](references/local-generation.md) |

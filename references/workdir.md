@@ -1,0 +1,39 @@
+# Workspace Convention
+
+All artifacts for one deck live together in a single directory, normally named after
+the topic. Keeping them together is what makes revisions safe: both validators read
+`outline.md` from the same place, and a later handoff to a different renderer uses
+the same source of truth.
+
+```
+<主题>/
+├── outline.md      # content source of truth (stage 1, user confirmed)
+├── materials.md    # extracted source text, read-only input
+├── outline-review.html # editable manuscript review; regenerate from outline.md
+├── style-preview.html # optional representative page for style review
+├── style.md        # visual source of truth (stage 2, user confirmed)
+├── slides.html     # intermediate, local path only
+├── preview.html    # local HTML layout sketch, not the final PPT rendering
+├── pptx-preview/   # page images rendered from final deck.pptx
+└── deck.pptx       # final deliverable
+```
+
+Rules:
+
+- Create this directory when the user starts a deck. Keep generated artifacts together here.
+- Source materials may live anywhere the user keeps them; they are read-only inputs.
+  Extracted text goes into `<主题>/materials.md`.
+- `outline.md` and `style.md` are the durable assets. `outline-review.html`,
+  `style-preview.html`,
+  `slides.html`, `preview.html`, and `pptx-preview/` are generated artifacts.
+  Regenerate the relevant output whenever either source changes. `preview.html` is
+  only an HTML layout sketch; `pptx-preview/` is rendered from the final PPTX. A style
+  preview is optional and uses real manuscript copy, never workflow labels or preset names.
+- When a native presentation tool is available, the agent invokes it with `outline.md`
+  and `style.md`, then saves or exports its result as `deck.pptx` here and checks it
+  with `verify_handoff.py`. If no native tool is available, the agent builds the deck
+  locally; see `local-generation.md`.
+- Never edit a rendered artifact to fix content or style. Change the corresponding
+  source, then regenerate.
+- If approved title, lead, body, or page count changes, update `outline.md` and get
+  user approval before regenerating the final presentation.

@@ -1,0 +1,111 @@
+# Easy PPT
+
+[English](README.md)
+
+一个引导用户从零制作或基于已有材料重制可编辑演示文稿的 Skill，依次完成逐页文稿、`style.md` 和可编辑 PPT。支持证据溯源、按需风格提取和渲染后验收。
+
+## 为什么有这个 Skill
+
+直接让模型「做个 PPT」，内容、风格和交付经常同时漂移。这个 Skill 把工作拆成三个可审阅阶段：先确定逐页说什么，再确定如何呈现，最后按已确认的规范生成可编辑文件。
+
+这个 Skill 把上游流程显式化，产出两份资产：`outline.md`（内容）和 `style.md`（视觉语言）。生成工具按已确认的规格执行，并保留可编辑对象。
+
+## 它能做什么
+
+- 动笔前确定**谁讲、讲给谁、什么场合**——对内用协同语气，对外用价值语气
+- 长文稿可先拟章节骨架辅助组织，再一次形成可审阅的逐页完整文稿
+- 从主题或相关材料起步；缺少关键信息时引导用户补充，再梳理成每页仅含标题、导语、正文的完整文稿 `outline.md`
+- 自动将 `outline.md` 渲染为可点击打开、可直接编辑并下载修改稿的 `outline-review.html`；用户审阅完成后再进入风格阶段
+- 提供**审美判断规范**：反 AI 味检查与可落地的视觉规则；在风格不明确或用户要求比较时提供真实页面预览，不强制每次做三选一
+- 内置**管理汇报视觉规范**：色板、字号层级、语义信息图选型库、版式原型与 STAR 叙事，适用于经营分析、述职竞聘、技术方案等场景
+- 将用户提供的 `style.md`、PPT、PDF、图片或公开参考页按固定规程提取成可执行 `style.md`；颜色可由脚本测量，字体/版式等由视觉检查记录，并标明来源及推断
+- **可编辑交付**：使用适配任务的幻灯片工具，保留文本、图表、表格和示意图为可编辑对象；本地脚本可作为受限需求下的备用路径
+- **交付验收**：比对最终 PPTX 的逐页文案，渲染实际 PPTX 页面供视觉检查；本地转换前使用严格布局校验，HTML 预览仅为布局草图
+- 内容与样式各自是唯一事实源，换渲染器也不漂移
+
+## 快速开始
+
+```bash
+# 推荐：由 Skills CLI 按目标 agent 选择其支持的安装目录
+npx skills add Rolandxx7/easy-ppt
+```
+
+手动安装到项目并供多个 agent 共用时，可将 skill 文件夹放在
+`.agents/skills/easy-ppt/`，确保入口文件位于
+`.agents/skills/easy-ppt/SKILL.md`。Skills CLI 也可安装到选定 agent
+自己的目录；需要指定 agent 或安装到用户级目录时，使用它的 `--agent` 和
+`--global` 选项。
+
+然后直接说：
+
+- *"帮我做一份给客户看的产品介绍 PPT"*
+- *"从零生成一份 15 分钟的内部分享演示文稿"*
+- *"create a presentation for my project from scratch"*
+
+流程是：主题/材料与目标 →（必要时引导补充原始信息）→ 起草每页仅含标题、导语、正文的 `outline.md` → 生成可编辑审阅页供用户修改并确认 → 询问期望风格、接收或迭代参考并确认 `style.md` → 生成并检查可编辑 PPT。用户不需要预先写好逐页文稿。
+
+## 工作流
+
+| 步骤 | 产出 | 闸门 |
+|---|---|---|
+| 1 逐页文稿 | 每页标题、导语、正文；HTML 页面可编辑并导出修改稿 | 用户确认 `outline.md` |
+| 2 风格规范 | 询问偏好；接收文字、PPT、PDF、图片或链接，按反馈迭代 `style.md` | 用户确认 `style.md` |
+| 3 可编辑 PPT | 有原生组件则直接调用；没有则由 Skill 本地生成 | 交付前 QA |
+
+## 目录结构
+
+```
+easy-ppt/
+├── SKILL.md                 # 薄入口：路由、闸门、QA、能力边界
+├── README.md / README.zh-CN.md
+├── LICENSE                  # MIT
+├── references/              # 按需读取
+│   ├── visual-taste.md      # 审美检查与按需预览规则
+│   ├── management-report-style.md  # 管理汇报垂直规范：色板、字号、语义信息图、版式原型
+│   ├── content-workflow.md  # 叙事定位、论证结构、行动标题
+│   ├── source-to-outline.md # 从主题与材料整理标题、导语、正文并呈现审阅页
+│   ├── outline-review.md    # 文稿审阅页使用约定
+│   ├── local-generation.md  # Skill 自行本地生成 PPT 的流程
+│   ├── rendering-contract.md # 模型判断与代码渲染的职责边界
+│   ├── outline-template.md  # 逐页文稿模板与写作规则
+│   ├── style-reference-to-spec.md # 将参考 PPT/PDF/图片归纳为 style.md 的流程
+│   ├── slide-patterns.md    # HTML schema、逐页版式、style.md 格式
+│   ├── style-presets.md     # 十一套完整风格预设
+│   ├── handoff.md           # 由 Skill 直接调用原生幻灯片组件的规程
+│   └── workdir.md           # 产物目录约定
+├── scripts/
+│   ├── extract_materials.py # docx / pptx / pdf / txt / md / html 文本提取
+│   ├── extract_style.py     # 从模板图量化主色 hex
+│   ├── html2pptx.py         # 受约束 HTML → 可编辑 .pptx
+│   ├── validate_deck.py     # 重叠 / 溢出 / 覆盖校验 + 浏览器预览
+│   ├── verify_handoff.py    # 回读最终 PPTX 并和 outline.md 比对文案
+│   ├── render_pptx_preview.py # 将最终 PPTX 逐页渲染成图片供视觉验收
+│   └── render_outline_review.py # 文稿审阅页渲染与 Markdown 导出
+└── tests/                   # 脚本自动化测试
+    └── test_*.py
+```
+
+一份 PPT 的所有产物放在同一个 `<主题>/` 目录，约定见 `references/workdir.md`。
+
+## 测试
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## 依赖
+
+```bash
+pip install python-pptx beautifulsoup4 lxml pillow
+pip install python-docx pypdf
+```
+
+Python 3.9+。原生组件路径可不依赖本地渲染脚本；本地路径使用仓库脚本。最终 PPTX 图片预览另需 LibreOffice 和 Poppler，或使用宿主内置的 PPTX 逐页渲染能力。
+
+## 背景
+
+方法论来自金字塔原理（结论先行、框架先于细节）、分析式演示中的行动标题与 ghost deck test，以及内容与样式分离为独立事实源。审美规范与风格预设均按本项目转换器能力实现为纯色、可直接落地的规格。
+
+## License
+
+MIT。

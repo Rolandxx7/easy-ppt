@@ -16,6 +16,7 @@ the same source of truth.
 ├── style-assets/   # reference images and required reusable assets
 ├── component-sample.pptx # editable representative component sample
 ├── component-preview/ # images rendered from that sample
+├── style-qa.md     # per-page aesthetic checks against approved direction and sample
 ├── component-build.md # implementation mapping, commands, and verification state
 ├── build_slides.py # local HTML component builder, when used
 ├── build_deck.py   # local python-pptx component builder, when used

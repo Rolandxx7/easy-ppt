@@ -60,6 +60,10 @@ STYLE RULES
 - Priority: user's explicit requirements and approved `style.md` first; actual
   renderer constraints second; skill defaults only where neither specifies a choice.
 - Apply the exact values and per-page rules in the approved style specification.
+- Treat the approved expression, whitespace, density and exclusions as constraints.
+  Map them to each page and compare the actual PPTX with the approved sample; do not
+  replace them with your preferred preset or satisfy graphics-led requests with
+  decorative icons alone. Record mismatches and corrections in style-qa.md.
 - Reuse the supplied component IDs, geometry, assets, and page bindings. Instantiate
   editable objects with manuscript copy; keep reference screenshots for comparison.
   Preserve reusable layouts/groups or a rebuildable implementation when supported.

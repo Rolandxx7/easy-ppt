@@ -61,6 +61,26 @@ the agent runs it. Save the builder source and invocation in the topic directory
 then use the same PPTX text and image checks. The model inspects the final images and
 corrects the slide specification or source spec before delivering `演示标题.pptx`.
 
+## Enforce the approved aesthetic
+
+Before building, read the approved visual direction and sample in `style.md`.
+Translate each choice into a rule with an ID, scope, implementation and visual check;
+map applicable rule/component IDs to each page. For example, graphics-as-language
+requires a meaningful visual relationship, not identical text cards with decorative
+icons; spaciousness requires clear margins, group separation and a limited focal
+hierarchy, not smaller text squeezed into more boxes. Use the user's chosen direction,
+including text-led designs when selected, rather than adopting these examples by default.
+
+After rendering, save `style-qa.md` in the topic directory: for each page, record
+applicable rule IDs, actual PPTX image path, pass/mismatch/unverified, and necessary
+correction. Compare with the approved sample and concrete geometry where available.
+Do not invent a computed “aesthetic score” or claim automated whitespace verification
+from visual judgment. A successful conversion or matching color tokens is insufficient.
+Correct mismatches and regenerate all affected pages before delivery; if the style
+cannot be met, disclose the limitation and obtain approval of a concrete adaptation.
+Unrendered pages stay unverified. Content or page-count changes still return to the
+manuscript stage; whitespace is not permission to remove approved copy.
+
 ## Fidelity gates
 
 - **Copy fidelity:** all visible copy comes from the approved title, lead, and body.

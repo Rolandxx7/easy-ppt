@@ -13,6 +13,50 @@ one. If they voluntarily supply an existing specification, accept it as input.
 Invite a PPT/PDF template, slide image/screenshot, link, or plain-language description.
 Reuse preferences already conveyed by references; ask only about meaningful gaps.
 
+### Make the aesthetic decision visible
+
+This stage determines the presentation's aesthetic, not just its palette. The user
+chooses the intended visual expression; the model owns its technical implementation.
+Do not reduce a style choice to changing colors on the same layout, or treat selecting
+a preset name as approval of a concrete design.
+
+Present a concise visual proposal with a recommendation and meaningful alternatives
+when preferences are unresolved. Distinguish what the user will actually see:
+
+| Expression | What changes on the page | Suitable emphasis |
+|---|---|---|
+| 图形即语言 | Use spatial relationships, scales, sequences or connections to express comparisons, processes and structures. Text labels and explanations remain visible inside or alongside editable diagrams. | The reader sees the relationship before reading the explanation. |
+| 图文均衡 | Pair explanation with a chart, diagram or image that contributes evidence or meaning. | Reading and visual interpretation support each other. |
+| 文字表达为主 | Use clear typography, hierarchy and restrained visual emphasis; diagrams appear only where useful. | Detailed reasoning or independently readable material. |
+
+Whitespace is a separate choice, not a synonym for graphics-led: a diagram can be
+crowded and a text-led page can feel spacious. Describe the visible result, e.g.
+“一个主视觉，组间空隙明显，少边框” versus “信息更紧凑，方便逐项查阅”. Infer a
+reasonable starting point from the task and reference; ask only for a meaningful
+remaining decision. Do not send the entire dimension table as a questionnaire.
+
+Use the same approved real content for comparable previews, preferably a content
+page with a relationship or data rather than only a cover. Show a viewable sample
+alongside the short proposal so the user can judge expression, density and whitespace.
+If preferences are clear, show one proposed sample; if comparison is useful, show
+visibly distinct alternatives without forcing three. Reference templates are welcome
+at every choice point. State when a browser preview is only a sketch; an actual PPTX
+sample remains necessary for final fidelity checks. If rendering is unavailable,
+show the closest available reference/layout sketch and disclose what is unverified.
+The user can explicitly waive preview or delegate the choice; do not create an extra
+approval loop after they have approved the concrete proposal.
+
+Summarize the chosen proposal in ordinary language, for example: “正文以图形讲关系，
+留白较多，每页一个重点，文字用作说明；采用深蓝与青绿，避免装饰性小图标和满页卡片。
+下面这页是实际内容的样板。你可以按这个方向继续，也可以直接说哪里想改，或发喜欢的参考。”
+This is an example of a possible choice, not the default for every deck.
+
+Record the approved proposal, sample path, applicable page types and explicit
+exceptions in `style.md`. Preserve the distinction between user choices and
+model-proposed implementation values: the model may choose geometry and tokens to
+realize the direction, but cannot silently replace that direction. A new reference
+updates the proposed plan; it does not silently override a previously approved one.
+
 ### Guide the choices with concrete examples
 
 Explain the visual choices in familiar language. Start with a recommendation based
@@ -60,7 +104,7 @@ Suggested wording alongside visual options: “这些方向仅供参考。你也
 
 The style gate is approval of a concrete visual plan, recorded by the agent in
 `style.md`. Present a readable summary of text/graphics balance, density, colors,
-type and components, with a representative sample when needed. The file may be
+type and components, with the viewable sample described above unless waived. The file may be
 linked for reference; users need not read Markdown or understand implementation
 fields to approve the visual plan. Record their approval against that specification.
 A verbal preference alone does not replace this review unless they authorize
@@ -131,6 +175,13 @@ infer missing design decisions from vague prose.
 ```markdown
 # <Deck title> — style specification
 
+## Approved visual direction
+- User choices: <expression, whitespace, density, overall feel, exclusions>
+- Approval: <actual user response and the proposal it approves; do not prefill>
+- Sample: <relative path, renderer, and verified/unverified status>
+- Rules: <ID, user intent, implementation constraint, applicable pages, visual check>
+- Exceptions: <specific pages and reason; no silent global override>
+
 ## Source and confidence
 - Reference: <filename/page or linked deck/page>
 - Measured: <palette / dimensions / repeated numeric properties>
@@ -140,6 +191,7 @@ infer missing design decisions from vague prose.
 ## Composition and reading experience
 - Text/graphics emphasis: <default, plain-language rationale, optional approximate ratio>
 - Reading density and viewing setting:
+- Whitespace: <safe area, group spacing, density target, and sample reference>
 - Page-type exceptions and approved-copy preservation:
 
 ## Global system

@@ -8,7 +8,7 @@ slide with the approved manuscript and reports extra, missing, reordered, or cha
 copy. Coverage percentage alone is not an equality check. It does not check visuals.
 
 Usage:
-  python verify_handoff.py deck.pptx --outline outline.md
+  python verify_handoff.py 演示标题.pptx --outline outline.md
 """
 
 import argparse

@@ -60,15 +60,15 @@ metadata:
 | 当前宿主提供可调用的原生幻灯片组件 | **原生生成**：读取 [原生生成规程](references/handoff.md)，将两份已确认规范交给组件并直接调用生成；将生成的 PPT 保存或导出到工作目录，再检查对象、文案和版式。不要停在提示词或交接说明 |
 | 当前宿主没有可调用的原生幻灯片组件 | **Skill 本地生成**：按 [本地生成规程](references/local-generation.md) 编写 `slides.html` → 运行 `validate_deck.py` 检查并生成预览 → 运行 `html2pptx.py` 产出 `.pptx`。对于转换器不支持但可编辑实现的版式，使用 `python-pptx` 构建对象并保存 `.pptx`；不得要求用户代跑脚本或改做手工 |
 
-路径由 Skill 根据当前可用能力自动决定，不要求用户判断工具或手动选择。无论使用哪种工具，都要将 PPT 保存到主题工作目录，提供可打开的文件链接，并检查其保留了可编辑的文本和图形对象；不能仅因“原生”标签假定其结果可编辑。若当前环境没有可用的 PPTX 写入能力，明确说明具体缺失的能力，不要把制作工作转交给用户。
+路径由 Skill 根据当前可用能力自动决定，不要求用户判断工具或手动选择。无论使用哪种工具，都要将 PPT 保存到主题工作目录，按用户指定名称或简洁的演示标题命名最终文件（如 `产品方案汇报.pptx`），提供可打开的文件链接，并检查其保留了可编辑的文本和图形对象；不能仅因“原生”标签假定其结果可编辑。若当前环境没有可用的 PPTX 写入能力，明确说明具体缺失的能力，不要把制作工作转交给用户。
 
 ### 本地路径要点
 
 ```bash
-python scripts/html2pptx.py slides.html deck.pptx
+python scripts/html2pptx.py slides.html 演示标题.pptx
 python scripts/validate_deck.py slides.html --outline outline.md --preview preview.html --strict
-python scripts/verify_handoff.py deck.pptx --outline outline.md
-python scripts/render_pptx_preview.py deck.pptx --output-dir pptx-preview
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
+python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
 ```
 
 超过 12 页时分批写（每批 4–6 页）追加到同一文件，避免输出截断。schema 与页型模式见
@@ -77,7 +77,7 @@ python scripts/render_pptx_preview.py deck.pptx --output-dir pptx-preview
 ### 原生生成后的校验
 
 ```bash
-python scripts/verify_handoff.py deck.pptx --outline outline.md
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
 ```
 
 `verify_handoff.py` 比对最终 PPTX 的逐页有序文本流，覆盖率只代表短语覆盖，不能代替差异检查。遇到无法从 PPTX 文本层读取的图表标签会明确标成未验证；还需看最终渲染图。

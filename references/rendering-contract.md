@@ -59,7 +59,7 @@ render page images from that actual file. If the layout needs editable objects
 outside the converter schema, the model writes a `python-pptx` implementation and
 the agent runs it. Save the builder source and invocation in the topic directory,
 then use the same PPTX text and image checks. The model inspects the final images and
-corrects the slide specification or source spec before delivering `deck.pptx`.
+corrects the slide specification or source spec before delivering `演示标题.pptx`.
 
 ## Fidelity gates
 

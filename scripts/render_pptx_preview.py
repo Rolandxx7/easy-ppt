@@ -3,8 +3,8 @@
 """Render the actual PPTX to PNG pages using LibreOffice and Poppler.
 
 Usage:
-    python scripts/render_pptx_preview.py topic/deck.pptx
-    python scripts/render_pptx_preview.py topic/deck.pptx --output-dir topic/pptx-preview
+    python scripts/render_pptx_preview.py topic/演示标题.pptx
+    python scripts/render_pptx_preview.py topic/演示标题.pptx --output-dir topic/pptx-preview
 
 Requires `soffice` (LibreOffice) and `pdftoppm` (Poppler). This preview is rendered
 from the final PPTX, unlike validate_deck.py's HTML layout sketch.

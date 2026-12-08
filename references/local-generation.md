@@ -44,13 +44,13 @@ and recurring patterns page by page.
 4. Convert the validated HTML to the final file:
 
    ```bash
-   python scripts/html2pptx.py <主题>/slides.html <主题>/deck.pptx
+   python scripts/html2pptx.py <主题>/slides.html <主题>/演示标题.pptx
    ```
 
 5. Render the actual PPTX pages:
 
    ```bash
-   python scripts/render_pptx_preview.py <主题>/deck.pptx \
+   python scripts/render_pptx_preview.py <主题>/演示标题.pptx \
      --output-dir <主题>/pptx-preview
    ```
 
@@ -61,7 +61,7 @@ and recurring patterns page by page.
 6. Read back visible text from the final PPTX:
 
    ```bash
-   python scripts/verify_handoff.py <主题>/deck.pptx --outline <主题>/outline.md
+   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md
    ```
 
    Require zero text/page issues. If chart labels are reported as unverified,

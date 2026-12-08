@@ -21,9 +21,24 @@ the same source of truth.
 ├── build_deck.py   # local python-pptx component builder, when used
 ├── slides.html     # intermediate, local path only
 ├── preview.html    # local HTML layout sketch, not the final PPT rendering
-├── pptx-preview/   # page images rendered from final deck.pptx
-└── deck.pptx       # final deliverable
+├── pptx-preview/   # page images rendered from final 演示标题.pptx
+└── 演示标题.pptx       # final deliverable
 ```
+
+## Final filename
+
+Name the final presentation after its content: prefer the user's requested filename;
+otherwise use a short, recognizable deck title, such as `产品方案汇报.pptx` or
+`产品经理面试介绍.pptx`. Choose it without adding a confirmation question. The
+`演示标题.pptx` filename in command examples is a placeholder for this actual title,
+not a fixed output name. Avoid generic names such as `deck.pptx`, `output.pptx` or
+`slides.pptx` for user delivery. Remove path separators and unsupported filename
+characters; quote file paths in commands. When needed, use a version suffix to avoid
+overwriting another deliverable. Use the same chosen path for generation, final PPTX
+readback, rendering and the download link; intermediate filenames can stay technical.
+For the local converter, pass the output path explicitly rather than relying on the
+input HTML basename. If a native tool exports a generic filename, rename or save it
+under the chosen title before verification and delivery.
 
 Rules:
 
@@ -41,7 +56,7 @@ Rules:
   only an HTML layout sketch; `pptx-preview/` is rendered from the final PPTX. A style
   preview is optional and uses real manuscript copy, never workflow labels or preset names.
 - When a native presentation tool is available, the agent invokes it with `outline.md`
-  and `style.md`, then saves or exports its result as `deck.pptx` here and checks it
+  and `style.md`, then saves or exports its result as `演示标题.pptx` here and checks it
   with `verify_handoff.py`. If no native tool is available, the agent builds the deck
   locally; see `local-generation.md`.
 - Never edit a rendered artifact to fix content or style. Change the corresponding

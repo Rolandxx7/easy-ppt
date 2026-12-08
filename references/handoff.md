@@ -99,7 +99,7 @@ Text-level QA is automatic — `verify_handoff.py` reads the produced pptx and c
 page count and ordered text equality against `outline.md`:
 
 ```bash
-python scripts/verify_handoff.py deck.pptx --outline outline.md
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
 ```
 
 Phrase coverage is informational; the exact ordered text comparison must also have
@@ -109,7 +109,7 @@ some native chart labels), inspect those labels in the rendered page and record 
 manual check.
 
 Render the final PPTX to page images with
-`python scripts/render_pptx_preview.py deck.pptx --output-dir pptx-preview`, then
+`python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview`, then
 inspect every page against the approved style. A component preview is useful too, but
 must represent the actual final PPTX. If no actual PPTX rendering is available, visual
 QA remains unverified. If the component cannot export an editable PPTX or fails the

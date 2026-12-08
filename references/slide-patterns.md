@@ -224,7 +224,7 @@ For the local HTML path, every visual value must be directly translatable into a
 
 ## 5. Complete Example
 
-Five-page deck: `python scripts/html2pptx.py slides.html deck.pptx`
+Five-page deck: `python scripts/html2pptx.py slides.html 演示标题.pptx`
 
 ```html
 <!DOCTYPE html>

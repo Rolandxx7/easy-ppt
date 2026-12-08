@@ -63,7 +63,9 @@ corrects the slide specification or source spec before delivering `演示标题.
 
 ## Enforce the approved aesthetic
 
-Before building, read the approved visual direction and sample in `style.md`.
+Before building, read the approved visual direction and sample in `style.md`, plus
+its full design system, semantic graphics library, page/component mapping and rule
+checklist as organized in [style-output-template.md](style-output-template.md).
 Translate each choice into a rule with an ID, scope, implementation and visual check;
 map applicable rule/component IDs to each page. For example, graphics-as-language
 requires a meaningful visual relationship, not identical text cards with decorative

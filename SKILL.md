@@ -95,6 +95,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
 | 要写逐页完整文稿、不确定模板格式 | [逐页文稿模板](references/outline-template.md) |
 | 要定配色字号、选页型、写 HTML、看完整示例 | [版式模式](references/slide-patterns.md) |
 | 用户说风格偏好但无法联网调研 | [风格预设](references/style-presets.md) |
+| 编写完整 `style.md`，需要结构、粒度和验收标准 | [风格规范输出模板](references/style-output-template.md) |
 | 需要保存模板组件、代表页样板并在生成中复用 | [组件保存与复用规程](references/component-library.md) |
 | 开始按确认的文稿和风格生成 PPT | [渲染职责契约](references/rendering-contract.md) |
 | 调用原生 presentation 组件生成 PPT | [原生生成规程](references/handoff.md) |

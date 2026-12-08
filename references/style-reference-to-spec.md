@@ -163,67 +163,18 @@ available. Link the component IDs, files, and page bindings from `style.md`; rev
 them as part of the same style approval. Definitions alone are not a callable library:
 stage 3 must persist and reuse their renderer implementation.
 
-## `style.md` minimum schema
+## `style.md` output standard
 
-Make the confirmed rules renderer-ready: use exact HEX colors, font family and sizes,
-canvas ratio, margins or grid, spacing, recurring component treatments, and a layout
-family/focal point for every page that needs a specific treatment. Keep measurable
-values separate from visual observations and adaptations. The stage-3 model maps
-these rules to page geometry; the renderer applies those explicit values and does not
-infer missing design decisions from vague prose.
-
-```markdown
-# <Deck title> — style specification
-
-## Approved visual direction
-- User choices: <expression, whitespace, density, overall feel, exclusions>
-- Approval: <actual user response and the proposal it approves; do not prefill>
-- Sample: <relative path, renderer, and verified/unverified status>
-- Rules: <ID, user intent, implementation constraint, applicable pages, visual check>
-- Exceptions: <specific pages and reason; no silent global override>
-
-## Source and confidence
-- Reference: <filename/page or linked deck/page>
-- Measured: <palette / dimensions / repeated numeric properties>
-- Observed: <typography / alignment / layout / chart / icon rules>
-- Adapted or uncertain: <changes, approximations, confidence>
-
-## Composition and reading experience
-- Text/graphics emphasis: <default, plain-language rationale, optional approximate ratio>
-- Reading density and viewing setting:
-- Whitespace: <safe area, group spacing, density target, and sample reference>
-- Page-type exceptions and approved-copy preservation:
-
-## Global system
-- Canvas and safe area:
-- Background and color tokens: <HEX values and roles>
-- Typography: <font stack, title/body/lead/caption hierarchy>
-- Alignment, spacing, whitespace, dividers, corner treatment:
-- Header/footer/page number:
-
-## Layout and visual grammar
-- Title + lead treatment:
-- Evidence/data page:
-- Comparison/framework page:
-- Roadmap/process page:
-- Chart, icon, and image rules:
-
-## Reusable components
-- Definitions: components.json
-- Reference images and assets: style-assets/
-- Representative sample: component-sample.pptx (or explicitly unverified)
-- Component IDs and intended uses: <only those needed by this deck>
-
-## Page mapping
-- Component instances and manuscript bindings: components.json pages
-- P1: <layout family and visual focal point>
-- P2: <layout family and visual focal point>
-- <continue for pages where a specific treatment matters>
-
-## Editable implementation and fallbacks
-- Native editable objects:
-- Unsupported effect → fallback:
-```
+Use [style-output-template.md](style-output-template.md) as the full authoring standard.
+Write a self-contained design specification covering approved direction and evidence,
+visual language, tokens, typography, grid/whitespace, narrative relationships,
+semantic graphics, reusable page/component mapping, exclusions with alternatives,
+and generation/QA rules. Include a concise execution brief for the downstream model.
+A palette and a few generic adjectives are insufficient. Preserve the example's
+level of specificity while adapting its visual choices to the user's actual plan.
+Do not copy its business-specific references, blue palette, STAR or three-page case
+structure into unrelated decks. Show the user the concise proposal and sample, not
+a form they must fill or a technical checklist they must approve line by line.
 
 Only include layout families that fit the manuscript. A style reference does not
 authorize copying another deck's wording, proprietary artwork, or company-specific

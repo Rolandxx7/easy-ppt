@@ -17,10 +17,16 @@ preference.
 - **They have no preference:** offer a small set of distinct, topic-relevant visual
   directions in plain language. When useful, show real references or a preview using
   their manuscript, then ask which direction feels right. Do not force a fixed count
-  of options.
+  of options. Every time you present directions or previews, explicitly invite the
+  user to upload a template (PPT/PDF/image), share a link, or describe their desired
+  style in their own words in that same message or selection interface. These are
+  equally valid ways to proceed, even if references were invited earlier; do not
+  require the user to pick a preset before accepting their own reference.
 - **They reject the proposal or preview:** ask what feels wrong and accept a free-form
   description or new text/image/PPT/PDF/link reference. Update the specification and
   preview, then repeat until they approve `style.md`.
+
+Suggested wording alongside visual options: “这些方向仅供参考。你也可以上传喜欢的 PPT、PDF 或截图，发送参考链接，或者直接描述想要的感觉，例如简洁商务、深色科技、杂志排版；也可以说明想保留或避开的元素。我会据此调整，形成 style.md 给你确认。”
 
 The style gate is approval of the concrete `style.md`; a verbal preference alone is
 not a reason to skip showing the resulting specification, unless the user asks to

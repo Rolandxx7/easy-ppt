@@ -6,11 +6,41 @@ turn recurring visual evidence into instructions another renderer can follow.
 
 ## Elicit and iterate on style preference
 
-Start this stage only after the user has confirmed the three-field manuscript. Ask
-whether they have a preferred PPT style and invite any useful reference: a short text
-description, existing `style.md`, PPT, PDF, image/screenshot, or public link. Don't
-make them answer a separate design questionnaire when a reference already conveys the
-preference.
+Start this stage only after the user has confirmed the three-field manuscript.
+Call this “确定 PPT 的视觉风格” in user-facing conversation. The agent creates
+`style.md` from the discussion; never open by asking the user to upload or write
+one. If they voluntarily supply an existing specification, accept it as input.
+Invite a PPT/PDF template, slide image/screenshot, link, or plain-language description.
+Reuse preferences already conveyed by references; ask only about meaningful gaps.
+
+### Guide the choices with concrete examples
+
+Explain the visual choices in familiar language. Start with a recommendation based
+on the audience, presentation setting, and confirmed manuscript, then offer ways to
+adjust it. Ask about unresolved choices in small batches, not a technical design
+questionnaire. “I don't know; recommend something” is a valid answer: propose a
+concrete direction and show it for review rather than asking for design terminology.
+
+| Choice | Plain-language guidance | What the agent records |
+|---|---|---|
+| Text and graphics balance | “更希望文字说明为主、图文均衡，还是用图表/流程图/示意图讲清楚、文字辅助？” Explain that graphics include meaningful charts, relationships and diagrams, not just decorative pictures. | A deck default, permitted page-type exceptions, and how approved body copy stays visible. |
+| Reading density | “更像现场讲解的大字简洁版，还是发给别人也能独立看懂的详细版？” Use the already known delivery setting when available. | Text density, type hierarchy, whitespace and layout constraints. |
+| Overall feel | Offer topic-relevant examples such as restrained business, dark technology, or editorial layouts, and show references if labels are insufficient. | Palette, typography, component language and visual focal points. |
+| Reference and dislikes | “有喜欢的 PPT、PDF、截图或链接可以发来，也可以描述喜欢和不喜欢的地方。” Invite this alongside any offered options. | Evidence, preferred elements, and exclusions. |
+
+For text/graphics balance, approximate examples such as text-led (about 70/30),
+balanced (about 50/50), and graphics-led (about 30/70) can help explain the choice.
+They describe visual emphasis within the content region, not a compulsory pixel
+quota or word-count ratio. Treat embedded chart/diagram labels as part of that
+visual structure, not twice as text and graphics. Do not add decorative images to
+hit a ratio, and do not force a text-only page or a data table into the same split.
+
+A graphics-led preference does not authorize deleting, shortening or replacing
+approved copy with unlabeled icons. Keep the exact wording in suitable editable
+objects. If the requested density truly requires changes to copy or page count,
+return to the manuscript stage for approval before proceeding.
+
+Suggested opening when preferences are missing: “接下来确定 PPT 的样子。我建议这份汇报用简洁商务风，正文图文均衡：重点用图表和示意图讲清楚，说明文字保留。你更喜欢文字说明为主、图文均衡，还是图形为主？如果有喜欢的 PPT、PDF、截图或参考链接，可以直接发来；也可以描述想要的感觉。不确定的话，我可以先用一页实际内容做个样板给你看。” Adapt the recommendation to the actual task; do not always recommend this same style.
 
 - **They provide a reference or clear preference:** use the extraction procedure below
   to create a first `style.md` and representative preview for review.
@@ -26,11 +56,15 @@ preference.
   description or new text/image/PPT/PDF/link reference. Update the specification and
   preview, then repeat until they approve `style.md`.
 
-Suggested wording alongside visual options: “这些方向仅供参考。你也可以上传喜欢的 PPT、PDF 或截图，发送参考链接，或者直接描述想要的感觉，例如简洁商务、深色科技、杂志排版；也可以说明想保留或避开的元素。我会据此调整，形成 style.md 给你确认。”
+Suggested wording alongside visual options: “这些方向仅供参考。你也可以上传喜欢的 PPT、PDF 或截图，发送参考链接，或者直接描述想要的感觉，例如简洁商务、深色科技、杂志排版；也可以说明想保留或避开的元素。我会据此调整，整理成视觉方案和样板给你确认。”
 
-The style gate is approval of the concrete `style.md`; a verbal preference alone is
-not a reason to skip showing the resulting specification, unless the user asks to
-continue directly.
+The style gate is approval of a concrete visual plan, recorded by the agent in
+`style.md`. Present a readable summary of text/graphics balance, density, colors,
+type and components, with a representative sample when needed. The file may be
+linked for reference; users need not read Markdown or understand implementation
+fields to approve the visual plan. Record their approval against that specification.
+A verbal preference alone does not replace this review unless they authorize
+continuing directly.
 
 ## Route by input type
 
@@ -102,6 +136,11 @@ infer missing design decisions from vague prose.
 - Measured: <palette / dimensions / repeated numeric properties>
 - Observed: <typography / alignment / layout / chart / icon rules>
 - Adapted or uncertain: <changes, approximations, confidence>
+
+## Composition and reading experience
+- Text/graphics emphasis: <default, plain-language rationale, optional approximate ratio>
+- Reading density and viewing setting:
+- Page-type exceptions and approved-copy preservation:
 
 ## Global system
 - Canvas and safe area:

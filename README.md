@@ -78,7 +78,7 @@ the page-by-page manuscript first.
 | Step | Output | Gate |
 |---|---|---|
 | 1 Slide-by-slide manuscript | title, lead, and body per slide; editable HTML review page | user confirms `outline.md` |
-| 2 Style specification | ask preferences; accept and iterate text, PPT, PDF, image, or link references | user confirms `style.md` |
+| 2 Style specification | guide text/graphics balance, reading density and overall feel; accept descriptions or template references; agent writes `style.md` | user approves a plain-language visual plan and sample when needed |
 | 3 Editable PowerPoint | native component when available; otherwise generated locally by the skill | delivery QA |
 
 ## File Structure

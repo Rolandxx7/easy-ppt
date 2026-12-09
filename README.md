@@ -1,169 +1,94 @@
 # Easy PPT
 
-[中文](README.zh-CN.md)
+**先确认内容逻辑，再确认视觉语言，最后生成可编辑的 PPTX。**
 
-A skill that guides users through a new or substantially revised editable
-presentation in three reviewable stages: a slide-by-slide manuscript, an explicit
-`style.md`, and an editable PowerPoint. It supports source tracking, style extraction,
-and delivery QA.
+作者：[dipdip](https://github.com/Rolandxx7) · [English](README.en.md) · [MIT License](LICENSE)
 
-The approved manuscript defines information and logic, not mandatory on-screen paragraphs. The style proposal demonstrates the degree of condensation and semantic graphics. Without contrary preferences, **semantic infographics** are a default recommended candidate. The model maps source information to editable objects in `render-plan.json`; code checks final visible copy against that plan. Actual PPTX renders require a separate model information/style review—mapping coverage is not semantic proof. See [content expression](references/content-expression.md).
+![Easy PPT 封面：dipdip，让内容逻辑、视觉语言与可编辑输出衔接起来](assets/easy-ppt-cover.png)
 
-Style-derived page regions, content scale/anchors and peer spacing are checked against actual PPTX objects. Condensation triggers recomposition. Geometry checks complement rendered optical-balance review and preserve intentional top alignment/asymmetry. See [page composition](references/layout-composition.md).
+Easy PPT 是一个面向普通用户的演示文稿 Skill。你可以只有一个主题，也可以上传多份资料；智能体会引导你梳理逐页内容、选择视觉风格，再完成可编辑 PPT 的生成与检查。
 
-## Why This Skill Exists
+不需要预先写好逐页文稿，也不需要了解提示词、`style.md` 或生成代码。
 
-Asking a model to "make a deck" directly often lets content, style, and delivery
-drift at the same time. This skill separates the work into three reviewable stages:
-decide what each slide says, decide how it looks, then generate an editable deck.
-
-This skill makes that upstream process explicit and produces two artifacts —
-`outline.md` (content) and `style.md` (visual language). A native presentation tool
-then acts as a renderer instead of an author. When no native tool is available, the
-skill generates the deck locally. The skill does not compete with native
-visual quality; it supplies what native tools never ask for.
-
-## What It Does
-
-- Determines **who is speaking, to whom, and in what setting** before writing anything —
-  internal material uses a collaborative tone, external material a value-driven tone
-- Uses a short outline to organize longer decks, without making it a separate
-  confirmation gate for every task
-- Writes a **complete slide-by-slide content manuscript** (`outline.md`): the text
-  content each page should present — titles, bullets, numbers, tables, key lines —
-  with no speaker script. `style.md` then defines how text and graphics are balanced
-  on each page — text-heavy with little graphics, or graphic-heavy with little text,
-  depending on the chosen style. Text is not automatically converted into graphics
-- Starts from the user's topic, with related source materials when available; if the
-  user provides no further context, asks targeted questions and helps organize the
-  answers into a complete slide-by-slide manuscript. The user does not need to write
-  page copy first
-- Provides visual checks and concrete rules; previews and multiple proposals are
-  used when the style is unclear or the user asks to compare
-- Includes a **management-report style guide** (color tokens, type scale, semantic
-  infographics, layout prototypes, STAR narrative) for business and technical decks
-- Sources visual style from user preferences, templates, or research and captures
-  it in an explicit `style.md`
-- Delivers an editable deck with text, charts, tables, and diagrams as native objects
-  where supported; the local converter is a constrained fallback
-- Verifies ordered copy against the final PPTX, renders final pages for visual QA,
-  and uses strict geometry checks before local conversion; the HTML preview is a
-  layout sketch
-- Keeps content and style as separate single sources of truth, so revisions never
-  drift even when a different renderer is used later
-
-## Quick Start
+## 快速开始
 
 ```bash
-# Recommended: let the Skills CLI select the target agent's supported install directory
 npx skills add Rolandxx7/easy-ppt
 ```
 
-For a shared project-level manual install, place this skill folder at
-`.agents/skills/easy-ppt/` so `SKILL.md` is at
-`.agents/skills/easy-ppt/SKILL.md`. The Skills CLI can instead install into
-the directories used by the selected agent(s). Use its `--agent` and `--global`
-options when you need a specific agent or user-wide installation.
+由 Skills CLI 按目标智能体选择安装位置。手动安装到共享项目时，入口可放在 `.agents/skills/easy-ppt/SKILL.md`；也可使用所选智能体支持的 skills 目录。
 
-Then ask naturally:
+安装后，直接提出你的需求，例如：
 
-- *"帮我做一份给客户看的产品介绍 PPT"*
-- *"从零生成一份 15 分钟的内部分享演示文稿"*
-- *"create a presentation for my project from scratch"*
+> 帮我做一份用于产品经理面试的 PPT，我有几份项目资料可以参考。
 
-The assistant checks the materials and goal, fills essential gaps with a few
-questions when needed, presents the complete title, lead and body of each slide
-as chat text for edits and approval, confirms the visual plan recorded in `style.md`, then
-generates and reviews the editable deck. You do not need to write
-the page-by-page manuscript first.
+> 把这些材料整理成一份给客户讲的产品介绍，控制在 8 页左右。
 
-## Workflow
+> 内容我已经确定了，请参考这个模板，做成图形表达为主、留白较多的 PPT。
 
-The manuscript intake uses plain language and existing materials first. Ask only
-for missing essentials: slide count, narrative perspective, audience and available
-source content. Settle these in a brief intake exchange before drafting the
-complete page content for a single review. Users can request changes in chat;
-knowledge of AI prompts or Markdown files is not required.
+## 三步完成一份 PPT
 
-| Step | Output | Gate |
+| 阶段 | 智能体做什么 | 你需要做什么 |
 |---|---|---|
-| 1 Slide-by-slide manuscript | title, lead, and body per slide as chat text; no review file | user confirms the complete manuscript in chat |
-| 2 Style specification | guide text/graphics balance, reading density and overall feel; accept descriptions or template references; agent writes `style.md` | user approves a plain-language visual plan and sample when needed |
-| 3 Editable PowerPoint | native component when available; otherwise generated locally by the skill | delivery QA |
+| **① 梳理内容** | 结合主题与材料，核对页数、叙述角度、听众和基础内容，只问缺项；在对话中给出每页的**标题、导语、正文** | 阅读文稿，直接提出修改并确认 |
+| **② 选择视觉方向** | 用同一页内容展示不同方向，说明图文主次、文字提炼、留白与密度；将选定方案整理成 `style.md` | 回复 A／B／C，描述想调整的地方，或发喜欢的模板 |
+| **③ 生成并检查** | 优先调用可用的宿主幻灯片能力，否则本地生成；检查实际 PPTX 的内容、布局与可编辑对象 | 打开成品，提出需要调整的部分 |
 
-Image ideation uses available host image tools when useful; without them, build
-the single-page candidates through host slides or local code. Image sketches do not
-replace visual approval or the final editable PPTX and its actual render checks.
+确认文稿后，仍会单独引导选择风格；不会把“内容可以，继续”当成已经选好了视觉方案。用户已明确指定模板或授权智能体决定风格时，沿用已有选择。
 
-## Visual Direction References
+## 让图形承担表达
 
-Includes 34 open-source design recipes and 12 original-author sample images, a
-Chinese metadata catalog, and an offline shortlisted gallery utility. Actual candidates are packaged as an uncropped static overview, byte-identical originals and a stable A/B/C registry. The optional HTML stacks on narrow screens and supports zoom only; the agent guides and interprets actual chat replies (including mixed directions and edits), rather than treating local clicks as submitted choices. Show only
-relevant options; user references and custom styles remain welcome. Source samples
-are not the user's content or proof of editable PPTX fidelity. Build a real-copy
-sample after selection. See [third-party notices](THIRD_PARTY_NOTICES.md).
+逐页详细文稿确定的是**信息与逻辑**，不是要求所有段落原样搬到页面上。
 
-## File Structure
+风格阶段会展示文字如何提炼、哪些信息由图形表达。没有明确偏好时，默认提供并通常推荐**图形即表达／清爽语义信息图**，同时保留图文均衡、文字叙述等选择。
 
+例如，“来自多个渠道的需求统一登记，明确负责人，并持续跟踪进度”，可以用汇聚关系、统一登记节点与负责人／进度管理区呈现，配必要的短标签。事实、数字、单位、限定条件和用户要求保留的原文仍须准确。
+
+## 风格由你选，细节由智能体落实
+
+- **支持自己的参考**：上传 PPT、PDF、图片、已有风格规范，发送链接，或直接用文字描述喜欢和不喜欢的感觉。
+- **同页比较**：每个方向只做一张代表页，生成完整总览与独立原图，等比例缩放、不裁切，不提前制作多套全稿。
+- **选择清楚可追踪**：A／B／C 与名称一一对应；支持“选 A”“A 的布局＋B 的配色”等回复。网页只用于预览和放大，实际对话回复才作为选择依据。
+- **保存并复用**：把配色、字体、整体构图、语义图形与必要组件保存为当前项目的规范和资源，用于后续页面。
+- **参考库用于启发**：内置 34 个设计配方和 12 张原作者示例图，也欢迎完全自定义的方向。[来源与许可](THIRD_PARTY_NOTICES.md)。
+
+## 从生成到交付的检查
+
+两条生成路径都以实际取得的 **PPTX 文件**为交付依据，保留文本、表格、图表与示意图的可编辑对象；照片、插画等独立素材可以作为图片保留。
+
+| 检查内容 | 怎么检查 |
+|---|---|
+| **信息与文案** | 追踪原始信息到上屏文字／图形的映射，回读最终 PPTX 文案，检查遗漏、新增、重复及数字差异 |
+| **布局与分布** | 根据确认风格定义正文区域、主体位置和尺度、模块对齐与间距，回读实际对象几何；内容提炼后重新构图 |
+| **实际视觉** | 查看最终 PPTX 渲染，核对图形含义、视觉重心、留白与样板一致性，再修正重生成 |
+
+代码测量与文本匹配不能自动证明信息语义和审美正确，仍需模型结合实际渲染复核。缺少实际渲染能力时，会明确标记视觉验收未完成；HTML 或生图草图不能代替最终 PPTX 的验证。
+
+## 给开发者
+
+| 目录 | 内容 |
+|---|---|
+| [SKILL.md](SKILL.md) | 智能体入口、三阶段流程与交付要求 |
+| [references/](references/) | 内容整理、风格提取、图形表达、布局与验收规程 |
+| [scripts/](scripts/) | 材料与配色提取、风格对比打包、本地 PPTX 生成及校验 |
+| [assets/](assets/) | 封面与内置视觉参考资源 |
+| [tests/](tests/) | 脚本回归测试 |
+
+本地工具使用 Python 3.9+，按需安装：
+
+```bash
+pip install python-pptx beautifulsoup4 lxml pillow python-docx pypdf
 ```
-easy-ppt/
-├── SKILL.md                 # Thin entry point: routing, gates, QA, boundaries
-├── README.md / README.zh-CN.md
-├── LICENSE                  # MIT
-├── references/              # Read on demand
-│   ├── visual-taste.md      # Visual checks and optional preview guidance
-│   ├── management-report-style.md  # Vertical spec: color tokens, type scale, semantic infographics, layout prototypes
-│   ├── content-workflow.md  # Narrative positioning, argument, action titles
-│   ├── source-to-outline.md # Turn topic and materials into a three-field manuscript
-│   ├── outline-review.md    # In-chat manuscript review procedure
-│   ├── local-generation.md  # Skill-owned local PPT generation procedure
-│   ├── handoff.md           # Direct generation with a native presentation component
-│   ├── rendering-contract.md # Model and code responsibility boundary
-│   ├── outline-template.md  # Per-page manuscript template and writing rules
-│   ├── style-reference-to-spec.md # Fixed procedure for turning references into style.md
-│   ├── slide-patterns.md    # HTML schema, per-slide patterns, style.md format
-│   ├── style-presets.md     # Eleven complete converter-safe style specs
-│   └── workdir.md           # Artifact directory convention
-├── scripts/
-│   ├── extract_materials.py # docx / pptx / pdf / txt / md / html → text
-│   ├── extract_style.py     # Dominant hex extraction from a reference image
-│   ├── html2pptx.py         # Constrained slide-HTML → editable .pptx
-│   ├── validate_deck.py     # Overlap / overflow / coverage + browser preview
-│   ├── verify_handoff.py    # Compare final PPTX text with outline.md
-│   ├── render_pptx_preview.py # Render final PPTX pages to PNG for visual QA
-│   └── render_outline_review.py # Legacy optional review renderer; not used by default
-└── tests/                   # Automated script tests
-    └── test_*.py
-```
 
-All artifacts for one deck live in a single `<主题>/` directory; see
-`references/workdir.md`.
-
-## Testing
+最终 PPTX 的本地渲染另需 LibreOffice 和 Poppler；宿主提供实际 PPTX 渲染能力时可使用宿主能力。
 
 ```bash
 python -m unittest discover -s tests -v
+node tests/test_style_gallery_client.js
 ```
 
-## Dependencies
+实现细节见 [模型与代码分工](references/rendering-contract.md)、[页面构图](references/layout-composition.md)和[产物目录约定](references/workdir.md)。
 
-```bash
-pip install python-pptx beautifulsoup4 lxml pillow
-pip install python-docx pypdf
-```
+## 作者与许可
 
-Python 3.9+. The native-component route can run without local rendering scripts. The
-local route uses the bundled scripts; final PPTX image previews additionally require
-LibreOffice and Poppler, unless the host can render PPTX pages directly.
-
-## Background
-
-The workflow draws on the pyramid principle (conclusion first, framework before
-detail), action-title / ghost-deck testing from analytical presentation practice,
-and the separation of content and style into independent sources of truth.
-The aesthetic rulebook and the eleven style presets are expressed as
-converter-safe, solid-fill-only equivalents.
-
-## License
-
-MIT — free to use, adapt, and share.
+由 **[dipdip](https://github.com/Rolandxx7)** 创建与维护。采用 [MIT License](LICENSE)；导入的开源视觉资源保留各自的[版权与许可声明](THIRD_PARTY_NOTICES.md)。

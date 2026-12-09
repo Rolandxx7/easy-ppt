@@ -40,6 +40,8 @@ The manuscript defines the information and logic, not mandatory on-screen paragr
 
 Without contrary preferences, semantic infographics are a default offered and usually recommended direction, alongside balanced and text-led alternatives. Users can upload PPT, PDF, images or an existing specification, share links, or describe their preferences.
 
+Typography, spacing, whitespace and color roles are derived from the current content, viewing context and brand/reference. Guardrails provide consistency; presets are starting points, not fixed parameter sets. Validate a real-content sample and reuse the confirmed tokens across the deck with explicit page-type exceptions.
+
 ## Complete comparisons and clear choices
 
 - Each direction uses one representative content page; no need to generate multiple full decks.

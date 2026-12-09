@@ -194,6 +194,8 @@ python scripts/extract_style.py reference.png
 
 ### Template
 
+The following is a worked example, not a universal palette, type scale or layout. Derive actual parameters from the current manuscript, viewing context, brand/reference and chosen direction using [visual-taste.md](visual-taste.md) and [style-output-template.md](style-output-template.md). Do not copy these numbers into every style.md.
+
 ```markdown
 # <PPT 主标题> — 风格规范
 

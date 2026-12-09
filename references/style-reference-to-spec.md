@@ -58,6 +58,12 @@ C. 文字叙述型：文字层级清楚，信息更完整，图形按需使用�
 这份内容我推荐 A。你可以选一个，也可以发喜欢的 PPT、PDF、截图或链接，或直接描述想要的感觉；如果想让我决定，也可以说‘风格你定’。”
 Without explicit contrary preferences, offer and usually recommend 图形即表达 / 清爽语义信息图 as a default candidate. Keep alternatives and invite custom references. Respect existing templates and information that cannot honestly be diagrammed; do not fix colors or ratios across decks.
 
+### Derive this deck's design parameters before rendering candidates
+
+Follow [visual-taste.md](visual-taste.md): use current content relationships, information density, audience/viewing context and actual brand/reference constraints to derive typography, spacing, whitespace, color roles and graphic structure. The guardrails stay consistent; concrete values are project-specific. Presets provide hypotheses, not finished parameter sets. Capture a short evidence → design judgment → specific tokens → sample verification table in style.md. Existing context is enough for routine choices; do not add a technical questionnaire or approval gate.
+
+A restrained direction normally begins with a coherent spacing scale and one main accent, with necessary category/status colors retained. This does not force every user style into minimalism. Never import UI petite typography, fixed prompt lengths or fixed color-area quotas into PPT. Derive globally coherent tokens once, validate the real content sample, then reuse them with explicit page-type exceptions.
+
 ### Make the aesthetic decision visible
 
 This stage determines the presentation's aesthetic, not just its palette. The user

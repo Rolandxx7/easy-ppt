@@ -91,6 +91,10 @@ invent a biography or results to fill the agreed page count.
    present the revised draft for one confirmation. If they explicitly approve
    those edits and authorize continuing, apply them and proceed to style without
    another redundant confirmation. Do not ask about metadata or file mechanics.
+   Approval applies to this manuscript only. Next, follow the required style-choice
+   transition in [style-reference-to-spec.md](style-reference-to-spec.md): offer
+   directions plus a template/description invitation if none has been chosen. Do
+   not interpret “内容可以，继续” as permission to choose a style automatically.
 
 ## Page block
 

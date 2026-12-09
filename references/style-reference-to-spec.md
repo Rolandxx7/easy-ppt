@@ -13,6 +13,46 @@ one. If they voluntarily supply an existing specification, accept it as input.
 Invite a PPT/PDF template, slide image/screenshot, link, or plain-language description.
 Reuse preferences already conveyed by references; ask only about meaningful gaps.
 
+### Required transition: offer choices before writing the full guide
+
+Keep three distinct states: manuscript approved → visual direction chosen → visual
+proposal approved. Do not collapse them into one “continue” response.
+
+If no direction has been explicitly selected for this deck, the first response
+after manuscript approval must offer a small set of genuinely different directions
+(normally 2–3, not an invariant count) and invite a PPT/PDF/image/link reference or
+free-form description in the same message. Explain differences in expression,
+whitespace, density and overall feel, recommend one, then wait for a selection or
+explicit delegation. Do not generate the full `style.md` in that response. Do not
+ask an empty “what style?” question with no useful choices.
+
+A use case, audience, profession, generic “make it look good”, supplied manuscript,
+or the Skill's own management-report reference does not establish a chosen style.
+“内容可以，继续” approves content only when the preceding item was a manuscript.
+Explicit preferences/references must be user-provided for the current deck; do not
+invent a selection by inferring it from the topic or reusing another project's style.
+
+If a user has already selected the current template or direction, skip redundant
+option selection and show the concrete interpretation/sample for approval. If they
+explicitly delegate visual choices (“风格你定”, “不用选风格，直接做”), use that scope
+without asking again. “推荐一下” requests recommendations, not automatic approval.
+A reference may still need clarification about which features to borrow; do not
+turn this into a long questionnaire.
+
+After selection, compile the detailed design and representative sample, then obtain
+approval of that proposal unless the user has explicitly waived it. Finalize the
+complete `style.md` only from the selected/authorized direction, recording actual
+approval or delegation and not marking unreviewed work approved. Preview builders
+may use provisional parameters; these do not constitute a confirmed specification.
+
+Example transition after content approval (adapt names and recommendation):
+“内容确定了，接下来选 PPT 的样子：
+A. 开放式信息图：用图形讲关系，留白较多，每页突出一个重点。
+B. 图文均衡：说明文字与图表配合，兼顾讲解和阅读。
+C. 文字叙述型：文字层级清楚，信息更完整，图形按需使用。
+这份内容我推荐 A。你可以选一个，也可以发喜欢的 PPT、PDF、截图或链接，或直接描述想要的感觉；如果想让我决定，也可以说‘风格你定’。”
+Do not hardcode these three options or a graphics-led recommendation for all decks.
+
 ### Make the aesthetic decision visible
 
 This stage determines the presentation's aesthetic, not just its palette. The user
@@ -86,8 +126,9 @@ return to the manuscript stage for approval before proceeding.
 
 Suggested opening when preferences are missing: “接下来确定 PPT 的样子。我建议这份汇报用简洁商务风，正文图文均衡：重点用图表和示意图讲清楚，说明文字保留。你更喜欢文字说明为主、图文均衡，还是图形为主？如果有喜欢的 PPT、PDF、截图或参考链接，可以直接发来；也可以描述想要的感觉。不确定的话，我可以先用一页实际内容做个样板给你看。” Adapt the recommendation to the actual task; do not always recommend this same style.
 
-- **They provide a reference or clear preference:** use the extraction procedure below
-  to create a first `style.md` and representative preview for review.
+- **They provide a current-task reference or explicit preference:** use it to build
+  a concrete proposal and sample; confirm that interpretation before finalizing
+  the guide, unless they have explicitly authorized proceeding without review.
 - **They have no preference:** offer a small set of distinct, topic-relevant visual
   directions in plain language. When useful, show real references or a preview using
   their manuscript, then ask which direction feels right. Do not force a fixed count
@@ -107,8 +148,8 @@ The style gate is approval of a concrete visual plan, recorded by the agent in
 type and components, with the viewable sample described above unless waived. The file may be
 linked for reference; users need not read Markdown or understand implementation
 fields to approve the visual plan. Record their approval against that specification.
-A verbal preference alone does not replace this review unless they authorize
-continuing directly.
+A verbal preference alone does not replace this review unless they explicitly
+authorize proceeding without visual review. Content approval is not such authorization.
 
 ## Route by input type
 

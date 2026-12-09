@@ -2,9 +2,11 @@
 
 Eleven complete, converter-safe style specifications. Use them when the user names a style preference but no search tool is available, or as a starting point to refine after research. Every value maps directly to a `data-*` attribute.
 
-**Read [visual-taste.md](visual-taste.md) first.** Presets are examples, not rules that override the user's choice or approved `style.md`. For management reporting, job competitions, business reviews, and technical/product proposals, use [management-report-style.md](management-report-style.md) as a starting point — it is a vertical style guide covering color tokens, type scale, semantic infographics, and layout prototypes. Presets 6–11 are solid-fill equivalents for the local HTML converter; another renderer may support additional effects.
+**Read [visual-taste.md](visual-taste.md) first.** Presets are examples, not rules that override the user's choice or approved `style.md`. For management reporting, job competitions, business reviews, and technical/product proposals, use [management-report-style.md](management-report-style.md) as an optional candidate after the user selects or delegates the visual direction — it is a vertical style guide covering color tokens, type scale, semantic infographics, and layout prototypes. Presets 6–11 are solid-fill equivalents for the local HTML converter; another renderer may support additional effects.
 
-**When the user wants to compare styles:** choose as many relevant presets as useful, with enough visual difference to support a decision. Create complete `style.md` options and real-copy previews when helpful. Do not force three proposals if a preference/reference is already clear. Use this mapping as inspiration:
+**Before using any preset:** follow [style-reference-to-spec.md](style-reference-to-spec.md). After manuscript approval, offer different directions and invite user templates or descriptions if no current-task style has been chosen. Wait for selection or explicit visual delegation; the topic and a generic “continue” do not authorize a default preset.
+
+**When offering directions or responding to a comparison request:** choose as many relevant presets as useful, with enough visual difference to support a decision. Show concise options and real-copy previews when helpful; write the complete guide only after a direction is chosen or delegated. Do not force three proposals if a preference/reference is already clear. Use this mapping as inspiration:
 
 | Preference | Example starting directions |
 |---|---|
@@ -56,7 +58,7 @@ With a search tool available, research first and adjust the hex values and typog
 
 ## 2. Corporate Gray 商务浅灰
 
-适合：工作汇报、经营分析、对内对外正式沟通。最稳妥的默认选择。
+适合：工作汇报、经营分析、对内对外正式沟通。可作为正式沟通的候选方向，须由用户选择或明确授权采用。
 
 ```markdown
 # <主题> — 风格规范

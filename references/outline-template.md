@@ -11,8 +11,7 @@ approval fields. Keep source tracking in working materials; include source wordi
 
 ## Required format
 
-Keep the field labels and order exactly as shown so the review renderer can display
-and export the document reliably. Choose page count and content forms for the task.
+Keep the field labels and order as shown for reliable internal parsing. Users read and approve this manuscript directly in chat. Choose page count and content forms for the task.
 
 ```markdown
 # <Deck title>
@@ -39,10 +38,9 @@ and export the document reliably. Choose page count and content forms for the ta
 ## Writing rules
 
 - Every slide has one `标题：`, one `导语：`, and one `正文：` field in that order.
-- Put all copy meant to appear on the slide in those fields, including table cells,
-  figures, units, labels, captions, and on-slide source text.
+- Write all information the slide must communicate in these fields, including facts, figures, units, relationships and qualifications. After approval, the selected style may translate this information into shorter labels and semantic diagrams while preserving its meaning; protect explicitly verbatim content.
 - The title is the page headline; the lead is one concise framing sentence; the body
-  contains the rest of the slide's visible wording.
+  contains the detailed information the slide must communicate. It is not a final on-screen word-count requirement; style selection later determines condensed labels and semantic graphics.
 - Keep source citations, provenance, and research notes in working materials. Do not
   ask the user to confirm these separately or put them in the review manuscript.
 - Do not invent facts or metrics. If an essential fact is missing, ask a focused

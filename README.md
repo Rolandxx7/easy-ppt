@@ -7,6 +7,8 @@ presentation in three reviewable stages: a slide-by-slide manuscript, an explici
 `style.md`, and an editable PowerPoint. It supports source tracking, style extraction,
 and delivery QA.
 
+The approved manuscript defines information and logic, not mandatory on-screen paragraphs. The style proposal demonstrates the degree of condensation and semantic graphics. Without contrary preferences, **semantic infographics** are a default recommended candidate. The model maps source information to editable objects in `render-plan.json`; code checks final visible copy against that plan. Actual PPTX renders require a separate model information/style review—mapping coverage is not semantic proof. See [content expression](references/content-expression.md).
+
 ## Why This Skill Exists
 
 Asking a model to "make a deck" directly often lets content, style, and delivery

@@ -56,7 +56,7 @@ A. 开放式信息图：用图形讲关系，留白较多，每页突出一个�
 B. 图文均衡：说明文字与图表配合，兼顾讲解和阅读。
 C. 文字叙述型：文字层级清楚，信息更完整，图形按需使用。
 这份内容我推荐 A。你可以选一个，也可以发喜欢的 PPT、PDF、截图或链接，或直接描述想要的感觉；如果想让我决定，也可以说‘风格你定’。”
-Do not hardcode these three options or a graphics-led recommendation for all decks.
+Without explicit contrary preferences, offer and usually recommend 图形即表达 / 清爽语义信息图 as a default candidate. Keep alternatives and invite custom references. Respect existing templates and information that cannot honestly be diagrammed; do not fix colors or ratios across decks.
 
 ### Make the aesthetic decision visible
 
@@ -99,9 +99,7 @@ Use a small same-page comparison rather than rendering multiple complete decks:
    those shared constraints. Identical boxes with swapped colors are inadequate.
    Two directions or one concrete proposal are appropriate when requested or when
    preferences already narrow the choice; never manufacture a third for its own sake.
-3. **Make comparison fair and portable.** Every candidate uses the same approved
-   title, lead and body, the same slide size and the same underlying facts. Do not
-   shorten one option's text to make it seem more attractive. Show images inline
+3. **Make comparison fair and portable.** Every candidate expresses the same approved information, with the same slide size and underlying facts. On-screen wording may differ: visual candidates use concise labels and meaningful diagrams; text-led candidates retain more explanation. Preserve all independent facts, qualifications and explicitly protected wording. Show the user that choosing a direction also chooses this expression strategy, rather than unfairly hiding information in the prettier option. Show images inline
    where supported, or use the offline comparison page described in
    [style-library.md](style-library.md). The page supports side-by-side cards,
    enlarged viewing and copying a selection reply; selecting locally does not
@@ -136,7 +134,7 @@ complete actual PPTX visual QA when capable; do not claim the sketch proved fide
 Summarize the chosen proposal in ordinary language, for example: “正文以图形讲关系，
 留白较多，每页一个重点，文字用作说明；采用深蓝与青绿，避免装饰性小图标和满页卡片。
 下面这页是实际内容的样板。你可以按这个方向继续，也可以直接说哪里想改，或发喜欢的参考。”
-This is an example of a possible choice, not the default for every deck.
+The semantic-infographic direction is a default offered candidate; its colors and exact composition remain project-specific.
 
 Record the approved proposal, sample path, applicable page types and explicit
 exceptions in `style.md`. Preserve the distinction between user choices and
@@ -154,7 +152,7 @@ concrete direction and show it for review rather than asking for design terminol
 
 | Choice | Plain-language guidance | What the agent records |
 |---|---|---|
-| Text and graphics balance | “更希望文字说明为主、图文均衡，还是用图表/流程图/示意图讲清楚、文字辅助？” Explain that graphics include meaningful charts, relationships and diagrams, not just decorative pictures. | A deck default, permitted page-type exceptions, and how approved body copy stays visible. |
+| Text and graphics balance | “更希望文字说明为主、图文均衡，还是用图表/流程图/示意图讲清楚、文字辅助？” Explain that graphics include meaningful charts, relationships and diagrams, not just decorative pictures. | A deck default, permitted page-type exceptions, and how each source fact is expressed through graphics or visible copy. |
 | Reading density | “更像现场讲解的大字简洁版，还是发给别人也能独立看懂的详细版？” Use the already known delivery setting when available. | Text density, type hierarchy, whitespace and layout constraints. |
 | Overall feel | Offer topic-relevant examples such as restrained business, dark technology, or editorial layouts, and show references if labels are insufficient. | Palette, typography, component language and visual focal points. |
 | Reference and dislikes | “有喜欢的 PPT、PDF、截图或链接可以发来，也可以描述喜欢和不喜欢的地方。” Invite this alongside any offered options. | Evidence, preferred elements, and exclusions. |
@@ -166,12 +164,9 @@ quota or word-count ratio. Treat embedded chart/diagram labels as part of that
 visual structure, not twice as text and graphics. Do not add decorative images to
 hit a ratio, and do not force a text-only page or a data table into the same split.
 
-A graphics-led preference does not authorize deleting, shortening or replacing
-approved copy with unlabeled icons. Keep the exact wording in suitable editable
-objects. If the requested density truly requires changes to copy or page count,
-return to the manuscript stage for approval before proceeding.
+A confirmed graphics-led sample authorizes the demonstrated condensation and semantic transformation, not loss of information. Use short labels and meaningful editable structures rather than repeating paragraphs beside decorative icons. Follow [content-expression.md](content-expression.md): protect facts, values, units, qualifications and explicit verbatim requirements. Return to stage 1 only for changes to information, conclusions, argument order or page count; authorized expression edits need no new manuscript gate.
 
-Suggested opening when preferences are missing: “接下来确定 PPT 的样子。我建议这份汇报用简洁商务风，正文图文均衡：重点用图表和示意图讲清楚，说明文字保留。你更喜欢文字说明为主、图文均衡，还是图形为主？如果有喜欢的 PPT、PDF、截图或参考链接，可以直接发来；也可以描述想要的感觉。不确定的话，我可以先用一页实际内容做个样板给你看。” Adapt the recommendation to the actual task; do not always recommend this same style.
+Suggested opening when preferences are missing: “接下来选 PPT 的样子。我推荐清爽语义信息图：把说明段落提炼成短标签，用图形讲清关系，保留关键数字和条件，也可以选图文均衡或文字更多的方向。有喜欢的 PPT、PDF、截图或链接可以直接发来，也可以描述感觉。我会用同一页内容展示差异。” Adapt to explicit preferences and actual information; no fixed colors, ratios or unsupported diagrams.
 
 - **They provide a current-task reference or explicit preference:** use it to build
   a concrete proposal and sample; confirm that interpretation before finalizing
@@ -227,8 +222,7 @@ inspected and written down; do not describe them as script-extracted facts.
 4. **Translate observations into rules.** Write concise instructions that another
    model can execute. Describe relationships (e.g. “large claim left, evidence chart
    right, source at lower edge”) rather than vague labels such as “professional” or
-   “techy”. Map each slide in `outline.md` to a suitable layout family without
-   changing its approved wording.
+   “techy”. Map each slide in `outline.md` to a suitable layout family with information preserved under the approved expression policy.
 5. **Mark evidence and uncertainty.** In `style.md`, tag each rule as measured,
    observed, inferred, or adapted. Cite the file/page or public URL. If references
    conflict, report the variants and choose a consistent system; do not average them

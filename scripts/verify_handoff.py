@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """verify_handoff.py - verify a deck rendered by a native presentation tool
-against outline.md, using python-pptx to read the actual .pptx.
+against planned on-screen copy, using python-pptx to read the actual .pptx.
 
 Use after native generation. It compares the ordered visible text stream on each
-slide with the approved manuscript and reports extra, missing, reordered, or changed
+slide with render-plan.json (or legacy verbatim outline) and reports extra, missing, reordered, or changed
 copy. Coverage percentage alone is not an equality check. It does not check visuals.
 
 Usage:
@@ -24,92 +24,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower().replace("-", "") != "utf8
     except Exception:
         pass
 
-_NOTE_PREFIX = re.compile(
-    r"^(主标题|副标题|主文字|辅助文字|汇报人/日期|条目\d+|数据|图注|要点|标题|文字)：")
-
-
-def normalize(text):
-    text = re.sub(r"<br\s*/?>", "", text or "")
-    text = text.replace("**", "").replace("`", "").replace("*", "")
-    text = text.translate(str.maketrans("", "", "•▪◦‣∙"))
-    text = re.sub(r"\s+", "", text)
-    return text.translate(str.maketrans({
-        "，": ",", "。": ".", "；": ";", "：": ":", "（": "(", "）": ")",
-        "“": "\"", "”": "\"", "‘": "'", "’": "'", "、": ",",
-    }))
-
-
-def outline_items(path):
-    with open(path, "r", encoding="utf-8") as f:
-        content = f.read()
-    chunks = re.split(r"^##\s+P(\d+)[^\n]*$", content, flags=re.M)
-    result = {}
-    for i in range(1, len(chunks), 2):
-        page = int(chunks[i])
-        items = []
-        lines = chunks[i + 1].splitlines()
-        if any(line.strip().startswith(("标题：", "导语：", "正文：")) for line in lines):
-            field = None
-            body_lines = []
-            for raw in lines:
-                line = raw.strip()
-                if line.startswith("标题："):
-                    value = line[len("标题："):].strip()
-                    if value:
-                        items.append(normalize(value))
-                    field = None
-                elif line.startswith("导语："):
-                    value = line[len("导语："):].strip()
-                    if value:
-                        items.append(normalize(value))
-                    field = None
-                elif line.startswith("正文："):
-                    field = "body"
-                    value = line[len("正文："):].strip()
-                    if value:
-                        body_lines.append(value)
-                elif field == "body" and line and line != "---":
-                    body_lines.append(line)
-            for body in body_lines:
-                body = re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", body).strip()
-                if body.startswith("<") and body.endswith(">"):
-                    continue
-                if body.startswith("|"):
-                    cells = [c.strip() for c in body.strip("|").split("|")]
-                    items.extend(normalize(c) for c in cells if c and not set(c) <= set("-: "))
-                else:
-                    norm = normalize(body)
-                    if norm:
-                        items.append(norm)
-            result[page] = items
-            continue
-        if lines:
-            title = re.sub(r"\s*←\s*(?:结构|版式)：.*$", "", lines[0].strip())
-            if title:
-                items.append(normalize(title))
-        for line in lines:
-            line = line.strip()
-            if not line.startswith("- "):
-                continue
-            body = line[2:].strip()
-            if body.startswith(("备注", "讲者", "结构", "版式")):
-                continue
-            if "结构：" in body or "版式：" in body:
-                body = re.sub(r"←\s*(?:结构|版式)：.*$", "", body).strip()
-            if body.startswith("表格（列："):
-                body = re.sub(r"^表格（列：(.*?)）[：:]?$", r"\1", body)
-            if body.startswith("<") and body.endswith(">"):
-                continue
-            body = _NOTE_PREFIX.sub("", body)
-            if body.startswith("|"):
-                cells = [c.strip() for c in body.strip("|").split("|")]
-                items.extend(normalize(c) for c in cells if c and not set(c) <= set("-: "))
-            else:
-                norm = normalize(body)
-                if norm:
-                    items.append(norm)
-        result[page] = items
-    return result
+from content_contract import normalize, outline_items
+from render_plan import load_plan, check_review
 
 
 def slide_texts(path):
@@ -170,11 +86,11 @@ def slide_texts(path):
 
 def compare_stream(expected, actual):
     if expected == actual:
-        return "内容顺序与文稿完全一致"
+        return "内容顺序与文字契约一致"
     if expected and expected in actual:
-        return "PPT 含文稿之外的可见文字"
+        return "PPT 含文字契约之外的可见文字"
     if actual and actual in expected:
-        return "PPT 缺少文稿中的可见文字"
+        return "PPT 缺少文字契约中的可见文字"
     expected_numbers = re.findall(r"\d+(?:\.\d+)?%?", expected)
     actual_numbers = re.findall(r"\d+(?:\.\d+)?%?", actual)
     if expected_numbers != actual_numbers:
@@ -188,7 +104,12 @@ def main():
     ap.add_argument("--outline", required=True, help="outline.md (content source of truth)")
     ap.add_argument("--acknowledge-visual-review", action="store_true",
                     help="acknowledge chart-text limitations after inspecting rendered PPTX pages")
+    ap.add_argument("--plan", help="model-authored render-plan.json: expected on-screen copy")
+    ap.add_argument("--style", help="confirmed style.md; required with --plan")
+    ap.add_argument("--review", help="content-review.json recorded after inspecting actual PPTX renders")
     args = ap.parse_args()
+    if args.review and not args.plan:
+        ap.error("--review requires --plan")
 
     if not os.path.isfile(args.pptx):
         print("ERROR: pptx not found: %s" % args.pptx, file=sys.stderr)
@@ -197,14 +118,27 @@ def main():
         print("ERROR: outline not found: %s" % args.outline, file=sys.stderr)
         return 2
 
-    wanted = outline_items(args.outline)
+    plan_issues = []
+    try:
+        if args.plan:
+            if not args.style:
+                raise ValueError("--plan requires --style")
+            wanted, plan_issues = load_plan(args.plan, args.outline, args.style)
+            plan_issues.extend(check_review(args.review, args.plan, args.pptx, args.outline))
+            print("Text contract: render-plan; semantic review is recorded model judgment, not automated proof")
+        else:
+            wanted = outline_items(args.outline)
+            print("Text contract: legacy verbatim outline; use --plan for style-based expression")
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print("ERROR:", exc)
+        return 2
     try:
         pages, limitations, chart_pages, inventories = slide_texts(args.pptx)
     except Exception as exc:
         print("ERROR: cannot read pptx: %s" % exc, file=sys.stderr)
         return 2
 
-    problems = []
+    problems = list(plan_issues)
     if len(pages) != len(wanted):
         problems.append("页数不一致：outline %d 页，pptx %d 页" % (len(wanted), len(pages)))
 
@@ -221,7 +155,7 @@ def main():
                 found += 1
                 hit += 1
             elif phrase:
-                problems.append("P%d 文案未逐字呈现：%s" % (page, phrase[:50]))
+                problems.append("P%d 上屏文案未逐字呈现计划内容：%s" % (page, phrase[:50]))
         expected = normalize("".join(phrases))
         if expected != screen:
             problems.append("P%d %s" % (page, compare_stream(expected, screen)))
@@ -245,12 +179,14 @@ def main():
         print("UNVERIFIED:", limitation)
     if problems:
         print("RESULT: FAILED — %d text/page issue(s)" % len(problems))
-    elif limitations and not args.acknowledge_visual_review:
+    elif limitations and not (args.review if args.plan else args.acknowledge_visual_review):
         print("RESULT: INCOMPLETE — render the PPTX, inspect listed items, then rerun with --acknowledge-visual-review")
+    elif args.plan:
+        print("RESULT: MECHANICAL CHECKS PASSED — model review recorded; semantic correctness is not automated")
     else:
         print("RESULT: TEXT CHECK PASSED%s" % (
             "; visual limitations acknowledged after inspection" if limitations else ""))
-    return 2 if problems or (limitations and not args.acknowledge_visual_review) else 0
+    return 2 if problems or (limitations and not (args.review if args.plan else args.acknowledge_visual_review)) else 0
 
 
 if __name__ == "__main__":

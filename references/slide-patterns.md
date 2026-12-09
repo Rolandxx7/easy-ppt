@@ -74,7 +74,7 @@ Table-only: `data-header` (default true), `data-header-fill` (default `#334155`)
 
 **Hard validation errors** (conversion fails): illegal tags, nested blocks, invalid inline tags, missing required geometry, bad color/number formats, uneven table rows, mismatched col-widths, missing images.
 
-**Warnings** (resolve before delivery): estimated text overflow → adjust layout/box sizing; if copy must change, revise `outline.md` and obtain user approval before continuing. Element beyond canvas → adjust coordinates.
+**Warnings** (resolve before delivery): estimated text overflow → adjust layout/box sizing; use the confirmed expression strategy for shorter labels and semantic graphics; only information/argument/page-count changes require manuscript approval. Element beyond canvas → adjust coordinates.
 
 ## 3. Per-Slide-Type Patterns
 
@@ -287,13 +287,13 @@ Five-page deck: `python scripts/html2pptx.py slides.html 演示标题.pptx`
 Run this before conversion:
 
 ```bash
-python scripts/validate_deck.py slides.html --outline outline.md --preview preview.html --strict
+python scripts/validate_deck.py slides.html --outline outline.md --style style.md --plan render-plan.json --preview preview.html --strict
 ```
 
-It checks element overlap, estimated text overflow, canvas overflow, slide-count mismatch, and ordered text equality against `outline.md`. `--strict` makes any warning fail the pre-conversion gate. It can also write `preview.html`, a layout sketch of the HTML source. The sketch is not the final PowerPoint rendering and cannot prove style fidelity; render and inspect the actual `.pptx` before delivery.
+It checks element overlap, estimated text overflow, canvas overflow, slide-count mismatch, and ordered text equality against the planned on-screen copy in `render-plan.json`. `--strict` makes any warning fail the pre-conversion gate. It can also write `preview.html`, a layout sketch of the HTML source. The sketch is not the final PowerPoint rendering and cannot prove style fidelity; render and inspect the actual `.pptx` before delivery.
 
 Rules:
 
 - Ordered text equality must have zero differences and strict validation must pass before conversion. Then verify and render the final PPTX as described in `local-generation.md`.
-- Fix wording in `outline.md`, styling in `style.md`, then regenerate HTML — never patch only the final rendered artifact. Changes to already confirmed wording or page count return to stage 1 for user approval.
+- Fix source information in `outline.md`, expression mapping and on-screen copy in `render-plan.json`, and styling in `style.md`, then regenerate. Authorized condensation needs no new manuscript gate; changes to information, conclusions, argument order or page count return to stage 1. See [content-expression.md](content-expression.md).
 - Decks over 12 slides: write HTML in batches of 4–6 slides appended to the same file, validating after each batch, to avoid truncated output or missing slides.

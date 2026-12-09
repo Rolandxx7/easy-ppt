@@ -17,17 +17,18 @@ deterministically converts it into editable PowerPoint objects. If the schema ca
 represent a required layout, the model writes a `python-pptx` builder and the agent
 runs it; do not ask the user to make or run code.
 
-The approved manuscript is the copy contract. The model can split a body across
-editable objects for layout, but must not rewrite, omit, reorder meaning, or invent
-text and data. The approved `style.md` is the design contract. Apply its exact values
-and recurring patterns page by page.
+The approved manuscript is the information contract, not a requirement to display
+every word. Follow [content-expression.md](content-expression.md) to build
+render-plan.json: the model condenses labels and expresses relationships graphically
+within the confirmed style; code uses explicit copy/geometry and checks traceability.
+Do not lose independent facts, qualifiers or values; respect protected wording.
 
 ## Build
 
 1. Read the approved `<主题>/outline.md`, `<主题>/style.md`, and its linked component
    definitions and assets. Apply [component-library.md](component-library.md): save
-   shared component functions and a reproducible builder, render the representative
-   sample, and instantiate those components with approved copy throughout the deck.
+   render-plan.json, shared component functions and a reproducible builder, render the representative
+   sample, and instantiate those components with planned on-screen copy throughout the deck.
    Follow the editable
    object and visual rules in [slide-patterns.md](slide-patterns.md).
 2. Author `<主题>/slides.html` to the supported schema. Translate every page's title,
@@ -40,7 +41,7 @@ and recurring patterns page by page.
 
    ```bash
    python scripts/validate_deck.py <主题>/slides.html \
-     --outline <主题>/outline.md --preview <主题>/preview.html --strict
+     --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --preview <主题>/preview.html --strict
    ```
 
 4. Convert the validated HTML to the final file:
@@ -56,19 +57,20 @@ and recurring patterns page by page.
      --output-dir <主题>/pptx-preview
    ```
 
-   Inspect every rendered page against the confirmed `style.md` and provided style
-   references. Fix overflow, overlaps, missing/added/changed copy, and visual
+   Inspect every rendered page against original information, its object mapping and the confirmed `style.md` and provided style
+   references. Fix overflow, overlaps, copy differing from the render plan, lost information or incorrect graphic semantics, and visual
    mismatches, then regenerate and repeat all checks. A clean HTML sketch or successful
    conversion alone is not a delivery pass.
-6. Read back visible text from the final PPTX:
+6. Record the real per-page model review in content-review.json (schema in content-expression.md), then check final visible text and mapping:
 
    ```bash
-   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md
+   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json
    ```
 
    Require zero text/page issues. If chart labels are reported as unverified,
-   inspect them in `pptx-preview/` and rerun with `--acknowledge-visual-review` only
-   after that inspection. This flag cannot suppress detected text differences.
+   inspect all page copy and labels in `pptx-preview/` and record that review. Mapping
+   coverage does not prove semantic preservation; do not use the legacy acknowledgement
+   flag as a substitute for the per-page review.
 
 ## When the HTML converter is not enough
 

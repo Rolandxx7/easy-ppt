@@ -120,7 +120,7 @@ lead rather than adding fields or workflow notes. Keep page layout guidance in
 
 - Every source page in scope maps to exactly one outline page unless the user agreed
   to split or merge pages.
-- Title, lead, and body are distinct and all visible wording is accounted for.
+- Title, lead, and body are distinct and all information to communicate is accounted for. The confirmed style later controls on-screen condensation and semantic graphics; keep the source snapshot unchanged.
 - Units and qualifications that should appear on the slide remain in `正文`.
 - Source tracking and uncertainty remain in working materials, not as manuscript
   review fields.

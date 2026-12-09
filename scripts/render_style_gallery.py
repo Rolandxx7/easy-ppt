@@ -135,7 +135,7 @@ def render(entries, root=LIBRARY, page=None, approved_content=None):
         for license_file in sorted((root / "licenses").glob("*.txt")):
             notices.append("<pre>{}</pre>".format(html.escape(license_file.read_text(encoding="utf-8"))))
     client = Path(__file__).with_name("style_gallery_client.js").read_text(encoding="utf-8")
-    intro = ("各方向使用同一页已确认的正文：" + page + "。每个方向只展示一张候选图，不是整套 PPT。网页或图片草图尚不能证明最终 PPT 的排版和可编辑性。"
+    intro = ("各方向表达同一页已确认的信息：" + page + "。上屏文字可按方向提炼，独有信息和关键条件保持一致。每个方向只展示一张候选图，不是整套 PPT。网页或图片草图尚不能证明最终 PPT 的排版和可编辑性。"
              if current else "这里展示的是原作者风格参考，不是你的 PPT 内容。示例中的人物、故事、数字与图表不能作为你的事实或数据。选定方向后，再用你已确认的正文做实际样板。")
     content_details = ""
     if approved_content:

@@ -74,22 +74,18 @@ Build a PowerPoint deck from the specification below. This is a contract, not
 inspiration. Follow it exactly.
 
 CONTENT RULES
-- Every page's text content from the specification must appear, word for word —
-  no paraphrasing, shortening, summarizing, or adding text. The specification gives
-  WHAT each page says; the STYLE RULES decide HOW it is presented. Text may stay as
-  text or be carried by a graphic (list, card, table, timeline, infographic, quote,
-  etc.), depending on the style. Turn some text into a graphic only when the style
-  calls for it — not all text needs to become a graphic. When text is carried by a
-  graphic, the wording itself still appears.
-- Use each page's title, lead, and body as the complete content specification. Choose
-  a fitting visual treatment without adding review fields or changing approved copy.
-- Never invent a number or factual claim. If a material gap remains, return to the
-  manuscript stage and resolve it before generation.
-- Keep titles, body copy, tables, charts, and diagrams as native editable PowerPoint objects whenever the tool supports them. Do not render a whole slide to a single image. Images are appropriate for photos, logos, and visual assets that are inherently raster.
-- Preserve any source wording explicitly included in the approved body. Do not
-  silently change units, time periods, denominators, or qualifications.
-- Preserve the approved title exactly; do not rewrite it to fit a preferred title
-  convention.
+- outline.md defines approved information, logic and page count. style.md defines the
+  confirmed expression strategy. Follow render-plan.json for exact on-screen copy
+  and its information-to-object mapping; do not copy every manuscript paragraph.
+- In visual/balanced mode, use the planned concise labels and meaningful editable
+  diagrams. Preserve every independent fact, value, unit, qualification, role,
+  time period and planned-vs-achieved distinction. Never invent claims or relations.
+- Preserve explicitly protected phrases verbatim and titles by default. Use verbatim
+  mode only when selected; in that mode all manuscript copy remains visible.
+- Keep text, diagrams, tables and charts as native editable objects. Images may be
+  independent photos/illustrations/assets, never a flattened full slide.
+- If preserving information requires changing the argument, facts or page count,
+  return to the manuscript stage. Authorized expression edits need no extra gate.
 
 STYLE RULES
 - Priority: user's explicit requirements and approved `style.md` first; actual
@@ -100,7 +96,7 @@ STYLE RULES
   replace them with your preferred preset or satisfy graphics-led requests with
   decorative icons alone. Record mismatches and corrections in style-qa.md.
 - Reuse the supplied component IDs, geometry, assets, and page bindings. Instantiate
-  editable objects with manuscript copy; keep reference screenshots for comparison.
+  editable objects with planned on-screen copy; keep reference screenshots for comparison.
   Preserve reusable layouts/groups or a rebuildable implementation when supported.
 - If an effect is unavailable in your template system, approximate it with the
   closest supported effect and list the approximation at the end.
@@ -114,11 +110,14 @@ SPECIFICATION
 
 <PASTE THE FULL style.md HERE>
 
+<INCLUDE render-plan.json WITH SOURCE MAPPING AND EXACT ON-SCREEN COPY>
+
 <INCLUDE LINKED components.json, REQUIRED ASSETS, AND REPRESENTATIVE SAMPLE>
 
 BEFORE YOU FINISH, verify and report:
 1. Every page from the specification exists, in the same order
-2. Text content matches the specification word for word
+2. Visible text matches render-plan.json; actual rendered diagrams and text preserve
+   all approved information and match the selected expression strategy
 3. Colors, font sizes, and margins follow the style specification
 4. All deviations or approximations are listed explicitly
 5. Text and diagrams remain editable objects rather than flattened slide images
@@ -134,22 +133,18 @@ same specification can be handed to a different tool later without drift.
 
 ## QA after native generation
 
-Text-level QA is automatic — `verify_handoff.py` reads the produced pptx and checks
-page count and ordered text equality against `outline.md`:
+Use the shared [content-expression.md](content-expression.md) workflow: create the
+information-to-object plan before generation, read back the final PPTX and render
+its actual pages, then inspect every page against source information and style.
+Record the actual model review in content-review.json and style-qa.md.
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
+python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json
 ```
 
-Phrase coverage is informational; the exact ordered text comparison must also have
-zero differences. If a component inserts, omits, duplicates, or changes copy, fix the
-deck and rerun validation. When the verifier reports text it cannot extract (such as
-some native chart labels), inspect those labels in the rendered page and record that
-manual check.
-
-Render the final PPTX to page images with
-`python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview`, then
-inspect every page against the approved style. A component preview is useful too, but
-must represent the actual final PPTX. If no actual PPTX rendering is available, visual
-QA remains unverified. If the component cannot export an editable PPTX or fails the
-content/style checks, regenerate locally.
+The script checks planned on-screen copy, mapping and review freshness, not semantic
+truth. Extraction-limited chart pages require model inspection of all page text and
+labels in the actual render. Missing rendering means visual/information QA remains
+unverified. Correct mismatches and regenerate; if the component cannot export an
+editable PPTX or honor the plan/style, build locally.

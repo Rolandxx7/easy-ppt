@@ -1,5 +1,7 @@
 # Workspace Convention
 
+Keep render-plan.json and content-review.json beside outline.md and style.md; see [content-expression.md](content-expression.md). The plan records source/style SHA256, information-to-object mapping and actual visible copy. Final review binds plan, PPTX and actual render image versions. Any rebuild requires a fresh real review, not merely regenerated hashes.
+
 All artifacts for one deck live together in a single directory, normally named after
 the topic. Keeping them together is what makes revisions safe: both validators read
 `outline.md` from the same place, and a later handoff to a different renderer uses
@@ -11,6 +13,8 @@ the same source of truth.
 ├── materials.md    # extracted source text, read-only input
 ├── style-preview.html # optional representative page for style review
 ├── style.md        # visual source of truth (stage 2, user confirmed)
+├── render-plan.json # model-authored information → objects and visible copy
+├── content-review.json # actual render information/style review, bound to final versions
 ├── components.json # durable component definitions and page bindings
 ├── style-assets/   # reference images and required reusable assets
 ├── component-sample.pptx # editable representative component sample
@@ -65,5 +69,5 @@ Rules:
   locally; see `local-generation.md`.
 - Never edit a rendered artifact to fix content or style. Change the corresponding
   source, then regenerate.
-- If approved title, lead, body, or page count changes, update `outline.md` and get
+- If approved information, conclusions, argument order or page count changes, update `outline.md` and get
   user approval before regenerating the final presentation.

@@ -65,7 +65,7 @@ The slide carries evidence; the presenter carries the argument. Body text is ori
 
 ## 5.1 Evidence and sourced claims
 
-- Separate user-supplied facts from externally researched facts. Keep provenance for every external statistic, quotation, benchmark, or factual claim in `materials.md` or research notes; include source wording in `正文` only when it is meant to appear on the slide. The user reviews only title, lead, and body.
+- Separate user-supplied facts from externally researched facts. Keep provenance for every external statistic, quotation, benchmark, or factual claim in `materials.md` or research notes; include necessary source attributions in `正文` when the page must communicate them; other research notes stay internal. Confirmed information can later become concise labels or diagrams under the selected style. The user reviews only title, lead, and body.
 - Prefer original reports, datasets, filings, and research over articles that merely repeat them. Verify that the source actually supports the wording and comparison. For changing facts or explicit research requests, use current sources and say when the evidence was published.
 - Preserve denominator, time period, geography, sample, and measurement wording. Do not turn stated preferences into willingness-to-pay, correlation into causation, or industry examples into proof of the user's own capability.
 - Put a compact source note on the relevant slide when the claim needs to be auditable; keep full references in the manuscript or a sources page if the slide would become crowded. Source notes must survive rendering.

@@ -4,6 +4,8 @@
 
 一个引导用户从零制作或基于已有材料重制可编辑演示文稿的 Skill，依次完成逐页文稿、`style.md` 和可编辑 PPT。支持证据溯源、按需风格提取和渲染后验收。
 
+逐页详细文稿确认信息与逻辑，不要求全文上屏。风格阶段通过同页样板让用户选择文字提炼与图形表达程度；没有明确偏好时，默认提供并通常推荐**图形即表达 / 清爽语义信息图**。模型建立 `render-plan.json` 信息到可编辑对象的映射，代码按计划检查最终上屏文案，模型再结合实际 PPTX 渲染逐页复核信息与风格。映射覆盖不等于自动语义验收。见 [内容转译与映射](references/content-expression.md)。
+
 ## 为什么有这个 Skill
 
 直接让模型「做个 PPT」，内容、风格和交付经常同时漂移。这个 Skill 把工作拆成三个可审阅阶段：先确定逐页说什么，再确定如何呈现，最后按已确认的规范生成可编辑文件。
@@ -84,7 +86,8 @@ easy-ppt/
 │   ├── extract_style.py     # 从模板图量化主色 hex
 │   ├── html2pptx.py         # 受约束 HTML → 可编辑 .pptx
 │   ├── validate_deck.py     # 重叠 / 溢出 / 覆盖校验 + 浏览器预览
-│   ├── verify_handoff.py    # 回读最终 PPTX 并和 outline.md 比对文案
+│   ├── render_plan.py       # 信息到对象映射、数值与复核记录校验
+│   ├── verify_handoff.py    # 回读最终 PPTX 并和 render-plan.json 比对上屏文案
 │   ├── render_pptx_preview.py # 将最终 PPTX 逐页渲染成图片供视觉验收
 │   └── render_outline_review.py # 旧版可选审阅工具，默认不调用
 └── tests/                   # 脚本自动化测试

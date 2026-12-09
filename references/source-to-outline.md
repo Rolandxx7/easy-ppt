@@ -14,52 +14,56 @@ narrative structure and file formats; do not ask the user to provide `outline.md
 a prompt, a narrative spine, or a finished manuscript. Accept rough notes and files.
 Explain the review fields once if useful: 标题是这一页讲什么，导语是一句话重点，正文是具体内容。
 
-Use existing conversation and materials first. When information is sufficient,
-draft immediately. When it is not, normally ask one or two short, easy questions
-in the first exchange, focused on what changes the actual content. This is a
-restraint guideline, not a reason to skip an indispensable fact. Avoid multi-part
-questions that hide a long questionnaire. Recommend routine choices such as page
-count and order, briefly stating the assumption alongside the draft; do not make
-each choice a separate approval gate. Never assume personal achievements, company
-results or numbers.
+Use existing conversation and materials first. Keep questions short and grouped in
+one brief intake message; do not send a long questionnaire. The four checks below
+are essential, so restraint means asking only about missing items, not skipping
+them. Once established, do not ask the user to approve the same information again.
+The agent chooses the narrative structure; never assume personal achievements,
+company results or numbers.
 
-For example, if all the user says is “帮我做一个面试 PPT”, start with:
-“是面试什么岗位？有简历或项目介绍的话直接发来，我来整理每页内容；没有材料也可以简单说说你的经历。”
-After reading a resume, ask only for an important missing fact, such as their role
-in the strongest relevant project. Do not automatically request company, format,
-2–4 projects, every action, every metric, page count and timing all at once.
-If the user has nothing written down, invite one relevant experience in their own
-words, organize it first, and follow up only where accuracy requires it.
+## Four checks before writing the full manuscript
 
-## Confirm the narrative position when missing
+Read the user's own statements and current-task materials, then establish:
 
-Before drafting, establish three essentials: **站在谁的角度叙述、在什么场合、讲给什么人听**.
-Read the user's own statements and current-task materials first. If already clear,
-use them without asking again. A reference deck's speaker or audience does not
-establish the user's situation. Do not silently assume these essentials just to
-reduce the question count.
+| Check | What must be clear | If missing |
+|---|---|---|
+| 页数 | Total slide count, including any cover/ending pages that will be used. | Ask whether there is a required count. If unsure, recommend a count based on the purpose and available content and ask for agreement in the same intake discussion. No need to make the user design a chapter plan. |
+| 叙述角度 | Whose perspective the deck represents: an individual role, team, organization, etc.; use the occasion to resolve meaning. | Ask which role/perspective to speak from, and the occasion if unclear. A reference deck's speaker is not the user's role. |
+| 听众 | Who will receive the presentation and their relationship to the speaker. | Ask who it is for; do not infer the user's audience from a style reference. |
+| 基础内容 | Whether relevant materials already exist, and what can actually be used. | Invite rough notes, documents, an old PPT or a short description. “没有现成材料” is a valid answer, not a blocker by itself. |
 
-If any essential is absent or ambiguous, ask about only the missing parts in one
-short question before drafting the full manuscript. For an otherwise empty brief:
-“这份 PPT 是以什么身份、在什么场合，讲给哪些人听？比如，以项目负责人身份，向部门领导汇报项目进展。”
-Use an example appropriate to the task, not the same business example every time.
-If the role and setting are already known, simply ask “主要讲给谁听？” rather than
-repeating the three-part question. Include this in the initial brief intake rather
-than adding a later approval round. Read and organize available evidence while
-waiting; do not finalize a manuscript in an assumed voice.
+These are prerequisites to the complete page-by-page draft, not four separate
+approval rounds. Do not silently default page count and present it as agreed.
+User-specified values or an explicit delegation such as “页数你定” satisfy the
+corresponding check; choose sensibly and state the choice briefly with the draft.
+While waiting for missing essentials, read and organize available materials without
+finalizing the manuscript in an assumed voice.
 
-Keep the resulting position in `materials.md` or working notes. It determines
-pronouns, emphasis, explanation depth and tone throughout the draft. It is not a
-fourth manuscript field, separate review checklist, or another confirmation after
-the user has answered. If they explicitly delegate the choice, propose a sensible
-position, state it briefly with the draft, and continue within that authorization.
+For an otherwise empty request such as “我要做一个 PPT”, ask naturally:
+“这份 PPT 准备做多少页？想以什么身份、在什么场合讲给谁听？有现成文字、资料或旧 PPT 可以发我吗？没有也没关系，简单说说要讲的内容，我来整理。”
+This is an example covering all missing essentials; do not recite it when some are
+already known. For “我以项目负责人身份向部门领导汇报，资料在附件”, ask only the
+missing page-count preference, read the attachment, and recommend a count if needed.
+If the user says “没要求”, propose one concrete count for agreement; if they
+explicitly ask you to choose, use that authorization without another confirmation.
+
+Record the settled page count, perspective, audience, occasion and material status
+in `materials.md` or working notes. Keep them out of the three manuscript review
+fields. Use the narrative position consistently for pronouns, emphasis, explanation
+depth and tone.
+
+If no source content exists, help the user build it: ask only for the few facts
+needed for the topic, accept an informal answer and organize it. For an interview,
+this may be the target role and one relevant experience. General background may be
+researched where appropriate; personal or company achievements must come from real
+evidence. Do not ask for every project, action and metric at the outset, and do not
+invent a biography or results to fill the agreed page count.
 
 ## Intake and synthesis
 
 1. **Read before asking.** Establish topic and purpose from existing information.
-   Check narrative role, occasion and audience against the rule above; ask about
-   missing essentials before drafting. Plan structure yourself rather than sending
-   an intake checklist.
+   Complete the four checks above: page count, perspective/occasion, audience,
+   and available content. Ask only about missing items; plan structure yourself.
 2. **Extract source materials.** For `.pptx`, `.docx`, `.pdf`, `.md`, `.txt`, and
    `.html`, use `scripts/extract_materials.py` to save `materials.md`. Use OCR or
    visual transcription for scans when available, and disclose unreadable content.
@@ -69,8 +73,8 @@ position, state it briefly with the draft, and continue within that authorizatio
    qualitative result, or omit an optional section. Do not invent facts, embed
    pending placeholders in the review draft, or repeatedly ask for every possible
    detail. Background research cannot establish personal or company achievements.
-4. **Draft the full page content.** Choose the narrative and propose a suitable
-   page count. Save `outline.md` with exactly three fields per page: `标题`, `导语`,
+4. **Draft the full page content.** After the four checks are settled, choose the
+   narrative and write within the agreed or explicitly delegated page count. Save `outline.md` with exactly three fields per page: `标题`, `导语`,
    `正文`. Keep source notes and unresolved research in `materials.md`. Distinguish
    individual contributions from team results; metrics must have evidence.
 5. **Present one reviewable draft.** Run `scripts/render_outline_review.py` as
@@ -104,8 +108,9 @@ lead rather than adding fields or workflow notes. Keep page layout guidance in
 
 ## Completion check
 
-- Narrative role, occasion and audience are established by the user or explicit
-  delegation; the draft uses that position consistently.
+- Page count, narrative role/occasion, audience and material status have been
+  established by the user or explicit delegation before the full draft; the draft
+  follows the agreed count and position.
 
 - Every source page in scope maps to exactly one outline page unless the user agreed
   to split or merge pages.

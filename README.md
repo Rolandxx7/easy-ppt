@@ -76,7 +76,8 @@ the page-by-page manuscript first.
 ## Workflow
 
 The manuscript intake uses plain language and existing materials first. Ask only
-for essential gaps, normally one or two short questions to start, then draft the
+for missing essentials: slide count, narrative perspective, audience and available
+source content. Settle these in a brief intake exchange before drafting the
 complete page content for a single review. Users can request changes in chat;
 knowledge of AI prompts or Markdown files is not required.
 

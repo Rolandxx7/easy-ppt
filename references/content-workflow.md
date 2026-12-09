@@ -73,7 +73,8 @@ The slide carries evidence; the presenter carries the argument. Body text is ori
 
 ## 6. Deck Architecture
 
-Suggested order: 封面 →（目录，按需）→ 正文 →（结尾，按需）。Use the page count agreed while drafting. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
+Suggested order: 封面 →（目录，按需）→ 正文 →（结尾，按需）。Use the total page count agreed before drafting (or explicitly delegated by the
+user); include cover/ending slides in that total when used. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
 
 For longer decks, section dividers or Q&A pages may help; include them only if they are in the user-approved page plan. A visual reorganization that changes the approved copy or page count must go back through stage 1.
 

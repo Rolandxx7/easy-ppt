@@ -41,6 +41,9 @@ references, and distinguish saved definitions from implemented and checked compo
 
 ### A callable native presentation component is available
 
+First establish the current authoring/export capabilities using
+[handoff.md](handoff.md). Tool names alone do not qualify. A native result must yield
+an actual retrieved PPTX with editable objects; otherwise switch to local generation.
 The Skill passes the approved `outline.md` and `style.md` directly to the component,
 requests editable slide objects and a native preview, and saves or exports the
 resulting `.pptx` to the topic directory. The model and component may collaborate on

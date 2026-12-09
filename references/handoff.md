@@ -25,6 +25,41 @@ is identical in all cases; only the rendering step changes. Follow the shared
 and visual decisions; the native component creates the artifact and the Skill runs
 content and visual QA.
 
+## Establish actual capability, then verify the result
+
+Inspect currently exposed tools and their documented operations before choosing the
+native path. A tool named “slides” or a reference to an installed plugin is not
+proof of a callable authoring/export capability. Use relevant capability discovery
+when available; do not invent tool methods or assume access to an unavailable app.
+
+| Check | Before generation | After invocation |
+|---|---|---|
+| Callable now | An exposed authoring tool is available under current access, rather than an installation guide or hypothetical integration. | The call is accepted and the reported job reaches completion; an accepted job ID alone is not delivery. |
+| Specification input | The documented interface can receive the approved copy and visual constraints, plus necessary components/assets. | Inspect the resulting content and style; passing a brief does not prove the tool followed it. |
+| Editable output | Native text, shapes, tables/charts as needed are supported, not only raster slide images. | Read back the actual exported PPTX objects; “editable” in a product description is insufficient. |
+| Obtainable PPTX | A documented save/export/download path provides the actual PPTX bytes. | Retrieve and save the file under the agreed presentation title. A viewer URL, screenshot, HTML or PDF is not the requested PPTX. |
+
+Do not generate a disposable full deck just to probe a tool. Establish feasibility
+from documented capabilities, then use the requested build (or the already needed
+representative sample) to verify the result. Reuse an existing file when export has
+already succeeded; inspect uncertain outcomes before retrying to avoid duplicates.
+
+If any required operation is absent, access is unavailable, export is unsupported,
+or the output is image-only, switch to the local path automatically. For a transient
+error, a bounded retry or targeted repair is reasonable; do not repeat the same
+failing call without new evidence. Persistent failure or inability to honor the
+confirmed design triggers the local fallback. Retain useful assets and approved
+specifications and finish the file yourself; do not stop at a handoff prompt or
+ask the user to choose a renderer, install a plugin, or run scripts as the fallback.
+Follow actual permission requirements if an action needs user authorization; do
+not treat discovering a tool as a grant of new access.
+
+Actual PPTX rendering is a separate capability. Use the host's renderer or the
+local renderer for final visual inspection. If neither can render, retain the
+output but report visual QA as unverified rather than equating export with a pass.
+If both authoring paths are genuinely unavailable, state the concrete blocker and
+what was produced; never claim a PPTX was generated when no file was obtained.
+
 ## The handoff prompt
 
 Pass the block below as the generation brief to the native component, inserting the

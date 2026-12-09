@@ -1,7 +1,9 @@
 # Local PPT Generation
 
 Use this path automatically when the current host has no callable native
-presentation component. The Skill performs the generation and returns the finished
+presentation component, or the native path is inaccessible, cannot export the
+required editable PPTX, repeatedly fails, or cannot honor the confirmed specifications.
+The Skill performs the generation and returns the finished
 `.pptx`; the user should never be asked to run scripts, author slide HTML, or finish
 the deck by hand.
 

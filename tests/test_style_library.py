@@ -48,7 +48,7 @@ class StyleLibraryTests(unittest.TestCase):
         document = Document(gallery.render(entries))
         self.assertEqual(document.articles, len(entries))
         self.assertFalse(document.external)
-        self.assertEqual(document.scripts, 0)
+        self.assertEqual(document.scripts, 1)  # Bundled, offline selection/zoom client.
         for data_url, entry in zip(document.images, entries):
             self.assertEqual(base64.b64decode(data_url.split(",", 1)[1]),
                              gallery.resource(gallery.LIBRARY, entry["image_path"]).read_bytes())
@@ -81,12 +81,56 @@ class StyleLibraryTests(unittest.TestCase):
     def test_card_metadata_is_escaped(self):
         entry = copy.deepcopy(gallery.select(gallery.load_catalog(), ["sample-journal"])[0])
         entry["name"] = '<script>alert("x")</script>'
-        self.assertEqual(Document(gallery.render([entry])).scripts, 0)
+        self.assertEqual(Document(gallery.render([entry])).scripts, 1)
 
     def test_export_keeps_original_license_notices(self):
         page = gallery.render(gallery.select(gallery.load_catalog(), ["sample-editorial"]))
         for path in (gallery.LIBRARY / "licenses").glob("*.txt"):
             self.assertIn(gallery.html.escape(path.read_text()), page)
+
+    def make_candidates(self, folder):
+        import json
+        payload = {"page": "P2", "approved_content": {
+            "title": "本页判断", "lead": "一句话重点", "body": "已经确认的正文"},
+            "candidates": [{"name": name, "image": str(gallery.LIBRARY / "slide-maker/samples" / (slug + ".jpg")),
+                            "render_kind": "image-sketch"}
+                           for name, slug in [("方案一", "journal"), ("方案二", "editorial"), ("方案三", "drafting")]]}
+        manifest = Path(folder) / "candidates.json"
+        manifest.write_text(json.dumps(payload), encoding="utf-8")
+        return manifest, payload
+
+    def test_current_page_exports_one_image_per_direction(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest, _ = self.make_candidates(folder)
+            entries, page, content = gallery.load_candidates(manifest)
+            document = Document(gallery.render(entries, page=page, approved_content=content))
+            self.assertEqual(page, "P2")
+            self.assertEqual(len(document.images), 3)
+            self.assertEqual(document.articles, 3)
+            self.assertFalse(document.external)
+
+    def test_current_page_rejects_missing_copy_or_duplicate_images(self):
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            manifest, payload = self.make_candidates(folder)
+            del payload["approved_content"]
+            manifest.write_text(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                gallery.load_candidates(manifest)
+            manifest, payload = self.make_candidates(folder)
+            payload["candidates"][1]["image"] = payload["candidates"][0]["image"]
+            manifest.write_text(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                gallery.load_candidates(manifest)
+
+    def test_four_full_deck_candidates_are_not_accepted(self):
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            manifest, payload = self.make_candidates(folder)
+            payload["candidates"].append(payload["candidates"][0])
+            manifest.write_text(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                gallery.load_candidates(manifest)
 
 
 if __name__ == "__main__":

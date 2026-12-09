@@ -82,22 +82,37 @@ remaining decision. Do not send the entire dimension table as a questionnaire.
 
 ### Portable presentation of choices and samples
 
-Use progressive detail instead of rendering every possible style:
+Use a small same-page comparison rather than rendering multiple complete decks:
 
-1. **Text options first.** Show a short table or list of topic-relevant directions,
-   explaining what changes on the page, the intended reading experience and a
-   recommendation. Include the template/link/free-form invitation in the same
-   reply, as required by the transition above. This works without any rendering tool.
-2. **One sample after selection.** Once a direction is selected, make one sample
-   using an actual approved content page, not just a cover. When the user cannot
-   decide, compare two promising alternatives side by side using that same page.
-   Do not automatically make three complete decks or three full specifications.
-   If the real deck is cover-only, use its actual page rather than inventing content.
-3. **Expose the visible differences.** Present the rendered image inline when
-   supported, otherwise link an openable preview and describe the key differences
-   in chat. Keep identical wording, facts and canvas across comparisons so the user
-   can assess graphics, text hierarchy, whitespace and density. Do not reduce or
-   replace copy to make one option seem more attractive.
+1. **One shared page, one image per direction.** After manuscript approval, the
+   agent chooses one representative content page with useful text/graphics
+   relationships. Do not ask the user to pick the sample page by default. If the
+   manuscript has five pages, compare that one page in three visual directions:
+   three candidate images, not three five-page decks. Do not generate every page
+   for each direction. A cover-only deck uses its actual page instead.
+2. **Show alternatives together.** When visuals can be rendered and no direction
+   is yet chosen, normally show three visibly different treatments side by side,
+   with concise descriptions and a recommendation. Explain layout, typography,
+   color and main visual differences, as well as whitespace and text/graphics
+   balance. Aim for differences in at least three of those four visual dimensions;
+   keep explicit user/brand constraints even if they limit differences, and explain
+   those shared constraints. Identical boxes with swapped colors are inadequate.
+   Two directions or one concrete proposal are appropriate when requested or when
+   preferences already narrow the choice; never manufacture a third for its own sake.
+3. **Make comparison fair and portable.** Every candidate uses the same approved
+   title, lead and body, the same slide size and the same underlying facts. Do not
+   shorten one option's text to make it seem more attractive. Show images inline
+   where supported, or use the offline comparison page described in
+   [style-library.md](style-library.md). The page supports side-by-side cards,
+   enlarged viewing and copying a selection reply; selecting locally does not
+   automatically communicate approval to the agent. Without rendering, offer the
+   text options and custom-reference invitation without inventing sample images.
+4. **Confirm once, then apply to all pages.** Accept the user's choice or edits in
+   chat; finalize `style.md` from the confirmed visual proposal and generate the
+   full deck only afterward. Do not require a separate verbal pre-selection before
+   showing the comparison when the brief supports rendering it directly. A selected
+   actual-content sample can approve the proposal without another identical review.
+   Reference-library images are only early inspiration, not actual-content samples.
 
 Choose the sample medium from available capabilities, without asking the user to
 choose a renderer or install/run anything:

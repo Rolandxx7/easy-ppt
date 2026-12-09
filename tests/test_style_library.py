@@ -6,10 +6,12 @@ import importlib.util
 from html.parser import HTMLParser
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 spec = importlib.util.spec_from_file_location("gallery", ROOT / "scripts/render_style_gallery.py")
 gallery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gallery)
@@ -48,7 +50,7 @@ class StyleLibraryTests(unittest.TestCase):
         document = Document(gallery.render(entries))
         self.assertEqual(document.articles, len(entries))
         self.assertFalse(document.external)
-        self.assertEqual(document.scripts, 1)  # Bundled, offline selection/zoom client.
+        self.assertEqual(document.scripts, 1)  # Bundled, offline zoom-only client.
         for data_url, entry in zip(document.images, entries):
             self.assertEqual(base64.b64decode(data_url.split(",", 1)[1]),
                              gallery.resource(gallery.LIBRARY, entry["image_path"]).read_bytes())

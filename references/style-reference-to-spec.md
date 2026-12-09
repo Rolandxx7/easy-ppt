@@ -101,11 +101,9 @@ Use a small same-page comparison rather than rendering multiple complete decks:
    preferences already narrow the choice; never manufacture a third for its own sake.
 3. **Make comparison fair and portable.** Every candidate expresses the same approved information, with the same slide size and underlying facts. On-screen wording may differ: visual candidates use concise labels and meaningful diagrams; text-led candidates retain more explanation. Preserve all independent facts, qualifications and explicitly protected wording. Show the user that choosing a direction also chooses this expression strategy, rather than unfairly hiding information in the prettier option. Show images inline
    where supported, or use the offline comparison page described in
-   [style-library.md](style-library.md). The page supports side-by-side cards,
-   enlarged viewing and copying a selection reply; selecting locally does not
-   automatically communicate approval to the agent. Without rendering, offer the
+   [style-library.md](style-library.md). Package complete candidate images with the gallery command: show the generated static overview plus independent original links, then list matching A/B/C names and characteristics in chat. The optional page stacks on narrow screens and only enlarges images; it has no selection/submission buttons. Keep choices.json as the option registry; only an actual user chat reply or documented native-choice response confirms a selection. Without rendering, offer the
    text options and custom-reference invitation without inventing sample images.
-4. **Confirm once, then apply to all pages.** Accept the user's choice or edits in
+4. **Confirm once, then apply to all pages.** Resolve letters, names, clear descriptions and mixed requests against the current choices.json; record chosen direction(s) and modifications. Clarify only ambiguous references, never infer approval from a local click. Accept the user's choice or edits in
    chat; finalize `style.md` from the confirmed visual proposal and generate the
    full deck only afterward. Do not require a separate verbal pre-selection before
    showing the comparison when the brief supports rendering it directly. A selected

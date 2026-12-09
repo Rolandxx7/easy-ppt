@@ -15,6 +15,8 @@ import html
 import json
 from pathlib import Path
 
+from style_comparison import option_label, image_info, package_candidates
+
 
 LIBRARY = Path(__file__).resolve().parents[1] / "assets" / "style-library"
 
@@ -91,7 +93,8 @@ def load_candidates(manifest):
         if kind not in kinds:
             raise ValueError("render_kind must be pptx-render, html-sketch or image-sketch")
         data = (manifest.parent / candidate["image"]).resolve().read_bytes()
-        image_data(data)  # Check supported media before writing any output.
+        image_data(data)
+        image_info(data)  # Decode all bytes; reject corrupt or truncated candidates.
         digest = hashlib.sha256(data).hexdigest()
         if digest in image_hashes:
             raise ValueError("Directions must not reuse the identical candidate image")
@@ -99,74 +102,76 @@ def load_candidates(manifest):
         entries.append({"id": "candidate-" + str(n), "name": str(candidate["name"]),
                         "kind": "current-page", "summary": str(candidate.get("summary", "")),
                         "best_for": str(candidate.get("differences", "")),
-                        "_image_bytes": data, "_render_label": kinds[kind]})
+                        "_image_bytes": data, "_render_label": kinds[kind],
+                        "_render_kind": kind, "_source_path": str((manifest.parent / candidate["image"]).resolve()),
+                        "recommended": candidate.get("recommended") is True})
     return entries, str(raw["page"]), content
 
 
-def render(entries, root=LIBRARY, page=None, approved_content=None):
+def render(entries, root=LIBRARY, page=None, approved_content=None, canvas=(16, 9)):
     cards = []
     current = page is not None
-    for number, entry in enumerate(entries, 1):
+    for number, entry in enumerate(entries):
         esc = html.escape
+        letter = option_label(number)
         data = entry.get("_image_bytes")
         if data is None and entry.get("image_path"):
             data = resource(root, entry["image_path"]).read_bytes()
         if data is not None:
-            alt = entry["name"] + ("：同一页正文的视觉候选" if current else "：原作者示例图，非你的内容")
-            visual = '<img alt="{}" src="{}"><button type="button" data-zoom>放大查看</button>'.format(
-                esc(alt, quote=True), image_data(data))
+            alt = letter + " · " + entry["name"] + ("：本次正文样板" if current else "：原作者参考，非你的内容")
+            visual = ('<div class="slide-frame"><img alt="{}" src="{}"></div>'
+                      '<button type="button" data-zoom aria-label="{}">放大查看</button>').format(
+                          esc(alt, quote=True), image_data(data), esc("放大 " + letter + " · " + entry["name"], quote=True))
             label = entry.get("_render_label", "原作者参考图 · 含示例正文")
         else:
             visual = '<div class="recipe">文字风格方向<br><small>选定后，用你的正文制作可见样板</small></div>'
             label = "风格配方 · 暂无渲染图"
-        message = ('我选择“' + entry["name"] + '”这版正文样板作为视觉方向，请据此整理风格规范。'
-                   if current else '我喜欢“' + entry["name"] + '”这个方向，请用已确认的正文制作样板。')
-        source = entry.get("source_repo", "本次正文候选")
+        badge = '<span class="badge">推荐</span>' if entry.get("recommended") else ''
         cards.append(
-            '<article><h2>{}. {}</h2><p class="type">{}</p>{}'
-            '<p>{}</p><p class="fit">{}</p>'
-            '<button type="button" data-choose data-reply="{}">选择并复制回复</button>'
+            '<article data-option="{}"><div class="caption"><h2>{} · {}</h2>{}</div>'
+            '<p class="type">{}</p>{}<p class="summary">{}</p><p class="fit">{}</p>'
             '<details><summary>参考来源</summary><p>{}</p></details></article>'.format(
-                number, esc(entry["name"]), esc(label), visual,
+                letter, letter, esc(entry["name"]), badge, esc(label), visual,
                 esc(entry.get("summary") or ""), esc(entry.get("best_for") or ""),
-                esc(message, quote=True), esc(source)))
+                esc(entry.get("source_repo", "本次正文候选"))))
     notices = []
     if not current:
         for license_file in sorted((root / "licenses").glob("*.txt")):
             notices.append("<pre>{}</pre>".format(html.escape(license_file.read_text(encoding="utf-8"))))
     client = Path(__file__).with_name("style_gallery_client.js").read_text(encoding="utf-8")
-    intro = ("各方向表达同一页已确认的信息：" + page + "。上屏文字可按方向提炼，独有信息和关键条件保持一致。每个方向只展示一张候选图，不是整套 PPT。网页或图片草图尚不能证明最终 PPT 的排版和可编辑性。"
-             if current else "这里展示的是原作者风格参考，不是你的 PPT 内容。示例中的人物、故事、数字与图表不能作为你的事实或数据。选定方向后，再用你已确认的正文做实际样板。")
+    intro = ("同一页已确认信息：" + page + "。上屏文字可按方向提炼，独有信息和关键条件保持一致。每张都是完整页面，草图尚不能证明最终 PPT 的排版和可编辑性。"
+             if current else "这里展示的是原作者风格参考，不是你的 PPT 内容。示例中的人物、数字和图表不能作为你的事实或数据。选定后，再用你的正文做样板。")
+    labels = "、".join(option_label(i) for i in range(len(entries)))
+    reply = "请在对话中回复 " + labels + "，也可以说想如何组合或调整。此页面只提供预览，不会提交选择。"
     content_details = ""
     if approved_content:
-        content_details = '<details><summary>查看本次共同使用的正文</summary><pre>{}</pre></details>'.format(
+        content_details = '<details><summary>查看共同使用的信息文稿</summary><pre>{}</pre></details>'.format(
             html.escape("标题：{title}\n导语：{lead}\n正文：\n{body}".format(**approved_content)))
     layout = "compare" if len(entries) <= 3 else "catalog"
     return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PPT 视觉方向对比</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f3;color:#202a32;font:16px/1.6 system-ui,sans-serif}
-header,main,footer,.selection{max-width:1800px;margin:auto;padding:24px}header p{max-width:1080px}
-h1{font-size:30px;margin:0 0 12px}h2{font-size:22px;margin:0}.type{font-size:13px;color:#596875}
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#1d2b3c;font:16px/1.6 system-ui,sans-serif}
+header,main,footer{max-width:1800px;margin:auto;padding:28px}header p{max-width:1080px}
+h1{font-size:28px;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+p{overflow-wrap:anywhere}.type{font-size:12px;color:#66758a}.caption{display:flex;align-items:start;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;background:#edf3ff;color:#2855a2;padding:2px 7px;border-radius:4px}
 main{display:grid;gap:20px;padding-top:0}.catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 .compare{grid-template-columns:repeat(""" + str(len(entries)) + """,minmax(0,1fr));align-items:start}
-article{background:white;border:1px solid #ddd;border-radius:10px;padding:18px;min-width:0}
-article.selected{outline:3px solid #236447}img{width:100%;height:auto;display:block;border:1px solid #eee}
-.recipe{padding:48px 24px;background:#f2f3f5;text-align:center}.recipe small,.fit,details{color:#53616d}
-.fit{font-size:14px}footer{font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-button{font:inherit;cursor:pointer;padding:9px 14px;margin:8px 6px 8px 0;border:1px solid #75887c;border-radius:5px;background:#fff;color:#203f2f}
-[data-choose]{background:#203f2f;color:#fff}button:focus-visible,textarea:focus-visible{outline:3px solid #487dbe}
-textarea{width:100%;min-height:90px;font:inherit;padding:12px;border:1px solid #aab4ac;background:#fff}
-dialog{width:min(96vw,1800px);max-height:96vh;padding:18px;border:1px solid #aaa;border-radius:8px}dialog::backdrop{background:#000a}
-#zoom-content img{width:100%;max-height:82vh;object-fit:contain;border:0}
-@media(max-width:900px){.compare{grid-auto-flow:column;grid-auto-columns:85vw;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x proximity}.compare article{scroll-snap-align:start}}
-</style></head><body><header><h1>PPT 视觉方向对比</h1><p>""" + html.escape(intro) + """</p>
-<p>可以选一个方向，也可以上传喜欢的 PPT、PDF、截图，发送链接，或直接描述想要的感觉。不必局限于这些选项。</p>""" + content_details + '</header><main class="' + layout + '">' + "".join(cards) + """</main>
-<section class="selection" aria-label="选择回复"><p id="selection-status" role="status">点击“选择并复制回复”，再回到对话粘贴发送；选择不会自动提交。</p>
-<textarea id="selection-reply" readonly aria-label="可复制的选择回复"></textarea></section>
-<dialog id="zoom" aria-label="放大候选图"><button type="button" id="close-zoom">关闭</button><div id="zoom-content"></div></dialog>
-<footer>选中方向后，还可以调整图文主次、留白与信息密度。原作者示例图不是本次正文样板。实际生成后仍需逐页验收最终 PPTX。
-<details><summary>开源来源与许可</summary>""" + "".join(notices) + "</details></footer><script>" + client + "</script></body></html>"
+article{background:white;border:1px solid #dde3eb;border-radius:10px;padding:18px;min-width:0}
+.slide-frame{width:100%;aspect-ratio:""" + str(canvas[0]) + "/" + str(canvas[1]) + """;background:#eef0f3;display:flex;align-items:center;justify-content:center}
+.slide-frame img{width:100%;height:100%;object-fit:contain;display:block}
+.recipe{padding:48px 24px;background:#f2f3f5;text-align:center}.recipe small,.fit,details{color:#596779}
+.summary,.fit,footer{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer;padding:8px 12px;margin:12px 0 0;border:1px solid #d3dae4;border-radius:6px;background:white;color:#26364d}
+.reply{font-weight:500}dialog{width:min(96vw,1800px);max-height:96vh;padding:18px;border:1px solid #aaa;border-radius:10px}dialog::backdrop{background:#000a}
+#zoom-content img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+@media(max-width:900px){.compare{grid-template-columns:minmax(0,1fr)}header,main,footer{padding:20px}main{padding-top:0}}
+@media(pointer:coarse){button{min-height:44px}}
+</style></head><body><header><h1>同一页内容，不同视觉表达</h1><p>""" + html.escape(intro) + '</p><p class="reply">' + html.escape(reply) + """</p>
+<p>也可以上传喜欢的 PPT、PDF、截图，发送链接，或直接描述偏好，不必局限于这些选项。</p>""" + content_details + '</header><main class="' + layout + '">' + "".join(cards) + """</main>
+<dialog id="zoom" aria-label="完整候选图"><button type="button" id="close-zoom">关闭大图</button><div id="zoom-content"></div></dialog>
+<footer><p>""" + html.escape(reply) + """</p><details><summary>开源来源与许可</summary>""" + "".join(notices) + "</details></footer><script>" + client + "</script></body></html>"
 
 
 def main():
@@ -178,6 +183,7 @@ def main():
     mode.add_argument("--all", action="store_true", help="explicitly render the entire catalog")
     mode.add_argument("--check", action="store_true", help="verify resource paths and upstream checksums")
     parser.add_argument("--output", type=Path, help="output HTML (required for rendering)")
+    parser.add_argument("--font", type=Path, help="optional CJK font for static overview labels")
     args = parser.parse_args()
     try:
         entries = load_catalog()
@@ -193,14 +199,26 @@ def main():
                 parser.error("--output is required for rendering")
             if args.candidates:
                 selected, page, content = load_candidates(args.candidates)
-                document = render(selected, page=page, approved_content=content)
+                raw = json.loads(args.candidates.read_text(encoding="utf-8"))
+                size = raw.get("canvas", {"width": 16, "height": 9})
+                canvas = (float(size["width"]), float(size["height"]))
+                if not all(0 < value < 100000 for value in canvas):
+                    raise ValueError("canvas dimensions must be positive finite numbers")
+                source = args.candidates.resolve()
+                if source in {args.output.resolve(), args.output.with_suffix('.choices.json').resolve(), args.output.with_suffix('.png').resolve()}:
+                    raise ValueError("Output would overwrite candidate manifest")
+                package = package_candidates(selected, args.output, page, canvas, args.font)
+                document = render(selected, page=page, approved_content=content, canvas=canvas)
+                print("Overview: " + str(args.output.parent / package['overview']))
+                print("Choices: " + str(args.output.with_suffix('.choices.json')))
+                print(package['reply_prompt'])
             else:
                 selected = entries if args.all else select(entries, args.ids)
                 document = render(selected)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(document, encoding="utf-8")
             print("Wrote {} ({} directions)".format(args.output, len(selected)))
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
         parser.exit(2, "ERROR: {}\n".format(exc))
     return 0
 

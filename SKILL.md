@@ -9,9 +9,10 @@ allowed-tools:
   - Bash(python*scripts/validate_deck.py*)
   - Bash(python*scripts/verify_handoff.py*)
   - Bash(python*scripts/render_plan.py*)
+  - Bash(python*scripts/render_style_gallery.py*)
   - Bash(python*scripts/render_pptx_preview.py*)
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
   compatibility: "宿主中立的三阶段文本工作流，不依赖其他 Skill 或指定模型。原生幻灯片组件可调用时优先直接生成；否则由 Skill 使用本地 PPTX 工具生成。材料提取与本地渲染需 Python 3.9+ 及 python-pptx / beautifulsoup4 / lxml / pillow；最终 PPTX 图片预览另需 LibreOffice 和 Poppler；材料提取另需 python-docx / pypdf。"
 ---
 
@@ -59,6 +60,12 @@ metadata:
 - “管理汇报”“科技产品”“面试”等用途、模型推断、内置预设和本 Skill 自带的参考文件，都不等于用户已选风格。它们只能帮助提出建议。
 - 用户已明确指定本次模板/视觉方向时，不重复三选一；解释将采用的特点，展示方案与样板供确认。只有用户明确说“风格你定”“不用选风格，直接做”等针对视觉选择的授权，才可代选。授权已存在时不重复询问。
 - 选择方向后，由模型细化方案；已选中的真实正文样板充分表达视觉方案时，不重复制作或确认相同样板。用户确认实际视觉方案（或明确免除确认）后，才定稿 `style.md` 并进入整套 PPT 生成。不能把内部草案或模型自己的推荐标成“用户已确认”。
+
+## 风格对比与选择的交付规则
+
+按 [视觉方向资源库](references/style-library.md) 用 `render_style_gallery.py --candidates ... --output ...html` 固定打包：**完整总览 PNG＋独立原图＋内部选项记录**，网页仅作增强预览。统一画幅、等比例缩放、留白补齐，不裁图；网页窄屏上下排列，不能横向隐藏候选或只截当前视口。模型检查源图与实际总览都完整后展示。
+
+在图片、说明和当前 `choices.json` 中保持 **A/B/C＋方向名称**一致，给出推荐并主动邀请在对话中回复字母、名称、混合方向或修改意见，同时接收模板与文字描述。模型将用户答案对应到保存的候选并记录选择与修改要求；仅对无法确定的指代简短澄清。普通 HTML 不提供“选这个方向”按钮，不把点击、预选或复制当作确认；宿主有可靠原生选择回传时可使用，仍以实际收到的用户答案为准。无图片能力时保持同样的文字选项与选择流程。
 
 ## 三阶段流程
 

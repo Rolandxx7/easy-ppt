@@ -96,7 +96,7 @@ replace visual approval or the final editable PPTX and its actual render checks.
 ## Visual Direction References
 
 Includes 34 open-source design recipes and 12 original-author sample images, a
-Chinese metadata catalog, and an offline shortlisted gallery utility. Show only
+Chinese metadata catalog, and an offline shortlisted gallery utility. Actual candidates are packaged as an uncropped static overview, byte-identical originals and a stable A/B/C registry. The optional HTML stacks on narrow screens and supports zoom only; the agent guides and interprets actual chat replies (including mixed directions and edits), rather than treating local clicks as submitted choices. Show only
 relevant options; user references and custom styles remain welcome. Source samples
 are not the user's content or proof of editable PPTX fidelity. Build a real-copy
 sample after selection. See [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -38,7 +38,7 @@ Content approval does not automatically approve a visual style. Existing explici
 
 The manuscript defines the information and logic, not mandatory on-screen paragraphs. The selected style determines how explanations become concise labels, semantic diagrams or fuller text. Facts, values, units, qualifications and explicitly protected wording remain intact.
 
-Without contrary preferences, semantic infographics are a default offered and usually recommended direction, alongside balanced and text-led alternatives. Users can upload PPT, PDF, images or an existing specification, share links, or describe their preferences.
+Without a selected direction, the host model derives a broader pool of concrete visual styles from the approved manuscript and recommends its three highest-confidence eligible, distinct styles. Independent semantic graphics, complementary text, open composition, restrained color and coherent spatial hierarchy are shared across all candidates, not one fixed slot alongside balanced and text-only modes. Self-assessed confidence supports relative ranking; it is not a calibrated success probability. Users can upload PPT, PDF, images or an existing specification, share links, or describe their preferences.
 
 Typography, spacing, whitespace and color roles are derived from the current content, viewing context and brand/reference. Guardrails provide consistency; presets are starting points, not fixed parameter sets. Validate a real-content sample and reuse the confirmed tokens across the deck with explicit page-type exceptions.
 

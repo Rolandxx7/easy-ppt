@@ -15,7 +15,7 @@ import html
 import json
 from pathlib import Path
 
-from style_comparison import option_label, image_info, package_candidates
+from style_comparison import option_label, image_info, package_candidates, validate_style_selection
 
 
 LIBRARY = Path(__file__).resolve().parents[1] / "assets" / "style-library"
@@ -71,7 +71,7 @@ def image_data(data):
     return "data:" + mime + ";base64," + base64.b64encode(data).decode("ascii")
 
 
-def load_candidates(manifest):
+def load_candidates(manifest, require_ranking=False):
     manifest = Path(manifest).resolve()
     raw = json.loads(manifest.read_text(encoding="utf-8"))
     if not isinstance(raw, dict) or not raw.get("page"):
@@ -83,12 +83,14 @@ def load_candidates(manifest):
     candidates = raw.get("candidates")
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= 3:
         raise ValueError("Provide one image per direction, with 1 to 3 directions")
+    assessments = validate_style_selection(raw, required=require_ranking)
     kinds = {"pptx-render": "实际 PPTX 渲染", "html-sketch": "网页排版草图", "image-sketch": "图片风格草图"}
     entries = []
     image_hashes = set()
     for n, candidate in enumerate(candidates, 1):
         if not isinstance(candidate, dict) or not candidate.get("name") or not isinstance(candidate.get("image"), str):
             raise ValueError("Each direction needs a name and one image path")
+        assessment = assessments.get(candidate.get("style_id"))
         kind = candidate.get("render_kind")
         if kind not in kinds:
             raise ValueError("render_kind must be pptx-render, html-sketch or image-sketch")
@@ -104,7 +106,8 @@ def load_candidates(manifest):
                         "best_for": str(candidate.get("differences", "")),
                         "_image_bytes": data, "_render_label": kinds[kind],
                         "_render_kind": kind, "_source_path": str((manifest.parent / candidate["image"]).resolve()),
-                        "recommended": candidate.get("recommended") is True})
+                        "recommended": assessment["rank"] == 1 if assessment else candidate.get("recommended") is True,
+                        "assessment": assessment, "_selection": raw.get("selection")})
     return entries, str(raw["page"]), content
 
 
@@ -132,7 +135,7 @@ def render(entries, root=LIBRARY, page=None, approved_content=None, canvas=(16, 
             '<p class="type">{}</p>{}<p class="summary">{}</p><p class="fit">{}</p>'
             '<details><summary>参考来源</summary><p>{}</p></details></article>'.format(
                 letter, letter, esc(entry["name"]), badge, esc(label), visual,
-                esc(entry.get("summary") or ""), esc(entry.get("best_for") or ""),
+                esc(entry.get("assessment", {}).get("reason", "") if entry.get("assessment") else entry.get("summary") or ""), esc(entry.get("best_for") or ""),
                 esc(entry.get("source_repo", "本次正文候选"))))
     notices = []
     if not current:
@@ -184,7 +187,10 @@ def main():
     mode.add_argument("--check", action="store_true", help="verify resource paths and upstream checksums")
     parser.add_argument("--output", type=Path, help="output HTML (required for rendering)")
     parser.add_argument("--font", type=Path, help="optional CJK font for static overview labels")
+    parser.add_argument("--require-ranking", action="store_true", help="require model-derived top-three styles and assessment evidence")
     args = parser.parse_args()
+    if args.require_ranking and not args.candidates:
+        parser.error("--require-ranking requires --candidates")
     try:
         entries = load_catalog()
         if args.check:
@@ -198,7 +204,7 @@ def main():
             if not args.output:
                 parser.error("--output is required for rendering")
             if args.candidates:
-                selected, page, content = load_candidates(args.candidates)
+                selected, page, content = load_candidates(args.candidates, require_ranking=args.require_ranking)
                 raw = json.loads(args.candidates.read_text(encoding="utf-8"))
                 size = raw.get("canvas", {"width": 16, "height": 9})
                 canvas = (float(size["width"]), float(size["height"]))
@@ -218,7 +224,7 @@ def main():
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(document, encoding="utf-8")
             print("Wrote {} ({} directions)".format(args.output, len(selected)))
-    except (OSError, ValueError, KeyError, TypeError, ImportError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError) as exc:
         parser.exit(2, "ERROR: {}\n".format(exc))
     return 0
 

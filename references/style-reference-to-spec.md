@@ -24,8 +24,7 @@ Keep three distinct states: manuscript approved → visual direction chosen → 
 proposal approved. Do not collapse them into one “continue” response.
 
 If no direction has been explicitly selected for this deck, the first response
-after manuscript approval must offer a small set of genuinely different directions
-(normally 2–3, not an invariant count) and invite a PPT/PDF/image/link reference or
+after manuscript approval must derive a pool of concrete visual styles from the full approved manuscript and recommend the three highest-confidence eligible, distinct styles using [style-ranking.md](style-ranking.md) and invite a PPT/PDF/image/link reference or
 free-form description in the same message. Explain differences in expression,
 whitespace, density and overall feel, recommend one, then wait for a selection or
 explicit delegation. Do not generate the full `style.md` in that response. Do not
@@ -50,13 +49,11 @@ complete `style.md` only from the selected/authorized direction, recording actua
 approval or delegation and not marking unreviewed work approved. Preview builders
 may use provisional parameters; these do not constitute a confirmed specification.
 
-Example transition after content approval (adapt names and recommendation):
-“内容确定了，接下来选 PPT 的样子：
-A. 开放式信息图：用图形讲关系，留白较多，每页突出一个重点。
-B. 图文均衡：说明文字与图表配合，兼顾讲解和阅读。
-C. 文字叙述型：文字层级清楚，信息更完整，图形按需使用。
-这份内容我推荐 A。你可以选一个，也可以发喜欢的 PPT、PDF、截图或链接，或直接描述想要的感觉；如果想让我决定，也可以说‘风格你定’。”
-Without explicit contrary preferences, offer and usually recommend 图形即表达 / 清爽语义信息图 as a default candidate. Keep alternatives and invite custom references. Respect existing templates and information that cannot honestly be diagrammed; do not fix colors or ratios across decks.
+### Derive the three styles; never use fixed expression-mode slots
+
+Read [style-ranking.md](style-ranking.md). A/B/C are the top three of a model-assessed style pool, not permanent templates. Each candidate combines a specific typographic character, composition/whitespace, palette roles and main visual around this deck's actual content. Explain which source relationships, audience and viewing context support each recommendation; a generic “professional and clean” reason is insufficient. Model confidence is a self-assessment used for relative ranking, not calibrated probability.
+
+Graphics-as-language applies across all three styles: semantic structures carry the approved information with concise labels; avoid decorative icons plus full copied paragraphs. The three options must not be “graphics-led / balanced / text-only”, or three renamed argument structures. Text density and graphic balance are parameters within each style, with necessary page-type and explicit user exceptions. Score does not approve a direction for the user.
 
 ### Derive this deck's design parameters before rendering candidates
 
@@ -74,11 +71,7 @@ a preset name as approval of a concrete design.
 Present a concise visual proposal with a recommendation and meaningful alternatives
 when preferences are unresolved. Distinguish what the user will actually see:
 
-| Expression | What changes on the page | Suitable emphasis |
-|---|---|---|
-| 图形即语言 | Use spatial relationships, scales, sequences or connections to express comparisons, processes and structures. Text labels and explanations remain visible inside or alongside editable diagrams. | The reader sees the relationship before reading the explanation. |
-| 图文均衡 | Pair explanation with a chart, diagram or image that contributes evidence or meaning. | Reading and visual interpretation support each other. |
-| 文字表达为主 | Use clear typography, hierarchy and restrained visual emphasis; diagrams appear only where useful. | Detailed reasoning or independently readable material. |
+Show concrete named visual systems and their content-specific reasons, not a table of expression modes as the user's three style options. Use the model-assessed order with stable A/B/C labels. Every eligible style must describe how graphics carry real information in its own visual language. Clear preferences, specific reference adoption, requested counts and explicit delegation take precedence over the default top-three comparison.
 
 Whitespace is a separate choice, not a synonym for graphics-led: a diagram can be
 crowded and a text-led page can feel spacious. Describe the visible result, e.g.
@@ -105,7 +98,7 @@ Use a small same-page comparison rather than rendering multiple complete decks:
    those shared constraints. Identical boxes with swapped colors are inadequate.
    Two directions or one concrete proposal are appropriate when requested or when
    preferences already narrow the choice; never manufacture a third for its own sake.
-3. **Make comparison fair and portable.** Every candidate expresses the same approved information, with the same slide size and underlying facts. On-screen wording may differ: visual candidates use concise labels and meaningful diagrams; text-led candidates retain more explanation. Preserve all independent facts, qualifications and explicitly protected wording. Show the user that choosing a direction also chooses this expression strategy, rather than unfairly hiding information in the prettier option. Show images inline
+3. **Make comparison fair and portable.** Every candidate expresses the same approved information, with the same slide size and underlying facts. On-screen wording may differ within the approved expression strategy; all default candidates use meaningful semantic graphics and complementary text. Do not reserve full-copy text as a fixed third option. Preserve all independent facts, qualifications and explicitly protected wording. Show the user that choosing a direction also chooses this expression strategy, rather than unfairly hiding information in the prettier option. Show images inline
    where supported, or use the offline comparison page described in
    [style-library.md](style-library.md). Package complete candidate images with the gallery command: show the generated static overview plus independent original links, then list matching A/B/C names and characteristics in chat. The optional page stacks on narrow screens and only enlarges images; it has no selection/submission buttons. Keep choices.json as the option registry; only an actual user chat reply or documented native-choice response confirms a selection. Without rendering, offer the
    text options and custom-reference invitation without inventing sample images.
@@ -138,7 +131,7 @@ complete actual PPTX visual QA when capable; do not claim the sketch proved fide
 Summarize the chosen proposal in ordinary language, for example: “正文以图形讲关系，
 留白较多，每页一个重点，文字用作说明；采用深蓝与青绿，避免装饰性小图标和满页卡片。
 下面这页是实际内容的样板。你可以按这个方向继续，也可以直接说哪里想改，或发喜欢的参考。”
-The semantic-infographic direction is a default offered candidate; its colors and exact composition remain project-specific.
+Semantic graphics and the [shared aesthetic baseline](aesthetic-baseline.md) apply across the derived styles; this example is not a permanently reserved candidate or palette.
 
 Record the approved proposal, sample path, applicable page types and explicit
 exceptions in `style.md`. Preserve the distinction between user choices and
@@ -156,7 +149,7 @@ concrete direction and show it for review rather than asking for design terminol
 
 | Choice | Plain-language guidance | What the agent records |
 |---|---|---|
-| Text and graphics balance | “更希望文字说明为主、图文均衡，还是用图表/流程图/示意图讲清楚、文字辅助？” Explain that graphics include meaningful charts, relationships and diagrams, not just decorative pictures. | A deck default, permitted page-type exceptions, and how each source fact is expressed through graphics or visible copy. |
+| Text and graphics balance | Explain through each actual style sample which source relationships become diagrams, how labels are condensed and where fuller explanations remain. Graphics-as-language is shared, not one of the three style names. | Each style's expression policy, page-type exceptions and complete information mapping. |
 | Reading density | “更像现场讲解的大字简洁版，还是发给别人也能独立看懂的详细版？” Use the already known delivery setting when available. | Text density, type hierarchy, whitespace and layout constraints. |
 | Overall feel | Offer topic-relevant examples such as restrained business, dark technology, or editorial layouts, and show references if labels are insufficient. | Palette, typography, component language and visual focal points. |
 | Reference and dislikes | “有喜欢的 PPT、PDF、截图或链接可以发来，也可以描述喜欢和不喜欢的地方。” Invite this alongside any offered options. | Evidence, preferred elements, and exclusions. |
@@ -170,7 +163,7 @@ hit a ratio, and do not force a text-only page or a data table into the same spl
 
 A confirmed graphics-led sample authorizes the demonstrated condensation and semantic transformation, not loss of information. Use short labels and meaningful editable structures rather than repeating paragraphs beside decorative icons. Follow [content-expression.md](content-expression.md): protect facts, values, units, qualifications and explicit verbatim requirements. Return to stage 1 only for changes to information, conclusions, argument order or page count; authorized expression edits need no new manuscript gate.
 
-Suggested opening when preferences are missing: “接下来选 PPT 的样子。我推荐清爽语义信息图：把说明段落提炼成短标签，用图形讲清关系，保留关键数字和条件，也可以选图文均衡或文字更多的方向。有喜欢的 PPT、PDF、截图或链接可以直接发来，也可以描述感觉。我会用同一页内容展示差异。” Adapt to explicit preferences and actual information; no fixed colors, ratios or unsupported diagrams.
+Suggested opening structure: state the actual manuscript relationships and viewing context, name the three derived styles in confidence order, explain each visual character and how it expresses those relationships, identify the top recommendation, show the same-page samples, and invite chat selection or custom references. Do not reuse fixed candidate names or assert a ranking without a broader assessed pool.
 
 - **They provide a current-task reference or explicit preference:** use it to build
   a concrete proposal and sample; confirm that interpretation before finalizing

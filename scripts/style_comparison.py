@@ -6,7 +6,64 @@ callback, screenshot, clipboard or image-generation service is required.
 import hashlib
 from io import BytesIO
 import json
+import math
 from pathlib import Path
+
+
+def validate_style_selection(raw, required=False):
+    """Verify a model-authored top-three selection, not the truth of its scores."""
+    selection = raw.get('selection')
+    if selection is None:
+        if required:
+            raise ValueError('Missing model-authored manuscript-top3 selection')
+        return {}
+    if not isinstance(selection, dict) or selection.get('method') != 'manuscript-top3':
+        raise ValueError('selection.method must be manuscript-top3')
+    if not isinstance(selection.get('basis'), str) or not selection['basis'].strip():
+        raise ValueError('Selection must identify current manuscript/context evidence')
+    pool = selection.get('pool')
+    if not isinstance(pool, list) or len(pool) < 4:
+        raise ValueError('Assess more than three styles before selecting the top three')
+    ids, names, signatures = set(), set(), set()
+    for item in pool:
+        for key in ('id', 'name', 'reason'):
+            if not isinstance(item.get(key), str) or not item[key].strip():
+                raise ValueError('Each assessed style needs id, name and a specific reason')
+        if item['id'] in ids or item['name'] in names:
+            raise ValueError('Duplicate assessed style ID or name')
+        ids.add(item['id']); names.add(item['name'])
+        if type(item.get('eligible')) is not bool:
+            raise ValueError('Each style needs an explicit hard-constraint eligibility decision')
+        confidence = item.get('confidence')
+        if type(confidence) not in (int, float) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+            raise ValueError('Style confidence must be a finite model estimate between zero and one')
+        evidence = item.get('evidence')
+        if not isinstance(evidence, list) or not evidence or any(not isinstance(s,str) or not s.strip() for s in evidence):
+            raise ValueError('Each style needs concrete manuscript/context evidence')
+        visual = item.get('visual')
+        keys = ('typography', 'composition', 'palette', 'semantic_graphics')
+        if not isinstance(visual, dict) or any(not isinstance(visual.get(k),str) or not visual[k].strip() for k in keys):
+            raise ValueError('A style must describe type, composition, palette and semantic graphics')
+        signature = tuple(''.join(visual[k].lower().split()) for k in keys)
+        if item['eligible']:
+            if signature in signatures:
+                raise ValueError('Eligible styles repeat the same visual signature; deduplicate first')
+            signatures.add(signature)
+        risks = item.get('uncertainties', [])
+        if not isinstance(risks, list) or any(not isinstance(s,str) for s in risks):
+            raise ValueError('uncertainties must be a list of short assessment notes')
+    eligible = [item for item in pool if item['eligible']]
+    if len(eligible) < 3:
+        raise ValueError('Fewer than three eligible distinct styles; revise the candidate pool')
+    # Stable ordering resolves equal model estimates by the recorded pool order.
+    top = sorted(eligible, key=lambda item: item['confidence'], reverse=True)[:3]
+    candidates = raw.get('candidates', [])
+    if [c.get('style_id') for c in candidates] != [item['id'] for item in top]:
+        raise ValueError('Displayed candidates must be the three highest-confidence eligible styles in order')
+    for candidate, assessed in zip(candidates, top):
+        if candidate.get('name') != assessed['name']:
+            raise ValueError('Candidate name does not match its ranked style ID')
+    return {item['id']: dict(item, rank=index+1) for index,item in enumerate(top)}
 
 
 def option_label(index):
@@ -101,7 +158,7 @@ def package_candidates(entries, output_html, page, canvas=(16, 9), font_path=Non
     name_font, detail_font = font(30), font(23)
     titles = [wrap_text(option_label(i) + '  ' + e['name'] if cjk else 'Direction ' + option_label(i),
                         name_font, inner_w - 120) for i, e in enumerate(entries)]
-    descriptions = [wrap_text(e.get('summary', ''), detail_font, inner_w) if cjk else [] for e in entries]
+    descriptions = [wrap_text(e['assessment']['reason'] if e.get('assessment') else e.get('summary', ''), detail_font, inner_w) if cjk else [] for e in entries]
     name_h = max(len(lines) for lines in titles) * 42
     detail_h = max((len(lines) for lines in descriptions), default=0) * 34
     card_h = 24 + name_h + 14 + 28 + 20 + frame_h + 20 + detail_h + 24
@@ -144,6 +201,7 @@ def package_candidates(entries, output_html, page, canvas=(16, 9), font_path=Non
             'label': label, 'id': entry['id'], 'name': entry['name'],
             'summary': entry.get('summary', ''), 'recommended': bool(entry.get('recommended')),
             'render_kind': entry.get('_render_kind'), 'render_label': entry['_render_label'],
+            'assessment': entry.get('assessment'),
             'original': original.relative_to(output_html.parent).as_posix(),
             'sha256': hashlib.sha256(entry['_image_bytes']).hexdigest(),
             'frame': [x, fy, frame_w, frame_h],
@@ -172,6 +230,8 @@ def package_candidates(entries, output_html, page, canvas=(16, 9), font_path=Non
     manifest = {'page': page, 'overview': overview.name, 'canvas': [cw, ch],
                 'board_size': [board_w, board_h], 'cjk_font': cjk,
                 'directions': directions, 'reply_prompt': prompt,
-                'selection_transport': 'chat-reply', 'selected': None}
+                'selection_transport': 'chat-reply', 'selected': None,
+                'style_selection': entries[0].get('_selection'),
+                'confidence_scope': 'model self-assessment for ranking, not a calibrated success probability'}
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
     return manifest

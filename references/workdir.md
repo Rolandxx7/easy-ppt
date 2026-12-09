@@ -12,7 +12,7 @@ the same source of truth.
 ├── outline.md      # internal snapshot of chat-approved text, only when tools need it
 ├── materials.md    # extracted source text, read-only input
 ├── style-preview.html # optional representative page for style review
-├── 视觉候选.json    # current shared page and actual candidate images
+├── 视觉候选.json    # current shared page, model-assessed style pool, ranked style IDs and actual images
 ├── 视觉方向对比.png # complete static overview, not a viewport screenshot
 ├── 视觉方向对比-assets/ # original candidate images, unchanged bytes
 ├── 视觉方向对比.choices.json # stable A/B/C registry for interpreting chat replies

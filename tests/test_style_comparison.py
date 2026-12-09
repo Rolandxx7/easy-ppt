@@ -83,6 +83,32 @@ class ComparisonTest(unittest.TestCase):
         for direction in choices['directions']:
             self.assertTrue((self.root/direction['original']).is_file())
 
+    def test_ranked_assessments_survive_real_gallery_packaging(self):
+        from test_style_ranking import manifest as ranked_manifest
+        raw=ranked_manifest()
+        raw.update({'page':'P2','approved_content':{'title':'标题','lead':'导语','body':'正文'}})
+        for candidate,entry in zip(raw['candidates'],self.entries):
+            candidate.update({'image':entry['_source_path'],'render_kind':'html-sketch',
+                              'recommended':False,'summary':'generic placeholder'})
+        path=self.root/'ranked.json'
+        path.write_text(json.dumps(raw,ensure_ascii=False),encoding='utf-8')
+        output=self.root/'ranked.html'
+        command=[sys.executable,str(ROOT/'scripts/render_style_gallery.py'),
+                 '--candidates',str(path),'--require-ranking','--output',str(output)]
+        result=subprocess.run(command,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        choices=json.loads(output.with_suffix('.choices.json').read_text(encoding='utf-8'))
+        self.assertEqual(choices['style_selection'],raw['selection'])
+        self.assertEqual([d['assessment']['id'] for d in choices['directions']],['style-1','style-2','style-4'])
+        self.assertEqual([d['recommended'] for d in choices['directions']],[True,False,False])
+        self.assertIsNone(choices['selected'])
+        self.assertIn(raw['selection']['pool'][1]['reason'],output.read_text(encoding='utf-8'))
+        del raw['selection']
+        path.write_text(json.dumps(raw),encoding='utf-8')
+        failed=subprocess.run(command,capture_output=True,text=True)
+        self.assertEqual(failed.returncode,2)
+        self.assertIn('Missing model-authored',failed.stderr)
+
     def test_corrupt_input_and_output_collision_fail(self):
         broken = self.root/'broken.png'
         broken.write_bytes(b'\x89PNG\r\n\x1a\ntruncated')

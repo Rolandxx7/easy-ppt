@@ -74,14 +74,16 @@ invent a biography or results to fill the agreed page count.
    pending placeholders in the review draft, or repeatedly ask for every possible
    detail. Background research cannot establish personal or company achievements.
 4. **Draft the full page content.** After the four checks are settled, choose the
-   narrative and write within the agreed or explicitly delegated page count. Save `outline.md` with exactly three fields per page: `标题`, `导语`,
+   narrative and write within the agreed or explicitly delegated page count. Present
+   the draft directly in chat with exactly three fields per page: `标题`, `导语`,
    `正文`. Keep source notes and unresolved research in `materials.md`. Distinguish
    individual contributions from team results; metrics must have evidence.
-5. **Present one reviewable draft.** Run `scripts/render_outline_review.py` as
-   described in [outline-review.md](outline-review.md). Link it as “查看和修改逐页内容”.
-   Say that the user can simply describe changes in chat. Browser editing and file
-   return are optional conveniences; explain them only as needed. Do not require
-   knowledge of Markdown or AI tools, or separate approval of the chapter skeleton.
+5. **Present the manuscript as chat text.** Follow [outline-review.md](outline-review.md).
+   Show the actual title, lead and body for every page in order. Do not generate a
+   manuscript file or HTML review page, offer a download link instead of the text,
+   or ask the user to return a file. For a long deck, send ordered text batches
+   without requiring separate approval for every batch; make the full draft
+   available before asking for overall confirmation.
 6. **Apply feedback and confirm once at the stage boundary.** The user reviews
    title, lead and body together, not each page or field in a separate exchange.
    A response such as “可以，就按这个做” approves the current manuscript. If they
@@ -118,4 +120,7 @@ lead rather than adding fields or workflow notes. Keep page layout guidance in
 - Units and qualifications that should appear on the slide remain in `正文`.
 - Source tracking and uncertainty remain in working materials, not as manuscript
   review fields.
-- The user has reviewed and approved `outline.md` before visual design begins.
+- The user has reviewed and approved the complete manuscript in chat before visual
+  design begins. Only later, if a generation/checking tool needs a file, serialize
+  that approved text verbatim to an internal `outline.md` input; do not create or
+  deliver it as a stage-one review artifact.

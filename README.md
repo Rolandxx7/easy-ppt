@@ -68,8 +68,8 @@ Then ask naturally:
 - *"create a presentation for my project from scratch"*
 
 The assistant checks the materials and goal, fills essential gaps with a few
-questions when needed, drafts a complete `outline.md` with only title, lead, and
-body per slide, renders an editable browser review page, confirms `style.md`, then
+questions when needed, presents the complete title, lead and body of each slide
+as chat text for edits and approval, confirms the visual plan recorded in `style.md`, then
 generates and reviews the editable deck. You do not need to write
 the page-by-page manuscript first.
 
@@ -83,7 +83,7 @@ knowledge of AI prompts or Markdown files is not required.
 
 | Step | Output | Gate |
 |---|---|---|
-| 1 Slide-by-slide manuscript | title, lead, and body per slide; editable HTML review page | user confirms `outline.md` |
+| 1 Slide-by-slide manuscript | title, lead, and body per slide as chat text; no review file | user confirms the complete manuscript in chat |
 | 2 Style specification | guide text/graphics balance, reading density and overall feel; accept descriptions or template references; agent writes `style.md` | user approves a plain-language visual plan and sample when needed |
 | 3 Editable PowerPoint | native component when available; otherwise generated locally by the skill | delivery QA |
 
@@ -99,7 +99,7 @@ easy-ppt/
 │   ├── management-report-style.md  # Vertical spec: color tokens, type scale, semantic infographics, layout prototypes
 │   ├── content-workflow.md  # Narrative positioning, argument, action titles
 │   ├── source-to-outline.md # Turn topic and materials into a three-field manuscript
-│   ├── outline-review.md    # Editable manuscript review procedure
+│   ├── outline-review.md    # In-chat manuscript review procedure
 │   ├── local-generation.md  # Skill-owned local PPT generation procedure
 │   ├── handoff.md           # Direct generation with a native presentation component
 │   ├── rendering-contract.md # Model and code responsibility boundary
@@ -115,7 +115,7 @@ easy-ppt/
 │   ├── validate_deck.py     # Overlap / overflow / coverage + browser preview
 │   ├── verify_handoff.py    # Compare final PPTX text with outline.md
 │   ├── render_pptx_preview.py # Render final PPTX pages to PNG for visual QA
-│   └── render_outline_review.py # Render and export the editable manuscript review
+│   └── render_outline_review.py # Legacy optional review renderer; not used by default
 └── tests/                   # Automated script tests
     └── test_*.py
 ```

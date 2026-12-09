@@ -7,9 +7,8 @@ the same source of truth.
 
 ```
 <主题>/
-├── outline.md      # content source of truth (stage 1, user confirmed)
+├── outline.md      # internal snapshot of chat-approved text, only when tools need it
 ├── materials.md    # extracted source text, read-only input
-├── outline-review.html # editable manuscript review; regenerate from outline.md
 ├── style-preview.html # optional representative page for style review
 ├── style.md        # visual source of truth (stage 2, user confirmed)
 ├── components.json # durable component definitions and page bindings
@@ -43,13 +42,17 @@ under the chosen title before verification and delivery.
 
 Rules:
 
+- Stage-one manuscript review happens as text in chat. Do not create manuscript
+  files or review HTML at that stage. Create internal `outline.md` only later when
+  generation/validation requires it; copy the latest chat-approved text exactly.
+
 - Create this directory when the user starts a deck. Keep generated artifacts together here.
 - Source materials may live anywhere the user keeps them; they are read-only inputs.
   Extracted text goes into `<主题>/materials.md`.
 - `outline.md`, `style.md`, `components.json`, required `style-assets/`, and reusable
   builder sources are durable assets. Component samples and previews are generated
   artifacts; keep their verification status in `component-build.md`. Follow
-  [component-library.md](component-library.md) for the component lifecycle. `outline-review.html`,
+  [component-library.md](component-library.md) for the component lifecycle.
   `style-preview.html`,
   `slides.html`, `preview.html`, and `pptx-preview/` are generated artifacts.
   Regenerate affected outputs whenever the manuscript, style, component definitions,

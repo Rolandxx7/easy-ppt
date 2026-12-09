@@ -1,7 +1,10 @@
 # Outline Manuscript Template
 
-`outline.md` is the single source of truth for the manuscript. Each slide has exactly
-three review fields: **标题、导语、正文**. Users review and edit these fields before
+The latest manuscript approved in chat is the content source of truth. Use this
+three-field structure for chat output; do not generate a manuscript review file.
+Only when downstream tooling needs a file, serialize that approved text verbatim
+as internal `outline.md`. Each slide has exactly
+three review fields: **标题、导语、正文**. Users review and request edits in chat before
 the visual-design stage. Do not include separate source, pending-question, note, or
 approval fields. Keep source tracking in working materials; include source wording in
 `正文` only when it is meant to appear on the slide.

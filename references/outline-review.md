@@ -1,44 +1,33 @@
-# Slide Manuscript Review
+# 对话中的逐页文稿审阅
 
-The review artifact makes the manuscript easy to open, edit, and return before visual
-design begins. It is an editable browser page that exports a revised `outline.md`.
+逐页详细文稿直接以文字返回用户，在对话中修改和确认。不生成文稿文件、HTML 审阅页或下载链接，不要求用户编辑 Markdown 或回传文件。
 
-## Fixed manuscript fields
+## 展示格式
 
-Every page contains exactly three fields, in this order:
+每页只含标题、导语、正文，按页码顺序展示实际文字，而不是只列章节名或写作意图：
 
-1. `标题` — the slide headline.
-2. `导语` — the framing sentence or key takeaway.
-3. `正文` — all remaining copy intended to appear on the slide.
+```text
+第 1 页
+标题：……
+导语：……
+正文：
+……
 
-Do not expose separate sources, unresolved questions, notes, layout labels, or status
-fields in the review artifact. Keep research notes and provenance in `materials.md` or
-the conversation. Ask a focused question for an essential missing fact before
-presenting the manuscript; don't put `待确认` or similar placeholders in the review
-fields.
+第 2 页
+标题：……
+导语：……
+正文：
+……
+```
 
-## Render and hand back
+正文应含页面实际需要的数字、单位、标签及表格文字。不要增加来源、待确认、版式或审批状态等审阅字段；工作记录不展示为文稿字段。
 
-1. Save the complete draft as `<主题>/outline.md` using
-   [outline-template.md](outline-template.md).
-2. Run from the skill root:
+长稿可按顺序分批以文字展示，不能以附件替代，也不必每批都索取确认。全文展示后，用一句话邀请用户直接说修改意见。按 [文稿规程](source-to-outline.md) 识别用户对完整稿件的确认，避免重复追问。
 
-   ```bash
-   python scripts/render_outline_review.py <主题>/outline.md
-   ```
+## 生成阶段的内部输入
 
-3. The script writes `<主题>/outline-review.html`. Give the user a clickable link to
-   that file, labeled “查看和修改逐页内容”. Explain that they may simply reply with
-   changes in chat; downloading and returning a file is optional. The page allows
-   direct editing of all three fields, saves browser-local
-   edits automatically, and downloads a revised Markdown file with the same three
-   fields. The user can return the downloaded file or describe edits in chat.
-4. Replace `outline.md` with the returned revision or apply the requested changes,
-   regenerate the review page if it changed, and obtain one approval of the current
-   complete manuscript before style. Follow [source-to-outline.md](source-to-outline.md)
-   for restrained questions and recognition of approval. Do not repeat an approval
-   already given or ask the user to confirm each page, metadata, or file mechanics.
+确认依据是对话中用户认可的最新完整文稿。进入后续生成时，如果工具必须读取文件，智能体才将这一版本逐字保存为内部 `outline.md`，用于生成和文案比对；它不是供用户审阅的文件，不需要用户下载、上传或另行确认。原生工具可直接接收文本时，直接传入已确认内容；使用文件校验器前再保存所需快照。
 
-The HTML review page is a convenience artifact, not the source of truth. The returned
-`outline.md` remains canonical and is used by the presentation renderer and coverage
-checkers.
+内容发生变更时先在对话中展示修订并按原规则确认，再更新内部快照。不得凭记忆重新改写已确认稿，或用早期文件覆盖对话中的最新修改。
+
+仓库保留的 `scripts/render_outline_review.py` 是兼容旧工作流的独立工具，当前默认流程不调用；只有用户以后明确要求文件/网页审阅时才按其新要求使用。

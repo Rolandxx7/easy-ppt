@@ -48,6 +48,8 @@ metadata:
 
 ## 文稿确认后的必经转场
 
+提供候选方向时读取 [视觉方向资源库](references/style-library.md)：内置 34 个设计配方和 12 张原作者示例图，先筛选少量候选，不一次展示整个库。参考图不代表用户正文样板，选定后仍需用真实内容验证。
+
 **确认文稿 ≠ 确认风格。** 用户回复“文稿可以”“就按这些内容做”“继续”，只确认当前文稿，不能据此选择默认风格并直接输出完整 `style.md`。
 
 - 当前 PPT 尚无用户明确选定的视觉方向时，下一次回复必须先展示少量不同的风格方向（通常 2–3 个，按任务需要调整），简述每种的图形表达、留白、信息密度与整体感觉，并在同一回复邀请上传喜欢的 PPT/PDF/截图、发送链接或文字描述。给出推荐，但等待用户选择或明确授权，再编写完整规范。先以文字选项解释差异，选定后做一页真实正文样板；拿不准时再对比两种。按能力优先展示实际 PPTX 渲染图，否则用明确标注的网页/图片草图或文字构图，不依赖指定工具。
@@ -105,6 +107,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
 | 要写逐页完整文稿、不确定模板格式 | [逐页文稿模板](references/outline-template.md) |
 | 要定配色字号、选页型、写 HTML、看完整示例 | [版式模式](references/slide-patterns.md) |
 | 用户说风格偏好但无法联网调研 | [风格预设](references/style-presets.md) |
+| 给用户展示可选视觉方向和现成参考图 | [视觉方向资源库](references/style-library.md) |
 | 编写完整 `style.md`，需要结构、粒度和验收标准 | [风格规范输出模板](references/style-output-template.md) |
 | 需要保存模板组件、代表页样板并在生成中复用 | [组件保存与复用规程](references/component-library.md) |
 | 开始按确认的文稿和风格生成 PPT | [渲染职责契约](references/rendering-contract.md) |

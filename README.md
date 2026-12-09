@@ -87,6 +87,14 @@ knowledge of AI prompts or Markdown files is not required.
 | 2 Style specification | guide text/graphics balance, reading density and overall feel; accept descriptions or template references; agent writes `style.md` | user approves a plain-language visual plan and sample when needed |
 | 3 Editable PowerPoint | native component when available; otherwise generated locally by the skill | delivery QA |
 
+## Visual Direction References
+
+Includes 34 open-source design recipes and 12 original-author sample images, a
+Chinese metadata catalog, and an offline shortlisted gallery utility. Show only
+relevant options; user references and custom styles remain welcome. Source samples
+are not the user's content or proof of editable PPTX fidelity. Build a real-copy
+sample after selection. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## File Structure
 
 ```

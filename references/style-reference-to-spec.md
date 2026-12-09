@@ -13,6 +13,11 @@ one. If they voluntarily supply an existing specification, accept it as input.
 Invite a PPT/PDF template, slide image/screenshot, link, or plain-language description.
 Reuse preferences already conveyed by references; ask only about meaningful gaps.
 
+For bundled visual references, read [style-library.md](style-library.md). It supplies
+34 design recipes and 12 source sample images with a compact catalog and offline
+gallery utility. Use only a few candidates at a time. A source example is not a
+sample made with the user's approved copy. Custom references remain equally valid.
+
 ### Required transition: offer choices before writing the full guide
 
 Keep three distinct states: manuscript approved → visual direction chosen → visual

@@ -66,6 +66,13 @@ corrects the slide specification or source spec before delivering `演示标题.
 
 ## Enforce the approved aesthetic
 
+When the approved sample came from image generation, follow
+[image-ideation.md](image-ideation.md): use the selected sample as a stable visual
+baseline, preserve its intended composition rather than text glitches, and rebuild
+text, tables, charts and semantic diagrams as editable objects. Extract/generate
+independent image assets only where needed; never deliver the whole sample bitmap
+as the slide. Compare actual PPTX renders with the chosen baseline before delivery.
+
 Before building, read the approved visual direction and sample in `style.md`, plus
 its full design system, semantic graphics library, page/component mapping and rule
 checklist as organized in [style-output-template.md](style-output-template.md).

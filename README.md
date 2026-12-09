@@ -87,6 +87,10 @@ knowledge of AI prompts or Markdown files is not required.
 | 2 Style specification | guide text/graphics balance, reading density and overall feel; accept descriptions or template references; agent writes `style.md` | user approves a plain-language visual plan and sample when needed |
 | 3 Editable PowerPoint | native component when available; otherwise generated locally by the skill | delivery QA |
 
+Image ideation uses available host image tools when useful; without them, build
+the single-page candidates through host slides or local code. Image sketches do not
+replace visual approval or the final editable PPTX and its actual render checks.
+
 ## Visual Direction References
 
 Includes 34 open-source design recipes and 12 original-author sample images, a

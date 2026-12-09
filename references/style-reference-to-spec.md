@@ -114,15 +114,18 @@ Use a small same-page comparison rather than rendering multiple complete decks:
    actual-content sample can approve the proposal without another identical review.
    Reference-library images are only early inspiration, not actual-content samples.
 
-Choose the sample medium from available capabilities, without asking the user to
-choose a renderer or install/run anything:
+Choose how to produce the candidate using [image-ideation.md](image-ideation.md).
+When image ideation is useful, prefer actual host image tools; if absent or unusable,
+proceed with host slides or local code rather than requesting keys or installing
+another image service. Precision-heavy text/data samples can use code directly.
+This changes the rendering path, not the requirement to offer/confirm visual choices.
 
-| Available capability | Show the user | State of evidence |
+| Capability/path | Show the user | State of evidence |
 |---|---|---|
-| Editable PPTX generation and actual page rendering | An editable sample page rendered to an image, with a viewable preview | Closest evidence of final PPT behavior; still check the complete final deck. |
-| HTML rendering only | A page preview or rendered image built from approved content | Label “排版效果草图，最终 PPT 排版还需核验”; it is not PPTX visual QA. |
-| Image generation/drawing only | A real-copy visual sketch where feasible | Label “风格效果草图”; text fidelity and editability are not proven. If text cannot be accurately reproduced, use a layout sketch with exact copy alongside it and disclose that limit. |
-| No visual rendering capability | Plain-language options plus a textual spatial sketch, or accessible existing references | State that it is a layout proposal, not a rendered sample. Do not fabricate a preview path or block on installing a specific tool. |
+| Host image generation used for visual exploration | One image sketch per candidate, with the same approved content | Label “风格效果草图”; no claim of editable objects or exact text without checking. Repair bad text with code where possible. |
+| Host editable PPTX or local code, plus actual page rendering | One built sample page rendered to an image | Closest evidence of final PPT behavior; still inspect the full final deck. This path also works when image generation is absent. |
+| HTML rendering only | A page preview or rendered image built from approved content | Label “排版效果草图，最终 PPT 排版还需核验”. |
+| No visual renderer | Plain-language directions, spatial sketch, or accessible source references | State what is unrendered; do not fabricate files or skip the user's style choice. |
 
 Reference templates remain welcome at every choice point. A sample is an aid to
 approving the visual proposal, not an additional approval after the user already

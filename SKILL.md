@@ -65,6 +65,10 @@ metadata:
 | **2 风格规范** | 先执行上方“必经转场”，文稿确认后，用通俗语言引导用户确定“PPT 的样子”：结合用途推荐整体感觉、文字/图形主次与信息密度，帮助选择文字为主、图文均衡或图形为主，并邀请上传喜欢的 PPT、PDF、截图或链接，或用文字描述。由智能体整理 `style.md`，不要求用户理解、编写或上传该文件。若没有，结合主题给出可视化参考方向，并在展示方向的同一条消息或选择界面中，主动说明也可上传喜欢的 PPT/PDF/图片模板、发送链接，或用文字描述偏好，不必局限于列出的方案；若用户觉得不合适，继续接收文字描述或新的图片/PPT/PDF样例，按 [风格提取规程](references/style-reference-to-spec.md) 迭代；按 [组件保存与复用规程](references/component-library.md) 保存所需组件定义、参考素材与代表页样板，在 `style.md` 中引用；向用户展示有感知的视觉方案与实际内容样板，帮助选择图形表达方式、留白和信息密度；明确采用的方向后写成 `style.md` 的强约束，模型负责实现。样板可由用户明确免除，不强制三选一或额外确认。 | **用户确认 `style.md` 后开始生成** |
 | **3 可编辑 PPT** | 用户确认两份规范后，读取[渲染职责契约](references/rendering-contract.md)。模型负责理解文稿、把 `style.md` 编译成逐页构图；有原生组件则 Skill 直接调用，没有则模型写本地页面规格、Skill 代码负责确定性渲染和机械校验。将已确认的视觉选择映射到逐页构图与检查标准；对最终 PPTX 进行视觉回环，偏离方案先修正，不能擅自换风格后交付。 | **PPT 已生成，内容、风格和可编辑性检查通过** |
 
+## 视觉候选与生图能力
+
+按 [PPT 视觉草图策略](references/image-ideation.md) 自动选路径：需要生图时优先当前宿主可调用的图片能力；没有、不可用或不适合精确文案时，直接用宿主幻灯片或本地代码制作同一页候选并预览，不索要密钥、不要求用户安装或代跑。跳过生图不跳过风格选择，生图草图也不等于可编辑 PPT；用户选定后仍需以原生对象实现并核验。
+
 ## 交付路径
 
 | 情况 | 路径 |
@@ -109,6 +113,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md
 | 要写逐页完整文稿、不确定模板格式 | [逐页文稿模板](references/outline-template.md) |
 | 要定配色字号、选页型、写 HTML、看完整示例 | [版式模式](references/slide-patterns.md) |
 | 用户说风格偏好但无法联网调研 | [风格预设](references/style-presets.md) |
+| 要制作视觉候选、生图、使用参考图或将草图落地 | [PPT 视觉草图策略](references/image-ideation.md) |
 | 给用户展示可选视觉方向和现成参考图 | [视觉方向资源库](references/style-library.md) |
 | 编写完整 `style.md`，需要结构、粒度和验收标准 | [风格规范输出模板](references/style-output-template.md) |
 | 需要保存模板组件、代表页样板并在生成中复用 | [组件保存与复用规程](references/component-library.md) |

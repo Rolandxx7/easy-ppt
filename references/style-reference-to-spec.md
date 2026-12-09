@@ -75,16 +75,40 @@ crowded and a text-led page can feel spacious. Describe the visible result, e.g.
 reasonable starting point from the task and reference; ask only for a meaningful
 remaining decision. Do not send the entire dimension table as a questionnaire.
 
-Use the same approved real content for comparable previews, preferably a content
-page with a relationship or data rather than only a cover. Show a viewable sample
-alongside the short proposal so the user can judge expression, density and whitespace.
-If preferences are clear, show one proposed sample; if comparison is useful, show
-visibly distinct alternatives without forcing three. Reference templates are welcome
-at every choice point. State when a browser preview is only a sketch; an actual PPTX
-sample remains necessary for final fidelity checks. If rendering is unavailable,
-show the closest available reference/layout sketch and disclose what is unverified.
-The user can explicitly waive preview or delegate the choice; do not create an extra
-approval loop after they have approved the concrete proposal.
+### Portable presentation of choices and samples
+
+Use progressive detail instead of rendering every possible style:
+
+1. **Text options first.** Show a short table or list of topic-relevant directions,
+   explaining what changes on the page, the intended reading experience and a
+   recommendation. Include the template/link/free-form invitation in the same
+   reply, as required by the transition above. This works without any rendering tool.
+2. **One sample after selection.** Once a direction is selected, make one sample
+   using an actual approved content page, not just a cover. When the user cannot
+   decide, compare two promising alternatives side by side using that same page.
+   Do not automatically make three complete decks or three full specifications.
+   If the real deck is cover-only, use its actual page rather than inventing content.
+3. **Expose the visible differences.** Present the rendered image inline when
+   supported, otherwise link an openable preview and describe the key differences
+   in chat. Keep identical wording, facts and canvas across comparisons so the user
+   can assess graphics, text hierarchy, whitespace and density. Do not reduce or
+   replace copy to make one option seem more attractive.
+
+Choose the sample medium from available capabilities, without asking the user to
+choose a renderer or install/run anything:
+
+| Available capability | Show the user | State of evidence |
+|---|---|---|
+| Editable PPTX generation and actual page rendering | An editable sample page rendered to an image, with a viewable preview | Closest evidence of final PPT behavior; still check the complete final deck. |
+| HTML rendering only | A page preview or rendered image built from approved content | Label “排版效果草图，最终 PPT 排版还需核验”; it is not PPTX visual QA. |
+| Image generation/drawing only | A real-copy visual sketch where feasible | Label “风格效果草图”; text fidelity and editability are not proven. If text cannot be accurately reproduced, use a layout sketch with exact copy alongside it and disclose that limit. |
+| No visual rendering capability | Plain-language options plus a textual spatial sketch, or accessible existing references | State that it is a layout proposal, not a rendered sample. Do not fabricate a preview path or block on installing a specific tool. |
+
+Reference templates remain welcome at every choice point. A sample is an aid to
+approving the visual proposal, not an additional approval after the user already
+approved that same proposal and sample. Respect explicit preview waivers and visual
+delegation. When only a sketch was available, record that status in `style.md` and
+complete actual PPTX visual QA when capable; do not claim the sketch proved fidelity.
 
 Summarize the chosen proposal in ordinary language, for example: “正文以图形讲关系，
 留白较多，每页一个重点，文字用作说明；采用深蓝与青绿，避免装饰性小图标和满页卡片。

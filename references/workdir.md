@@ -19,6 +19,8 @@ the same source of truth.
 ├── 视觉方向对比.html # optional responsive preview; zoom only, no submission
 ├── style.md        # visual source of truth (stage 2, user confirmed)
 ├── render-plan.json # model-authored information → objects and visible copy
+├── layout.json     # style-derived page regions, group anchors/scale and spacing
+├── layout-report.json # measured final PPTX object bounds; not an optical balance score
 ├── content-review.json # actual render information/style review, bound to final versions
 ├── components.json # durable component definitions and page bindings
 ├── style-assets/   # reference images and required reusable assets

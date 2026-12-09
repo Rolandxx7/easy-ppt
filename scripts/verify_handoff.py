@@ -26,6 +26,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower().replace("-", "") != "utf8
 
 from content_contract import normalize, outline_items
 from render_plan import load_plan, check_review
+from validate_layout import check_deck
 
 
 def slide_texts(path):
@@ -107,7 +108,11 @@ def main():
     ap.add_argument("--plan", help="model-authored render-plan.json: expected on-screen copy")
     ap.add_argument("--style", help="confirmed style.md; required with --plan")
     ap.add_argument("--review", help="content-review.json recorded after inspecting actual PPTX renders")
+    ap.add_argument("--layout", help="style-derived layout.json; required with --plan")
+    ap.add_argument("--layout-report", help="save actual PPTX geometry measurements as JSON")
     args = ap.parse_args()
+    if args.layout and not (args.plan and args.style):
+        ap.error("--layout requires --plan and --style")
     if args.review and not args.plan:
         ap.error("--review requires --plan")
 
@@ -139,6 +144,21 @@ def main():
         return 2
 
     problems = list(plan_issues)
+    if args.plan:
+        if not args.layout:
+            problems.append("缺少逐页布局规范（--layout）；尚未检查主体位置、尺度和间距")
+        else:
+            try:
+                report = check_deck(args.pptx, args.layout, args.plan, args.style)
+                problems.extend(report['issues'])
+                if args.layout_report:
+                    import json
+                    from pathlib import Path
+                    Path(args.layout_report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+                print("Layout geometry: %s; optical balance still needs actual rendered review" % (
+                    'FAILED' if report['issues'] else 'PASSED'))
+            except Exception as exc:
+                problems.append("布局无法验证：" + str(exc))
     if len(pages) != len(wanted):
         problems.append("页数不一致：outline %d 页，pptx %d 页" % (len(wanted), len(pages)))
 
@@ -178,7 +198,7 @@ def main():
     for limitation in limitations:
         print("UNVERIFIED:", limitation)
     if problems:
-        print("RESULT: FAILED — %d text/page issue(s)" % len(problems))
+        print("RESULT: FAILED — %d content/layout/review issue(s)" % len(problems))
     elif limitations and not (args.review if args.plan else args.acknowledge_visual_review):
         print("RESULT: INCOMPLETE — render the PPTX, inspect listed items, then rerun with --acknowledge-visual-review")
     elif args.plan:

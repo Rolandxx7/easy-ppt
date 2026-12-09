@@ -158,6 +158,8 @@ Table-only: `data-header` (default true), `data-header-fill` (default `#334155`)
 
 ### Geometry Cheat Sheet
 
+These are examples for a 1280x720 canvas, not overrides for approved style.md. Determine the body region and recalculate group size/position after text condensation. A body start of y=200 is not a mandate to pin all content to the top; follow [layout-composition.md](layout-composition.md). Text-box valign changes inner text only, not whole-page composition.
+
 - Slide title: x=90, y=70, w=700–1100, size=40
 - Title underline bar: div x=90, y=150, w=60, h=6
 - Body list: x=110, y=200 onward, w=600–1100, size=24

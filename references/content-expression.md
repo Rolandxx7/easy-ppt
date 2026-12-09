@@ -93,7 +93,7 @@ python scripts/validate_deck.py slides.html --outline outline.md --style style.m
 ```
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
 ```
 
 脚本检查映射、版本、可提取的上屏文字及复核记录完整性。**它不判断图形语义，不证明模型看过图片，也不能通过摘要证明图片确实从该 PPTX 渲染而来。**智能体必须真实执行渲染、看图与复核。缺少记录、文件版本不符或文案差异均非零退出；不允许用旧版 `--acknowledge-visual-review` 代替转译模式的逐页记录。原生图表提取不完整的整页文案需模型人工核对，不得称为自动逐字通过。

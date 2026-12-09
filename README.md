@@ -9,6 +9,8 @@ and delivery QA.
 
 The approved manuscript defines information and logic, not mandatory on-screen paragraphs. The style proposal demonstrates the degree of condensation and semantic graphics. Without contrary preferences, **semantic infographics** are a default recommended candidate. The model maps source information to editable objects in `render-plan.json`; code checks final visible copy against that plan. Actual PPTX renders require a separate model information/style review—mapping coverage is not semantic proof. See [content expression](references/content-expression.md).
 
+Style-derived page regions, content scale/anchors and peer spacing are checked against actual PPTX objects. Condensation triggers recomposition. Geometry checks complement rendered optical-balance review and preserve intentional top alignment/asymmetry. See [page composition](references/layout-composition.md).
+
 ## Why This Skill Exists
 
 Asking a model to "make a deck" directly often lets content, style, and delivery

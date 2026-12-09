@@ -9,10 +9,11 @@ allowed-tools:
   - Bash(python*scripts/validate_deck.py*)
   - Bash(python*scripts/verify_handoff.py*)
   - Bash(python*scripts/render_plan.py*)
+  - Bash(python*scripts/validate_layout.py*)
   - Bash(python*scripts/render_style_gallery.py*)
   - Bash(python*scripts/render_pptx_preview.py*)
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   compatibility: "宿主中立的三阶段文本工作流，不依赖其他 Skill 或指定模型。原生幻灯片组件可调用时优先直接生成；否则由 Skill 使用本地 PPTX 工具生成。材料提取与本地渲染需 Python 3.9+ 及 python-pptx / beautifulsoup4 / lxml / pillow；最终 PPTX 图片预览另需 LibreOffice 和 Poppler；材料提取另需 python-docx / pypdf。"
 ---
 
@@ -75,6 +76,12 @@ metadata:
 | **2 风格规范** | 先执行上方“必经转场”，文稿确认后，用通俗语言引导用户确定“PPT 的样子”：结合用途推荐整体感觉、文字/图形主次与信息密度，帮助选择文字为主、图文均衡或图形为主，并邀请上传喜欢的 PPT、PDF、截图或链接，或用文字描述。由智能体整理 `style.md`，不要求用户理解、编写或上传该文件。若没有，结合主题给出可视化参考方向，并在展示方向的同一条消息或选择界面中，主动说明也可上传喜欢的 PPT/PDF/图片模板、发送链接，或用文字描述偏好，不必局限于列出的方案；若用户觉得不合适，继续接收文字描述或新的图片/PPT/PDF样例，按 [风格提取规程](references/style-reference-to-spec.md) 迭代；按 [组件保存与复用规程](references/component-library.md) 保存所需组件定义、参考素材与代表页样板，在 `style.md` 中引用；向用户展示有感知的视觉方案与实际内容样板，帮助选择图形表达方式、留白和信息密度；明确采用的方向后写成 `style.md` 的强约束，模型负责实现。样板可由用户明确免除，不强制三选一或额外确认。 | **用户确认 `style.md` 后开始生成** |
 | **3 可编辑 PPT** | 用户确认两份规范后，读取[渲染职责契约](references/rendering-contract.md)。模型负责理解文稿、按确认的表达策略提炼上屏文字、构建语义图形并写入 `render-plan.json`，把 `style.md` 编译成逐页构图；有原生组件则 Skill 直接调用，没有则模型写本地页面规格、Skill 代码负责确定性渲染和机械校验。将已确认的视觉选择映射到逐页构图与检查标准；对最终 PPTX 进行视觉回环，偏离方案先修正，不能擅自换风格后交付。 | **PPT 已生成，内容、风格和可编辑性检查通过** |
 
+## 页面构图与空间分配
+
+按 [页面构图规程](references/layout-composition.md) 把确认风格落实为标题/正文/页脚区域、主体尺度与锚点、同级对齐和间距，保存内部 `layout.json`。内容提炼、图形重组或模块数量变化后重新计算构图，不能沿用固定顶部坐标。排除背景、页眉和页脚后安排正文整体；有意的上对齐、不对称和留白按样板保留，不强制全页居中或填满。
+
+最终验收使用 `--layout` 回读实际 PPTX 对象边界，检查主体偏移、尺度、间距和对齐。模型再看真实渲染检查视觉重心、上紧下空与页间一致性；几何居中不代表光学均衡，不用空大框或装饰填充通过检查。布局修正不增加用户坐标问卷；改变确认的视觉方向才返回风格阶段。
+
 ## 视觉候选与生图能力
 
 按 [PPT 视觉草图策略](references/image-ideation.md) 自动选路径：需要生图时优先当前宿主可调用的图片能力；没有、不可用或不适合精确文案时，直接用宿主幻灯片或本地代码制作同一页候选并预览，不索要密钥、不要求用户安装或代跑。跳过生图不跳过风格选择，生图草图也不等于可编辑 PPT；用户选定后仍需以原生对象实现并核验。
@@ -92,14 +99,14 @@ metadata:
 
 ### 本地路径要点
 
-先按 [内容转译与映射](references/content-expression.md) 建立计划；实际渲染后由模型看图复核并记录 `content-review.json`，再执行最终验收。下列命令由智能体运行。
+先按 [内容转译与映射](references/content-expression.md) 建立计划，并按 [页面构图规程](references/layout-composition.md) 建立布局目标与实际对象绑定；实际渲染后由模型看图复核并记录 `content-review.json`，再执行最终验收。下列命令由智能体运行。
 
 ```bash
 python scripts/validate_deck.py slides.html --outline outline.md --style style.md --plan render-plan.json --preview preview.html --strict
 python scripts/html2pptx.py slides.html 演示标题.pptx
 python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
 # 模型查看真实渲染并记录 content-review.json 后：
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
 ```
 
 超过 12 页时分批写（每批 4–6 页）追加到同一文件，避免输出截断。schema 与页型模式见
@@ -108,7 +115,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 ### 原生生成后的校验
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
 ```
 
 `verify_handoff.py` 将最终 PPTX 可提取的有序文字与计划中的上屏文字比较；原文信息是否完整由模型结合实际渲染逐页检查。映射覆盖与记录校验不等于自动语义验收。图表文字提取不全时明确列为自动未验证，复核记录须覆盖其整页文案与图形含义。无计划调用是旧版逐字模式，仅适用于明确要求原文上屏的任务。
@@ -146,6 +153,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 □ Skill 已按宿主能力自动选择原生组件或本地生成，并实际生成 PPT 文件
 □ 文字、表格、图表和示意图保持为可编辑对象；没有把整页当作图片交付
 □ 文案、页数、事实依据、版面适配和关键视觉均已检查；依据记录在工作材料，不增加文稿审阅字段
+□ 两条路径均通过实际 PPTX 布局检查：正文区域、主体位置和尺度、同级间距与对齐符合 style；模型已看真实渲染检查视觉重心
 □ 本地路径：validate_deck.py --strict 无错误/警告；回读最终 PPTX 并渲染实际 PNG
 □ 原生生成路径：verify_handoff.py 无文案差异；渲染最终 PPTX 并检查视觉与编辑对象；图表等未提取文字已由模型结合真实渲染逐项复核
 □ 已按 style 提炼文字与图形化，render-plan 信息映射完整，实际渲染的逐页信息与表达复核已记录；没有全文复制造成装饰图形

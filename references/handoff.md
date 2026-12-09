@@ -88,6 +88,7 @@ CONTENT RULES
   return to the manuscript stage. Authorized expression edits need no extra gate.
 
 STYLE RULES
+- Apply the supplied layout.json body regions, group scale/anchors and peer relations. Recalculate after condensation. Preserve intentional asymmetry/top alignment. Name actual groups/shapes for binding; final PPTX geometry and optical balance must both be inspected.
 - Priority: user's explicit requirements and approved `style.md` first; actual
   renderer constraints second; skill defaults only where neither specifies a choice.
 - Apply the exact values and per-page rules in the approved style specification.
@@ -111,6 +112,8 @@ SPECIFICATION
 <PASTE THE FULL style.md HERE>
 
 <INCLUDE render-plan.json WITH SOURCE MAPPING AND EXACT ON-SCREEN COPY>
+
+<INCLUDE layout.json WITH PAGE REGIONS, CONTENT GROUPS AND GEOMETRY TARGETS>
 
 <INCLUDE LINKED components.json, REQUIRED ASSETS, AND REPRESENTATIVE SAMPLE>
 
@@ -140,7 +143,7 @@ Record the actual model review in content-review.json and style-qa.md.
 
 ```bash
 python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
 ```
 
 The script checks planned on-screen copy, mapping and review freshness, not semantic

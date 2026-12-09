@@ -215,7 +215,7 @@ inspected and written down; do not describe them as script-extracted facts.
    source note; adjust for contrast only as an explicit adaptation.
 3. **Record visual observations.** Note title/body hierarchy, Chinese/Latin font
    character, alignment, whitespace density, header/footer and page numbering,
-   recurring layout patterns, chart conventions, icon style, line weight, and the
+   body-region bounds, main-content scale/anchors, top/bottom whitespace distribution, peer spacing/alignment and exceptions; follow [layout-composition.md](layout-composition.md). Also note recurring layout patterns, chart conventions, icon style, line weight, and the
    use of imagery. Distinguish repeated rules from one-off decorations.
 4. **Translate observations into rules.** Write concise instructions that another
    model can execute. Describe relationships (e.g. “large claim left, evidence chart

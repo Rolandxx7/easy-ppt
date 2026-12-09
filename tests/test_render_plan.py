@@ -118,6 +118,7 @@ class RenderPlanTest(unittest.TestCase):
         result = subprocess.run(command, text=True, capture_output=True)
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn('缺少实际 PPTX', result.stdout)  # no fake semantic pass
+        self.assertIn('缺少逐页布局规范', result.stdout)
         # A synthetic record tests mechanics only; no semantic or renderer claim.
         from PIL import Image
         image = self.root / 'fixture.png'
@@ -130,7 +131,17 @@ class RenderPlanTest(unittest.TestCase):
                        'information_preserved': True, 'expression_matches_style': True,
                        'notes': 'Synthetic record to verify final CLI contract, not real visual review.'}]
         }), encoding='utf-8')
-        command += ['--review', str(review)]
+        layout = self.root / 'layout.json'
+        layout.write_text(json.dumps({
+            'plan_sha256': digest(self.plan_path), 'style_sha256': digest(self.style),
+            'canvas': [prs.slide_width/9144, prs.slide_height/9144],
+            'pages': [{'page': 1, 'groups': [{
+                'id': 'text-fixture', 'shapes': ['id:'+str(shape.shape_id) for shape in slide.shapes],
+                'region': [100, 100, 600, 40], 'horizontal': 'left', 'vertical': 'top',
+                'style_rule': 'fixture', 'rationale': 'Text contract fixture; geometry intentionally fixed.'
+            }]}]
+        }), encoding='utf-8')
+        command += ['--review', str(review), '--layout', str(layout)]
         result = subprocess.run(command, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         slide.shapes.add_textbox(Inches(1), Inches(2), Inches(6), Inches(.4)).text = '全国第一'

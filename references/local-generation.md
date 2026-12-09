@@ -23,6 +23,8 @@ render-plan.json: the model condenses labels and expresses relationships graphic
 within the confirmed style; code uses explicit copy/geometry and checks traceability.
 Do not lose independent facts, qualifiers or values; respect protected wording.
 
+Read [layout-composition.md](layout-composition.md): derive layout.json before building, name the actual body groups/shapes, recalculate geometry after condensation, then check final PPTX positions/scale/spacing through --layout. Do not pin all body content to example y coordinates.
+
 ## Build
 
 1. Read the approved `<主题>/outline.md`, `<主题>/style.md`, and its linked component
@@ -64,7 +66,7 @@ Do not lose independent facts, qualifiers or values; respect protected wording.
 6. Record the real per-page model review in content-review.json (schema in content-expression.md), then check final visible text and mapping:
 
    ```bash
-   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json
+   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json --layout <主题>/layout.json --layout-report <主题>/layout-report.json
    ```
 
    Require zero text/page issues. If chart labels are reported as unverified,

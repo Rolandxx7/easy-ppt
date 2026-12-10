@@ -28,6 +28,7 @@ from content_contract import normalize, outline_items
 from render_plan import load_plan, check_review
 from validate_layout import check_deck
 from visual_contract import check_graphics
+from style_anchor import check_style
 
 
 def slide_texts(path):
@@ -111,6 +112,8 @@ def main():
     ap.add_argument("--review", help="content-review.json recorded after inspecting actual PPTX renders")
     ap.add_argument("--layout", help="style-derived layout.json; required with --plan")
     ap.add_argument("--layout-report", help="save actual PPTX geometry measurements as JSON")
+    ap.add_argument("--anchor", help="independent style-anchor.json frozen from the selected visual")
+    ap.add_argument("--realization", help="style-realization.json for the checked editable pilot and reusable implementation")
     args = ap.parse_args()
     if args.layout and not (args.plan and args.style):
         ap.error("--layout requires --plan and --style")
@@ -146,6 +149,12 @@ def main():
 
     problems = list(plan_issues)
     if args.plan:
+        try:
+            style_issues = check_style(args.anchor, args.realization, args.style, args.pptx, args.review)
+            problems.extend(style_issues)
+            print("Original selected sample: %s; aesthetic judgment still requires rendered comparison" % ('FAILED' if style_issues else 'CHECKED'))
+        except Exception as exc:
+            problems.append("原确认样板无法验证：" + str(exc))
         try:
             graphic_issues = check_graphics(args.pptx, args.plan)
             problems.extend(graphic_issues)

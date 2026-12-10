@@ -63,6 +63,20 @@ def validate_style_selection(raw, required=False):
     for candidate, assessed in zip(candidates, top):
         if candidate.get('name') != assessed['name']:
             raise ValueError('Candidate name does not match its ranked style ID')
+        concept = candidate.get('concept', {})
+        if not isinstance(concept, dict):
+            raise ValueError('Sample concept must be an object')
+        for key in ('message', 'primary_visual', 'text_replaced', 'composition', 'distinctiveness'):
+            if not isinstance(concept.get(key), str) or not concept[key].strip():
+                raise ValueError('Each displayed sample needs a concrete visual concept: ' + key)
+        review = candidate.get('sample_review', {})
+        if not isinstance(review, dict):
+            raise ValueError('Sample review must be an object')
+        for key in ('graphic_reading', 'hierarchy', 'simplification'):
+            if not isinstance(review.get(key), str) or not review[key].strip():
+                raise ValueError('Inspect each actual sample before recommending it: ' + key)
+        if review.get('unresolved') != []:
+            raise ValueError('Resolve sample defects before offering a ranked direction')
     return {item['id']: dict(item, rank=index+1) for index,item in enumerate(top)}
 
 
@@ -202,6 +216,7 @@ def package_candidates(entries, output_html, page, canvas=(16, 9), font_path=Non
             'summary': entry.get('summary', ''), 'recommended': bool(entry.get('recommended')),
             'render_kind': entry.get('_render_kind'), 'render_label': entry['_render_label'],
             'assessment': entry.get('assessment'),
+            'concept': entry.get('concept'), 'sample_review': entry.get('sample_review'),
             'original': original.relative_to(output_html.parent).as_posix(),
             'sha256': hashlib.sha256(entry['_image_bytes']).hexdigest(),
             'frame': [x, fy, frame_w, frame_h],

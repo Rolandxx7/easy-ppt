@@ -85,7 +85,7 @@ python scripts/validate_layout.py 演示标题.pptx --inventory
 正式交付统一执行；verify_handoff 在使用 --plan 时必须收到 --layout，并自动运行几何检查：
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json --anchor style-anchor.json --realization style-realization.json
 ```
 
 独立排查布局时：

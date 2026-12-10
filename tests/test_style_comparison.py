@@ -99,6 +99,8 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         choices=json.loads(output.with_suffix('.choices.json').read_text(encoding='utf-8'))
         self.assertEqual(choices['style_selection'],raw['selection'])
+        self.assertEqual(choices['directions'][0]['concept'],raw['candidates'][0]['concept'])
+        self.assertEqual(choices['directions'][0]['sample_review'],raw['candidates'][0]['sample_review'])
         self.assertEqual([d['assessment']['id'] for d in choices['directions']],['style-1','style-2','style-4'])
         self.assertEqual([d['recommended'] for d in choices['directions']],[True,False,False])
         self.assertIsNone(choices['selected'])

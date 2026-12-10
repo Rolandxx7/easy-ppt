@@ -123,7 +123,7 @@ python scripts/validate_deck.py slides.html --outline outline.md --style style.m
 ```
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json --anchor style-anchor.json --realization style-realization.json
 ```
 
 脚本现在会拒绝 visual/balanced 缺少逐页图形转译设计；会标出声明已由主图替代的长段或多条信息仍在主图之外全部原样上屏的情况（明确保护的原文除外）。这是重复解释的信号，不是自动语义评估；图内必要标签、单位、术语和限定条件可以保留，不为固定减字比例而改写事实。需要完整解释的信息不应假称已被主图完全替代，应分别映射图形与解释。

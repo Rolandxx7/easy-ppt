@@ -140,7 +140,7 @@ class RenderPlanTest(unittest.TestCase):
         # A synthetic record tests mechanics only; no semantic or renderer claim.
         from PIL import Image
         image = self.root / 'fixture.png'
-        Image.new('RGB', (10, 10), 'white').save(image)
+        Image.new('RGB', (100, 75), 'white').save(image)
         review = self.root / 'content-review.json'
         review.write_text(json.dumps({
             'plan_sha256': digest(self.plan_path), 'pptx_sha256': digest(deck),
@@ -161,6 +161,17 @@ class RenderPlanTest(unittest.TestCase):
             }]}]
         }), encoding='utf-8')
         command += ['--review', str(review), '--layout', str(layout)]
+        from test_style_anchor import fixture, observations
+        anchor, realization = fixture(self.root, self.style, deck, image,
+            {'input':['name:v-input'],'register':['name:v-register']},
+            [{'id': name, 'meaning':name, 'bbox':[x/10, 3/7.5, 1/10, 1/7.5], 'tolerance':.005}
+             for name,x in [('input',1),('register',4)]])
+        record=json.loads(review.read_text())
+        record.update(style_anchor_sha256=digest(anchor),style_realization_sha256=digest(realization))
+        record['pages'][0].update(render_sha256=digest(image),style_comparison=observations(),
+                                 anchor_bindings={'input':['name:v-input'],'register':['name:v-register']})
+        review.write_text(json.dumps(record),encoding='utf-8')
+        command += ['--anchor', str(anchor), '--realization', str(realization)]
         result = subprocess.run(command, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         slide.shapes.add_textbox(Inches(1), Inches(2), Inches(6), Inches(.4)).text = '全国第一'

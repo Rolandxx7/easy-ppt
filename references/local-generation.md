@@ -32,6 +32,13 @@ into text boxes. Name HTML objects with data-object-id or Python shapes with sta
 names. If the converter cannot implement the selected semantic prototype, use the
 Python builder; do not reduce a figure to more paragraph cards.
 
+Before the full build, follow [sample-fidelity.md](sample-fidelity.md): preserve the
+original selected visual, implement/export/render one editable pilot, inspect it
+against that original, and save its reusable builder/template. Run the pilot check;
+then generate the full deck by reusing that implementation. A newly authored layout
+cannot authorize changing the selected composition. Local generation is the fallback;
+use callable host authoring/editing/rendering capabilities first when suitable.
+
 ## Build
 
 1. Read the approved `<主题>/outline.md`, `<主题>/style.md`, and its linked component
@@ -73,7 +80,7 @@ Python builder; do not reduce a figure to more paragraph cards.
 6. Independently read the main graphic and necessary labels in each actual render before consulting the source paragraphs. If it does not communicate the relationship, fix the graphic and regenerate. Record visual_reading and the real per-page model review in content-review.json (schema in content-expression.md), then check final visible text and mapping:
 
    ```bash
-   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json --layout <主题>/layout.json --layout-report <主题>/layout-report.json
+   python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json --layout <主题>/layout.json --layout-report <主题>/layout-report.json --anchor <主题>/style-anchor.json --realization <主题>/style-realization.json
    ```
 
    Require zero text/page issues. If chart labels are reported as unverified,

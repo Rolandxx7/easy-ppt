@@ -107,7 +107,8 @@ def load_candidates(manifest, require_ranking=False):
                         "_image_bytes": data, "_render_label": kinds[kind],
                         "_render_kind": kind, "_source_path": str((manifest.parent / candidate["image"]).resolve()),
                         "recommended": assessment["rank"] == 1 if assessment else candidate.get("recommended") is True,
-                        "assessment": assessment, "_selection": raw.get("selection")})
+                        "assessment": assessment, "_selection": raw.get("selection"),
+                        "concept": candidate.get("concept"), "sample_review": candidate.get("sample_review")})
     return entries, str(raw["page"]), content
 
 

@@ -86,3 +86,9 @@ See [rendering responsibilities](references/rendering-contract.md), [page compos
 ## Author and license
 
 Created and maintained by **[dipdip](https://github.com/Rolandxx7)**. Released under the [MIT License](LICENSE). Imported visual resources retain their [original notices](THIRD_PARTY_NOTICES.md).
+
+Style samples now record a visual concept and a review of hierarchy and redundant
+explanations before recommendation. After selection, the agent checks an actual
+editable pilot using host capabilities first, preserves the original selected image
+as an independent benchmark, and reuses the verified implementation. Final checks
+include that benchmark; geometry and hashes do not prove aesthetic correctness.

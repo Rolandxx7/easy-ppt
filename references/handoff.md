@@ -60,6 +60,17 @@ output but report visual QA as unverified rather than equating export with a pas
 If both authoring paths are genuinely unavailable, state the concrete blocker and
 what was produced; never claim a PPTX was generated when no file was obtained.
 
+## Validate the selected sample before the full build
+
+Follow [sample-fidelity.md](sample-fidelity.md): retain the original selected image
+as the independent anchor. Use the host's editable slide/object/template tools and
+actual PPTX renderer to realize the representative page first. Export the sample,
+inspect it against the original, save the reusable implementation, and run the pilot
+check before instantiating the full deck. Reuse an existing verified editable sample.
+A matching new render plan does not excuse changing the selected composition.
+If the host cannot implement it, try an available host method or the local builder;
+show a concrete alternate sample for approval only if a material change is required.
+
 ## The handoff prompt
 
 Pass the block below as the generation brief to the native component, inserting the
@@ -96,6 +107,11 @@ CONTENT RULES
   return to the manuscript stage. Authorized expression edits need no extra gate.
 
 STYLE RULES
+- Retain the original selected visual in style-anchor.json as the benchmark. Reuse
+  the checked editable pilot implementation recorded in style-realization.json.
+  Preserve its critical composition/visual grammar; a new plan is not permission
+  to replace the approved design with a default table or text-card template.
+  Adapt other page families semantically while retaining the global visual system.
 - Apply the supplied layout.json body regions, group scale/anchors and peer relations. Recalculate after condensation. Preserve intentional asymmetry/top alignment. Name actual groups/shapes for binding; final PPTX geometry and optical balance must both be inspected.
 - Priority: user's explicit requirements and approved `style.md` first; actual
   renderer constraints second; skill defaults only where neither specifies a choice.
@@ -121,7 +137,8 @@ RENDERING SPECIFICATION — BUILD THESE OBJECTS AND ONLY THEIR PLANNED COPY
 
 <INCLUDE layout.json WITH PAGE REGIONS, CONTENT GROUPS AND GEOMETRY TARGETS>
 
-<INCLUDE LINKED components.json, REQUIRED ASSETS, AND REPRESENTATIVE SAMPLE>
+<INCLUDE LINKED components.json, REQUIRED ASSETS, ORIGINAL SELECTED IMAGE,
+ style-anchor.json, style-realization.json, AND CHECKED REUSABLE IMPLEMENTATION>
 
 VALIDATION-ONLY BACKGROUND — INFORMATION SOURCE, NOT PARAGRAPHS TO LAY OUT
 
@@ -155,7 +172,7 @@ Record the actual model review in content-review.json and style-qa.md.
 
 ```bash
 python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json --anchor style-anchor.json --realization style-realization.json
 ```
 
 The script checks planned on-screen copy, mapping and review freshness, not semantic

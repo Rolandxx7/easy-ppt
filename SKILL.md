@@ -10,10 +10,11 @@ allowed-tools:
   - Bash(python*scripts/verify_handoff.py*)
   - Bash(python*scripts/render_plan.py*)
   - Bash(python*scripts/validate_layout.py*)
+  - Bash(python*scripts/style_anchor.py*)
   - Bash(python*scripts/render_style_gallery.py*)
   - Bash(python*scripts/render_pptx_preview.py*)
 metadata:
-  version: "1.11.0"
+  version: "1.12.0"
   compatibility: "宿主中立的三阶段文本工作流，不依赖其他 Skill 或指定模型。原生幻灯片组件可调用时优先直接生成；否则由 Skill 使用本地 PPTX 工具生成。材料提取与本地渲染需 Python 3.9+ 及 python-pptx / beautifulsoup4 / lxml / pillow；最终 PPTX 图片预览另需 LibreOffice 和 Poppler；材料提取另需 python-docx / pypdf。"
 ---
 
@@ -55,6 +56,8 @@ metadata:
 
 未锁定本次风格时，先按 [风格推导与排序](references/style-ranking.md) 读完整文稿，形成多于三个具体视觉风格候选，排除冲突和同质方案，由宿主模型依据内容、观看场景、品牌语气及落地把握自评推荐置信度，默认推荐分数最高的三个，按顺序标为 A/B/C。字体、构图、留白、色彩角色与主视觉须是内容推导的具体组合，不是固定三套模板。
 
+候选推荐前，先按 [构思与减法检查](references/style-ranking.md#样板推荐前构思与减法检查) 确定主视觉如何承担本稿解释，再检查实际样板的焦点、重复说明和无效装饰；整齐卡片、编号或只换颜色不足以构成优秀候选。
+
 **共同审美基准贯穿所有候选**：先遵循 [通用审美基准](references/aesthetic-baseline.md) 的独立语义主图、图文互补、开放分区、克制用色、统一层级、空间均衡与可读性，再推导三个具体视觉风格。每种视觉风格都应让真实关系通过语义图形、空间结构与短标签呈现；它是共同设计原则，不占据一个固定风格选项。不把“图形/图文/纯文字”当成三选一。没有图形意义的页面及用户明确的原文/模板要求保留例外，不编造关系。详见 [内容转译与映射](references/content-expression.md)。
 
 提供候选方向时读取 [视觉方向资源库](references/style-library.md)：内置 34 个设计配方和 12 张原作者示例图，只为推导候选池提供灵感，不代替按本稿评估和排序，不一次展示整个库。参考图不代表用户正文样板，选定后仍需用真实内容验证。
@@ -79,6 +82,12 @@ metadata:
 | **1 逐页文稿** | 从主题和相关材料起步，起草前先核对总页数、叙述角度/场合、听众、基础内容，合并询问缺项；页数未定时先建议并取得同意，或遵循用户明确授权；由 Skill 起草每页仅含“标题、导语、正文”的详细文稿，直接以文字展示在对话中，用户也在对话中提出修改并确认。不生成或交付文稿文件、HTML 审阅页，不要求点击链接、下载或回传。集中确认完整内容，不逐页逐字段反复确认。 | **用户确认文稿后进入下一阶段** |
 | **2 风格规范** | 先执行上方“必经转场”，文稿确认后，用通俗语言引导用户确定“PPT 的样子”：结合用途推荐整体感觉、文字/图形主次与信息密度，由宿主模型推导多个完整视觉风格并推荐自评置信度最高的三个，在每个方案中落实图形即表达，说明各自适合本稿的依据，并邀请上传喜欢的 PPT、PDF、截图或链接，或用文字描述。由智能体整理 `style.md`，不要求用户理解、编写或上传该文件。若没有，结合主题给出可视化参考方向，并在展示方向的同一条消息或选择界面中，主动说明也可上传喜欢的 PPT/PDF/图片模板、发送链接，或用文字描述偏好，不必局限于列出的方案；若用户觉得不合适，继续接收文字描述或新的图片/PPT/PDF样例，按 [风格提取规程](references/style-reference-to-spec.md) 迭代；按 [组件保存与复用规程](references/component-library.md) 保存所需组件定义、参考素材与代表页样板，在 `style.md` 中引用；向用户展示有感知的视觉方案与实际内容样板，帮助选择图形表达方式、留白和信息密度；明确采用的方向后写成 `style.md` 的强约束，模型负责实现。样板可由用户明确免除；已有明确风格、数量或视觉授权时遵循用户要求，不增加确认关卡。 | **用户确认 `style.md` 后开始生成** |
 | **3 可编辑 PPT** | 用户确认两份规范后，读取[渲染职责契约](references/rendering-contract.md)。模型负责理解文稿、按确认的表达策略提炼上屏文字、构建语义图形并写入 `render-plan.json`，把 `style.md` 编译成逐页构图；有原生组件则 Skill 直接调用，没有则模型写本地页面规格、Skill 代码负责确定性渲染和机械校验。将已确认的视觉选择映射到逐页构图与检查标准；对最终 PPTX 进行视觉回环，偏离方案先修正，不能擅自换风格后交付。 | **PPT 已生成，内容、风格和可编辑性检查通过** |
+
+## 原样板到成品的还原约束
+
+选定方向后、批量生成前读取 [样板还原规程](references/sample-fidelity.md)：保留原确认图与实际选择，冻结独立 `style-anchor.json`；优先用宿主能力实现一张真实可编辑样板，导出、渲染并对照原图，保存可复用实现和 `style-realization.json`，运行 `style_anchor.py --check-pilot`。已有可编辑样板直接复用，不重复制作。
+
+验证后全稿复用实现和全局规则，其他页型按真实信息适配；最终代表页仍对照原样板关键区域，所有页看真实渲染检查同一视觉语言。下游计划不得覆盖原基准，不能把横向阶段静默改成通用表格。能忠实实现时不重复问用户；关键视觉必须改变时先给实际替代样板再确认。缺少渲染能力则明确视觉未验证，不能声称完整通过。
 
 ## 页面构图与空间分配
 
@@ -111,7 +120,7 @@ python scripts/validate_deck.py slides.html --outline outline.md --style style.m
 python scripts/html2pptx.py slides.html 演示标题.pptx
 python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
 # 模型查看真实渲染并记录 content-review.json 后：
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json --anchor style-anchor.json --realization style-realization.json
 ```
 
 超过 12 页时分批写（每批 4–6 页）追加到同一文件，避免输出截断。schema 与页型模式见
@@ -120,7 +129,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 ### 原生生成后的校验
 
 ```bash
-python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
+python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json --anchor style-anchor.json --realization style-realization.json
 ```
 
 `verify_handoff.py` 将最终 PPTX 可提取的有序文字与计划中的上屏文字比较；原文信息是否完整由模型结合实际渲染逐页检查。映射覆盖与记录校验不等于自动语义验收。图表文字提取不全时明确列为自动未验证，复核记录须覆盖其整页文案与图形含义。无计划调用是旧版逐字模式，仅适用于明确要求原文上屏的任务。
@@ -141,6 +150,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 | 要制作视觉候选、生图、使用参考图或将草图落地 | [PPT 视觉草图策略](references/image-ideation.md) |
 | 给用户展示可选视觉方向和现成参考图 | [视觉方向资源库](references/style-library.md) |
 | 编写完整 `style.md`，需要结构、粒度和验收标准 | [风格规范输出模板](references/style-output-template.md) |
+| 方向已选，须落实可编辑样板、防止批量生成换构图 | [样板还原规程](references/sample-fidelity.md) |
 | 需要保存模板组件、代表页样板并在生成中复用 | [组件保存与复用规程](references/component-library.md) |
 | 按风格提炼上屏文字、构建语义图形、建立信息映射与验收记录 | [内容转译与映射](references/content-expression.md) |
 | 开始按确认的文稿和风格生成 PPT | [渲染职责契约](references/rendering-contract.md) |
@@ -155,6 +165,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 □ 每页仅含标题、导语、正文，已在对话中展示并获得确认；没有用文稿文件或 HTML 审阅页替代文字展示
 □ 长 deck 的标题串读后能表达完整论证；必要事实缺口已在文稿确认前向用户澄清，审阅文稿没有待确认占位符
 □ 用户已确认易懂的视觉方案，智能体已记录到 `style.md`，包含图文主次、信息密度、页型例外和可执行设计规则；模板特征或研究结论可追溯，颜色、字体、版式语言明确
+□ 原确认图已独立保存；可编辑样板经实际导出/渲染/看图对照，已保存复用实现；最终代表页仍符合原基准，其他页型延续同一视觉语言
 □ Skill 已按宿主能力自动选择原生组件或本地生成，并实际生成 PPT 文件
 □ 主图实际对象及空间关系已回读核对；有主图独立读图记录与被替代信息映射，不只是图标/全文卡片；文字例外有具体依据
 □ 文字、表格、图表和示意图保持为可编辑对象；没有把整页当作图片交付

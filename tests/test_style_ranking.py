@@ -20,7 +20,16 @@ def manifest():
                                'semantic_graphics':'以流程节点和责任分区表达 P2 信息，不复制解释段落。'},
                      'uncertainties':[]})
     return {'selection':{'method':'manuscript-top3','basis':'最新确认文稿与观看条件','pool':pool},
-            'candidates':[{'style_id':pool[i]['id'],'name':pool[i]['name']} for i in (1,2,4)]}
+            'candidates':[{'style_id':pool[i]['id'],'name':pool[i]['name'],
+                           'concept':{'message':'输入经过三次转换成为交付物',
+                                      'primary_visual':'文稿、设计语言、可编辑对象的形态变化',
+                                      'text_replaced':'用对象形态和阶段闸门替代重复的交付说明',
+                                      'composition':'本轮构图 '+str(i),
+                                      'distinctiveness':'本轮字形与空间组织 '+str(i)},
+                           'sample_review':{'graphic_reading':'从内容输入读出设计再到可编辑交付',
+                                            'hierarchy':'转变主图优先，阶段标签其次',
+                                            'simplification':'已合并重复的确认说明', 'unresolved':[]}}
+                          for i in (1,2,4)]}
 
 
 class RankingTest(unittest.TestCase):
@@ -52,6 +61,13 @@ class RankingTest(unittest.TestCase):
     def test_existing_reference_flow_can_skip_ranking_but_inference_cannot(self):
         self.assertEqual(validate_style_selection({'candidates':[]}),{})
         with self.assertRaises(ValueError):validate_style_selection({'candidates':[]},True)
+
+    def test_ranked_samples_need_visual_concepts_and_resolved_actual_review(self):
+        for key in ('concept','sample_review'):
+            raw=manifest();del raw['candidates'][0][key]
+            with self.assertRaises(ValueError):validate_style_selection(raw,True)
+        raw=manifest();raw['candidates'][1]['sample_review']['unresolved']=['说明和主图重复']
+        with self.assertRaises(ValueError):validate_style_selection(raw,True)
 
 
 if __name__=='__main__':unittest.main()

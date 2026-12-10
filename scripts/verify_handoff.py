@@ -27,6 +27,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower().replace("-", "") != "utf8
 from content_contract import normalize, outline_items
 from render_plan import load_plan, check_review
 from validate_layout import check_deck
+from visual_contract import check_graphics
 
 
 def slide_texts(path):
@@ -145,6 +146,12 @@ def main():
 
     problems = list(plan_issues)
     if args.plan:
+        try:
+            graphic_issues = check_graphics(args.pptx, args.plan)
+            problems.extend(graphic_issues)
+            print("Actual graphic objects/spatial encodings: %s; semantic reading still requires rendered review" % ('FAILED' if graphic_issues else 'CHECKED'))
+        except Exception as exc:
+            problems.append("主图实物无法验证：" + str(exc))
         if not args.layout:
             problems.append("缺少逐页布局规范（--layout）；尚未检查主体位置、尺度和间距")
         else:

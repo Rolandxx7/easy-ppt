@@ -50,6 +50,8 @@ Typography, spacing, whitespace and color roles are derived from the current con
 - The agent guides and interprets actual chat replies, including mixed choices such as “A's layout with B's colors.” Local preview clicks do not submit selections.
 - The library includes 34 design recipes and 12 original-author sample images, with [source and license notices](THIRD_PARTY_NOTICES.md). Custom references remain welcome.
 
+Graphic expression is a per-page implementation requirement: define the message and source information carried by a figure, bind actual editable parts and spatial encodings, then inspect the exported PPTX and independently read the rendered graphic. A diagram label, copied paragraph cards or a decorative icon do not establish compliance.
+
 ## Generation and verification
 
 Both native and local paths must produce an actual editable PPTX. Text, tables, charts and semantic diagrams use editable objects where supported; independent photos and illustrations may remain images.

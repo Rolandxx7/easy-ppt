@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 from content_contract import normalize, outline_items
+from visual_contract import visual_plan_issues, visual_review_issues
 
 
 def digest(path):
@@ -99,6 +100,7 @@ def load_plan(path, outline, style):
     for phrase in protected:
         if not normalize(phrase) or normalize(phrase) not in original or normalize(phrase) not in visible:
             issues.append("要求逐字保留的文案未正确呈现：" + phrase)
+    issues.extend(visual_plan_issues(plan, units))
     return expected, issues
 
 
@@ -129,6 +131,7 @@ def check_review(path, plan, pptx, outline):
             issues.append("P%s 缺少匹配的实际 PPTX 渲染图" % num)
         elif not image.read_bytes().startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
             issues.append("P%s 渲染文件不是 PNG/JPEG" % num)
+    issues.extend(visual_review_issues(json.loads(Path(plan).read_text(encoding="utf-8")), rows))
     return issues
 
 

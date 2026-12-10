@@ -23,6 +23,18 @@
 
 模型决定语义、标签与构图；代码按模型给定的对象、文字、坐标和样式渲染。这一步发生在生成前，不是渲染器自动删词。
 
+## 生成前必须完成逐页图形转译
+
+“允许图形化”不是可选建议。visual / balanced 模式的每页先完成：**原稿信息 → 受众要理解的判断 → 真实关系/状态 → 语义图形原型 → 短标签 → 实际可编辑对象与空间编码**。再生成版面，不能先把全文排成卡片后贴装饰图标。
+
+每页必须有 visual 设计：主图对应哪个信息对象、独立传达什么、替代哪些原文信息、由哪些实际对象构成、怎样用位置/包含/分离承载关系。封面、引语、必须原文展示、真实证据表/图片或确实没有可图形化关系的页面可以声明具体例外；不能把“模型没想到图形”当作理由，不能为凑图形制造因果。
+
+图形选型不能退化为全部画流程：零散信息可用文件堆汇聚为资料库表达，能力形成可用定性阶梯表达，反馈机制可用闭环表达。先判断真实含义，再选原型，不能只把原文放进不同形状。
+
+将“本页主图如何替代了文字”落实到计划，不给用户增加技术确认关卡。保留必要限定条件、数据和独有事实；不要为了通过检查删信息。原稿已经是必要短标签或数值时可保留，不以固定减字比例评审。主图应有语义，不是空框、背景或装饰集合。
+
+复用选定风格中已有的可编辑正文样板。若风格阶段只有图片/HTML 草图，先把代表页的主图落实为真实可编辑结构并回读/看图，确认实现方式可行后再推广到整稿；不额外要求用户确认相同方向。图片、素材可以作为独立图形构件，信息关系与关键标签仍优先使用原生对象。
+
 ## 内部 render-plan.json
 
 先保存已确认文稿的原样快照，然后取得稳定信息单元及源文件摘要：
@@ -33,7 +45,7 @@ python scripts/render_plan.py --outline outline.md --style style.md --source-uni
 
 信息单元为每页标题、导语、正文行或表格单元按顺序生成的 `P1.S1` 等 ID。模型理解长句中的全部事实；ID 是追踪粒度，不代表脚本已理解句义。编辑信息源后须重新检查全部绑定。
 
-模型据此写入计划（以下为结构示例，实际 ID 和摘要必须来自当前文件）：
+模型据此写入计划（以下为结构示例，实际 ID 和摘要必须来自当前文件；visual 指向的对象必须真实实现，不能只填写名称）：
 
 ```json
 {
@@ -55,11 +67,23 @@ python scripts/render_plan.py --outline outline.md --style style.md --source-uni
       "source_ids": ["P1.S2", "P1.S3"],
       "visible_text": ["多渠道", "统一登记", "负责人", "进度跟踪"],
       "meaning": "汇聚节点表示多个渠道统一登记；管理区同时表达负责人和持续跟踪，无新增量化结果"
-    }]
+    }],
+    "visual": {
+      "object_id": "main-diagram",
+      "message": "多渠道需求集中登记，并明确负责人、持续跟踪进度",
+      "form": "汇聚关系加责任与进度管理示意",
+      "replaces": ["P1.S2", "P1.S3"],
+      "bindings": ["name:v-channels", "name:v-registry"],
+      "relations": [{"type": "left-to-right", "members": ["name:v-channels", "name:v-registry"]}]
+    }
   }]
 }
 ```
 
+- `visual.object_id` 指向 diagram/chart 信息对象，`message` 是主图应独立传达的判断，`form` 是语义图形原型；`replaces` 必须属于该对象的源信息，明确哪些文字由主图承担。图中责任/状态等实际构件也必须纳入主图对象/组，不因示例只列两个选择器而省略。
+- `bindings` 绑定实际 PPTX 的唯一 `name:名称` 或 `id:编号`，可绑定可编辑组。relations 支持 left-to-right、top-to-bottom、contains、separate，members 引用绑定对象，用于核对真正的空间编码；它不自动证明流程/因果含义正确。图表需要实际有数据的原生 chart，不用空占位图表。
+- 本地 HTML 的每个相关元素使用唯一 ASCII `data-object-id`（字母、数字、下划线、横线、点、冒号），转换器会将其保存为实际 shape.name。例如 `<div data-object-id="v-channels" ...>`，而不是生成后随意猜对象 ID。原生工具或 Python builder 同样稳定命名；不能命名时通过 inventory 绑定实际 ID。
+- 文字例外以 `"visual": {"exception": {"type": "quote", "basis": "本稿/用户明确的引语要求"}}` 等方式记录；类型可为 cover、quote、verbatim、evidence-table、evidence-image、no-supported-relation。只作用于该页，并在实际渲染复核例外必要性。整稿 verbatim 模式还须记录 `verbatim_basis` 用户明确依据，不能擅自切换模式逃避主图实现。
 - 全部源单元必须映射；允许多句合为一图、一句拆为多对象。每个对象均需真实依据与表达说明，不能把整个段落绑定到一个装饰图标便认为通过。
 - `visible_text` 是实际上屏文案，包括表格、图例、注释、素材中可见文字；对象及文字按构建/提取顺序填写。复杂图的视觉阅读顺序另由模型检查。不要把屏幕上没有的长段写入计划，只为通过检查。
 - `meaning` 解释图形如何保留原信息，不是隐藏正文。非文字的数值编码写明真实数值、单位、口径及视觉映射，再以实际渲染核对。代码只检查数字标识，不能验证单位和图形尺寸是否表达正确。
@@ -70,6 +94,8 @@ python scripts/render_plan.py --outline outline.md --style style.md --source-uni
 python scripts/render_plan.py --outline outline.md --style style.md --plan render-plan.json
 python scripts/validate_deck.py slides.html --outline outline.md --style style.md --plan render-plan.json --strict
 ```
+
+旧计划缺少 visual 或读图复核字段时，由智能体根据已确认文稿/风格补做真实转译并重新生成、绑定和检查；不要求用户重复确认原稿，不仅补空字段来通过脚本。
 
 ## 最终复核记录
 
@@ -86,6 +112,11 @@ python scripts/validate_deck.py slides.html --outline outline.md --style style.m
     "checked_source_ids": ["P1.S1", "P1.S2", "P1.S3"],
     "information_preserved": true,
     "expression_matches_style": true,
+    "visual_reading": {
+      "observed_message": "先只看实际主图与必要标签，记录真正读到的关系/状态，再与原稿比较；不抄计划来代替观察",
+      "graphic_selectors": ["name:v-channels", "name:v-registry"],
+      "replaced_source_ids": ["P1.S2", "P1.S3"]
+    },
     "notes": "写实际核对结果：图中哪些关系保留哪些信息；数字、单位、限定条件、归属及图表标签如何核对；发现的问题及修正。"
   }]
 }
@@ -94,5 +125,11 @@ python scripts/validate_deck.py slides.html --outline outline.md --style style.m
 ```bash
 python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style style.md --plan render-plan.json --review content-review.json --layout layout.json --layout-report layout-report.json
 ```
+
+脚本现在会拒绝 visual/balanced 缺少逐页图形转译设计；会标出声明已由主图替代的长段或多条信息仍在主图之外全部原样上屏的情况（明确保护的原文除外）。这是重复解释的信号，不是自动语义评估；图内必要标签、单位、术语和限定条件可以保留，不为固定减字比例而改写事实。需要完整解释的信息不应假称已被主图完全替代，应分别映射图形与解释。
+
+最终 verify_handoff 同时回读绑定对象：diagram 需要真实图形构件及实际空间关系，纯文本框改名或单个图标不能通过；素材辅助方案也需要实际图片与原生图形构件，不能用单个整页图替代。缺失、重复绑定、倒置的空间编码、空图表或接近整页的主图位图都会报告问题。复杂对象无法验证时修正实现或用可读取的原生结构，不因生成器声称“有图”而放行。
+
+文字例外的 visual_reading 改为 `{"exception_checked": "结合原稿与实际渲染确认此页保留文字的必要性"}`；图形页必须记录实际独立读图结论、绑定对象与被替代信息，只有布尔“通过”不够。
 
 脚本检查映射、版本、可提取的上屏文字及复核记录完整性。**它不判断图形语义，不证明模型看过图片，也不能通过摘要证明图片确实从该 PPTX 渲染而来。**智能体必须真实执行渲染、看图与复核。缺少记录、文件版本不符或文案差异均非零退出；不允许用旧版 `--acknowledge-visual-review` 代替转译模式的逐页记录。原生图表提取不完整的整页文案需模型人工核对，不得称为自动逐字通过。

@@ -158,6 +158,8 @@ Table-only: `data-header` (default true), `data-header-fill` (default `#334155`)
 
 ### Geometry Cheat Sheet
 
+Use a unique ASCII `data-object-id` on graphic elements (e.g. `v-input`, `v-library`); the converter writes it as the actual PPTX shape.name for visual.bindings. Visual/balanced pages require a real per-page visual design, not only a diagram label. See [content-expression.md](content-expression.md).
+
 These are examples for a 1280x720 canvas, not overrides for approved style.md. Determine the body region and recalculate group size/position after text condensation. A body start of y=200 is not a mandate to pin all content to the top; follow [layout-composition.md](layout-composition.md). Text-box valign changes inner text only, not whole-page composition.
 
 - Slide title: x=90, y=70, w=700–1100, size=40

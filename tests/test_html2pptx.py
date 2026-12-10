@@ -24,6 +24,20 @@ HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 
 
 class TestHtml2Pptx(unittest.TestCase):
+    def test_named_elements_are_exported_and_duplicate_ids_fail(self):
+        from pptx import Presentation
+        with tempfile.TemporaryDirectory() as d:
+            src=os.path.join(d,'named.html');deck=os.path.join(d,'named.pptx')
+            html=HTML.replace('<h1 ', '<h1 data-object-id="title-main" ').replace('<table ', '<table data-object-id="table-main" ')
+            with open(src,'w',encoding='utf-8') as f:f.write(html)
+            result=subprocess.run([sys.executable,SCRIPT,src,deck],capture_output=True,text=True)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            self.assertEqual({s.name for s in Presentation(deck).slides[0].shapes},{'title-main','table-main'})
+            with open(src,'w',encoding='utf-8') as f:f.write(html.replace('table-main','title-main'))
+            result=subprocess.run([sys.executable,SCRIPT,src,os.path.join(d,'invalid.pptx')],capture_output=True,text=True)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('unique ASCII',result.stderr)
+
     def test_convert_and_readback(self):
         with tempfile.TemporaryDirectory() as d:
             src = os.path.join(d, "slides.html")

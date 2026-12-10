@@ -19,6 +19,7 @@ then the script exits non-zero without writing the output file.
 """
 
 import argparse
+import re
 import math
 import os
 import sys
@@ -517,6 +518,7 @@ def convert(html_path, pptx_path):
             slide.notes_slide.notes_text_frame.text = str(notes).strip()
 
         seen = 0
+        object_names = set()
         for child in sec.children:
             if isinstance(child, NavigableString):
                 if str(child).strip():
@@ -538,10 +540,22 @@ def convert(html_path, pptx_path):
                     f"(allowed: {sorted(VALID_TAGS)})")
                 continue
             try:
+                object_id = child.get("data-object-id")
+                if object_id is not None:
+                    object_id = str(object_id).strip()
+                    if not re.fullmatch(r"[A-Za-z0-9_.:-]+", object_id) or object_id in object_names:
+                        raise SchemaError(f"slide {idx}: data-object-id must be a unique ASCII identifier")
+                    object_names.add(object_id)
+                before = len(slide.shapes)
                 if child.name == "img":
                     RENDERERS[child.name](child, slide, idx, W, H, warnings, base_dir)
                 else:
                     RENDERERS[child.name](child, slide, idx, W, H, warnings)
+                if object_id:
+                    created = list(slide.shapes)[before:]
+                    if len(created) != 1:
+                        raise SchemaError(f"slide {idx}: named element must produce one editable object")
+                    created[0].name = object_id
             except SchemaError as e:
                 errors.append(str(e))
         if seen == 0:

@@ -25,6 +25,13 @@ Do not lose independent facts, qualifiers or values; respect protected wording.
 
 Read [layout-composition.md](layout-composition.md): derive layout.json before building, name the actual body groups/shapes, recalculate geometry after condensation, then check final PPTX positions/scale/spacing through --layout. Do not pin all body content to example y coordinates.
 
+Before rendering, run render_plan.py against the source/style. For visual/balanced
+pages it now requires a per-page graphic design and actual object bindings. Build
+from that graphic specification and visible_text, never by iterating outline lines
+into text boxes. Name HTML objects with data-object-id or Python shapes with stable
+names. If the converter cannot implement the selected semantic prototype, use the
+Python builder; do not reduce a figure to more paragraph cards.
+
 ## Build
 
 1. Read the approved `<主题>/outline.md`, `<主题>/style.md`, and its linked component
@@ -63,7 +70,7 @@ Read [layout-composition.md](layout-composition.md): derive layout.json before b
    references. Fix overflow, overlaps, copy differing from the render plan, lost information or incorrect graphic semantics, and visual
    mismatches, then regenerate and repeat all checks. A clean HTML sketch or successful
    conversion alone is not a delivery pass.
-6. Record the real per-page model review in content-review.json (schema in content-expression.md), then check final visible text and mapping:
+6. Independently read the main graphic and necessary labels in each actual render before consulting the source paragraphs. If it does not communicate the relationship, fix the graphic and regenerate. Record visual_reading and the real per-page model review in content-review.json (schema in content-expression.md), then check final visible text and mapping:
 
    ```bash
    python scripts/verify_handoff.py <主题>/演示标题.pptx --outline <主题>/outline.md --style <主题>/style.md --plan <主题>/render-plan.json --review <主题>/content-review.json --layout <主题>/layout.json --layout-report <主题>/layout-report.json

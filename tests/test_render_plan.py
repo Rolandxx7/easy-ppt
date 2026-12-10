@@ -44,7 +44,18 @@ class RenderPlanTest(unittest.TestCase):
                      'meaning': '多渠道汇入集中登记，管理区包含负责人和持续进度跟踪'},
                     {'id': 'metric', 'kind': 'text', 'source_ids': ['P1.S4'],
                      'visible_text': ['已登记10条'], 'meaning': '保留已登记的10条需求，非计划数'}]}]}
+        self.plan['pages'][0]['visual'] = {
+            'object_id':'diagram','message':'多渠道汇入统一登记，管理包含负责人与进度。',
+            'form':'汇聚与管理示意','replaces':['P1.S2','P1.S3'],
+            'bindings':['name:v-input','name:v-register'],
+            'relations':[{'type':'left-to-right','members':['name:v-input','name:v-register']}]
+        }
         self.save_plan()
+
+    def reading(self):
+        return {'observed_message':'Synthetic record for mechanics only, not a real rendered reading.',
+                'graphic_selectors':['name:v-input','name:v-register'],
+                'replaced_source_ids':['P1.S2','P1.S3']}
 
     def save_plan(self):
         self.plan_path.write_text(json.dumps(self.plan, ensure_ascii=False), encoding='utf-8')
@@ -87,6 +98,7 @@ class RenderPlanTest(unittest.TestCase):
             'page': 1, 'render': image.name, 'render_sha256': digest(image),
             'checked_source_ids': list(source_units(self.outline)[1]),
             'information_preserved': True, 'expression_matches_style': True,
+            'visual_reading': self.reading(),
             'notes': 'Fixture for record integrity checks, not an actual slide review.'}]}
         review_path.write_text(json.dumps(review), encoding='utf-8')
         self.assertEqual(check_review(review_path, self.plan_path, pptx, self.outline), [])
@@ -119,6 +131,12 @@ class RenderPlanTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn('缺少实际 PPTX', result.stdout)  # no fake semantic pass
         self.assertIn('缺少逐页布局规范', result.stdout)
+        self.assertIn('主图', result.stdout)
+        from pptx.enum.shapes import MSO_AUTO_SHAPE_TYPE
+        for name,x in [('v-input',1),('v-register',4)]:
+            shape=slide.shapes.add_shape(MSO_AUTO_SHAPE_TYPE.RECTANGLE,Inches(x),Inches(3),Inches(1),Inches(1))
+            shape.name=name
+        prs.save(deck)
         # A synthetic record tests mechanics only; no semantic or renderer claim.
         from PIL import Image
         image = self.root / 'fixture.png'
@@ -129,6 +147,7 @@ class RenderPlanTest(unittest.TestCase):
             'pages': [{'page': 1, 'render': image.name, 'render_sha256': digest(image),
                        'checked_source_ids': list(source_units(self.outline)[1]),
                        'information_preserved': True, 'expression_matches_style': True,
+                       'visual_reading': self.reading(),
                        'notes': 'Synthetic record to verify final CLI contract, not real visual review.'}]
         }), encoding='utf-8')
         layout = self.root / 'layout.json'
@@ -136,7 +155,7 @@ class RenderPlanTest(unittest.TestCase):
             'plan_sha256': digest(self.plan_path), 'style_sha256': digest(self.style),
             'canvas': [prs.slide_width/9144, prs.slide_height/9144],
             'pages': [{'page': 1, 'groups': [{
-                'id': 'text-fixture', 'shapes': ['id:'+str(shape.shape_id) for shape in slide.shapes],
+                'id': 'text-fixture', 'shapes': ['id:'+str(shape.shape_id) for shape in slide.shapes if shape.name not in ('v-input','v-register')],
                 'region': [100, 100, 600, 40], 'horizontal': 'left', 'vertical': 'top',
                 'style_rule': 'fixture', 'rationale': 'Text contract fixture; geometry intentionally fixed.'
             }]}]

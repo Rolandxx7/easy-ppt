@@ -74,6 +74,14 @@ Build a PowerPoint deck from the specification below. This is a contract, not
 inspiration. Follow it exactly.
 
 CONTENT RULES
+- Treat visual/balanced pages as mandatory graphic transformations. The visual
+  specification identifies the main message, source information replaced by graphics,
+  editable object bindings and spatial encodings. Build those structures first;
+  never satisfy this with copied text cards or decorative icons.
+- Use planned visible_text as the ONLY on-screen text contract. The original
+  manuscript is validation-only background; do not render its paragraphs by default.
+- Name real shapes/groups according to visual.bindings (or export stable IDs for
+  binding). Missing actual graphics or wrong spatial relations fail final checks.
 - outline.md defines approved information, logic and page count. style.md defines the
   confirmed expression strategy. Follow render-plan.json for exact on-screen copy
   and its information-to-object mapping; do not copy every manuscript paragraph.
@@ -105,21 +113,25 @@ STYLE RULES
   approximation would materially change the style, export an editable PPTX by the
   local path instead.
 
-SPECIFICATION
+RENDERING SPECIFICATION — BUILD THESE OBJECTS AND ONLY THEIR PLANNED COPY
 
-<PASTE THE FULL outline.md HERE>
+<INCLUDE render-plan.json WITH PER-PAGE VISUAL DESIGN, OBJECT BINDINGS AND VISIBLE_TEXT>
 
 <PASTE THE FULL style.md HERE>
-
-<INCLUDE render-plan.json WITH SOURCE MAPPING AND EXACT ON-SCREEN COPY>
 
 <INCLUDE layout.json WITH PAGE REGIONS, CONTENT GROUPS AND GEOMETRY TARGETS>
 
 <INCLUDE LINKED components.json, REQUIRED ASSETS, AND REPRESENTATIVE SAMPLE>
 
+VALIDATION-ONLY BACKGROUND — INFORMATION SOURCE, NOT PARAGRAPHS TO LAY OUT
+
+<PASTE THE FULL outline.md HERE FOR FACT/CONDITION CHECKING ONLY>
+
 BEFORE YOU FINISH, verify and report:
 1. Every page from the specification exists, in the same order
-2. Visible text matches render-plan.json; actual rendered diagrams and text preserve
+2. Actual main graphics contain the bound editable objects and spatial encodings;
+   independent reading of the main graphic conveys the intended information.
+   Visible text matches render-plan.json; actual rendered diagrams and text preserve
    all approved information and match the selected expression strategy
 3. Colors, font sizes, and margins follow the style specification
 4. All deviations or approximations are listed explicitly

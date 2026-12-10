@@ -13,7 +13,7 @@ allowed-tools:
   - Bash(python*scripts/render_style_gallery.py*)
   - Bash(python*scripts/render_pptx_preview.py*)
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
   compatibility: "宿主中立的三阶段文本工作流，不依赖其他 Skill 或指定模型。原生幻灯片组件可调用时优先直接生成；否则由 Skill 使用本地 PPTX 工具生成。材料提取与本地渲染需 Python 3.9+ 及 python-pptx / beautifulsoup4 / lxml / pillow；最终 PPTX 图片预览另需 LibreOffice 和 Poppler；材料提取另需 python-docx / pypdf。"
 ---
 
@@ -32,6 +32,7 @@ metadata:
 - **文稿不是演讲稿**：逐页详细文稿写清页面应表达的信息与逻辑，保留必要细节；它不是口播稿，也不是最终上屏字数配额。
 - **现场推导审美参数**：按 [审美判断](references/visual-taste.md) 从本次内容关系、信息密度、观看条件、品牌语气与用户参考推导字体、间距、留白和色彩角色；约束框架稳定，具体值不套预设。用真实正文样板校准，确认后全稿复用 token 并注明页型例外，不逐页任意换参数。默认克制方向使用一致间距和主要强调色，但必要分类色保留，用户选择的其他风格优先。不新增技术问卷或确认关卡。
 - **风格显式化**：根据用户偏好、模板或调研证据写出 `style.md`，并在生成 PPT 前让用户确认。本次未选定风格时必须先提供不同方向与自定义参考入口，等用户选择或明确授权；不把用途推断当成偏好，默认从本次详细文稿推导并推荐前三个具体视觉风格；已有明确选择或用户指定数量时遵循用户要求。
+- **逐页图形转译必须落实**：visual/balanced 页面先完成“原稿信息→主图判断→语义图形→短标签→实际对象绑定与空间编码”，通过 render_plan 校验后才生成。把原稿作为核对材料，渲染只使用计划中的图形规格和上屏文字；不得靠全文卡片＋图标交付。最终回读实际图形构件，再看主图独立读图结果，不以 kind=diagram 或布尔通过代替实现。例外须逐页说明依据；执行格式见 [内容转译](references/content-expression.md)。
 - **可编辑交付**：PPT 中的标题、正文、表格、图表和示意图优先用原生对象搭建。整页截图不能算可编辑 PPT；素材照片、品牌图等必要图片可以作为图片对象保留。
 
 ## 工作目录
@@ -105,6 +106,7 @@ metadata:
 先按 [内容转译与映射](references/content-expression.md) 建立计划，并按 [页面构图规程](references/layout-composition.md) 建立布局目标与实际对象绑定；实际渲染后由模型看图复核并记录 `content-review.json`，再执行最终验收。下列命令由智能体运行。
 
 ```bash
+python scripts/render_plan.py --outline outline.md --style style.md --plan render-plan.json
 python scripts/validate_deck.py slides.html --outline outline.md --style style.md --plan render-plan.json --preview preview.html --strict
 python scripts/html2pptx.py slides.html 演示标题.pptx
 python scripts/render_pptx_preview.py 演示标题.pptx --output-dir pptx-preview
@@ -154,6 +156,7 @@ python scripts/verify_handoff.py 演示标题.pptx --outline outline.md --style 
 □ 长 deck 的标题串读后能表达完整论证；必要事实缺口已在文稿确认前向用户澄清，审阅文稿没有待确认占位符
 □ 用户已确认易懂的视觉方案，智能体已记录到 `style.md`，包含图文主次、信息密度、页型例外和可执行设计规则；模板特征或研究结论可追溯，颜色、字体、版式语言明确
 □ Skill 已按宿主能力自动选择原生组件或本地生成，并实际生成 PPT 文件
+□ 主图实际对象及空间关系已回读核对；有主图独立读图记录与被替代信息映射，不只是图标/全文卡片；文字例外有具体依据
 □ 文字、表格、图表和示意图保持为可编辑对象；没有把整页当作图片交付
 □ 文案、页数、事实依据、版面适配和关键视觉均已检查；依据记录在工作材料，不增加文稿审阅字段
 □ 两条路径均通过实际 PPTX 布局检查：正文区域、主体位置和尺度、同级间距与对齐符合 style；模型已看真实渲染检查视觉重心

@@ -27,7 +27,7 @@ Read the user's own statements and current-task materials, then establish:
 
 | Check | What must be clear | If missing |
 |---|---|---|
-| 页数 | Total slide count, including any cover/ending pages that will be used. | Ask whether there is a required count. If unsure, recommend a count based on the purpose and available content and ask for agreement in the same intake discussion. No need to make the user design a chapter plan. |
+| 页数 | Total slide count; a new deck defaults to P1 as its title page within that total. Explicit body-only counts or page arrangements take priority. | Ask whether there is a required count. If unsure, recommend a count including the title page and any optional ending, and ask for agreement in the same intake discussion. No need to make the user design a chapter plan or approve a cover separately. |
 | 叙述角度 | Whose perspective the deck represents: an individual role, team, organization, etc.; use the occasion to resolve meaning. | Ask which role/perspective to speak from, and the occasion if unclear. A reference deck's speaker is not the user's role. |
 | 听众 | Who will receive the presentation and their relationship to the speaker. | Ask who it is for; do not infer the user's audience from a style reference. |
 | 基础内容 | Whether relevant materials already exist, and what can actually be used. | Invite rough notes, documents, an old PPT or a short description. “没有现成材料” is a valid answer, not a blocker by itself. |
@@ -108,9 +108,12 @@ Use the canonical fields in [outline-template.md](outline-template.md):
 <visible copy, values, labels, table rows, or chart annotations>
 ```
 
-For a title/cover page or a page with no lead by design, use a concise meaningful
-lead rather than adding fields or workflow notes. Keep page layout guidance in
-`style.md`, not in the manuscript fields.
+For the default P1 title page, follow [outline-template.md](outline-template.md):
+topic as title, an appropriate subtitle/core proposition as lead, and only relevant
+known presenter/occasion/date information in the body. Retain the three labels;
+optional fields may be empty when not needed. Do not fabricate metadata or force
+body paragraphs onto the cover. Single content-slide, no-cover and preserved-page
+requests override the default. Keep layout guidance in `style.md`, not in these fields.
 
 ## Completion check
 

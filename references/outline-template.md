@@ -13,15 +13,30 @@ approval fields. Keep source tracking in working materials; include source wordi
 
 Keep the field labels and order as shown for reliable internal parsing. Users read and approve this manuscript directly in chat. Choose page count and content forms for the task.
 
+For a new deck, **P1 defaults to the title/cover page** and is part of the same
+manuscript review, within the agreed total page count. For example, “5 页” normally
+means one title page plus four remaining pages, not five body pages plus a cover.
+State “共 5 页（含标题页）” with the draft; do not ask a separate cover-approval question.
+Follow an explicit body-only count, no-cover request, single content-slide task or
+instruction to preserve an existing page arrangement instead. Never prepend a new
+cover after manuscript approval. Contents, section dividers and ending pages remain
+optional and also count toward the agreed total when included.
+
+On the title page, `标题` is the presentation topic; `导语` is a suitable subtitle or
+core proposition; `正文` contains only relevant, already known presenter, occasion or
+date information. Keep the three labels, but leave optional fields empty when
+unneeded or unsupported. Do not invent an identity/date, add “待补充/无” as visible
+copy, or ask for optional metadata merely to fill the page. The detailed body-page
+requirements do not force paragraphs or diagrams onto a cover.
+
 ```markdown
 # <Deck title>
 
 ## P1
-标题：<本页标题>
-导语：<一句话引入或本页核心判断>
+标题：<整份演示的主题>
+导语：<副标题或核心主张；不需要时留空>
 正文：
-- <完整正文要点>
-- <数据、单位、图表标签或其他可见文字>
+<按需填写已有的汇报人、场合、日期；不需要时留空>
 
 ---
 
@@ -29,7 +44,7 @@ Keep the field labels and order as shown for reliable internal parsing. Users re
 标题：<本页标题>
 导语：<一句话引入或本页核心判断>
 正文：
-<段落正文，或使用 Markdown 表格>
+<完整正文要点、段落，或使用 Markdown 表格；保留数值、单位及限定条件>
 | 列名 | 列名 |
 |---|---|
 | 内容 | 内容 |

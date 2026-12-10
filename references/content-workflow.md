@@ -73,8 +73,7 @@ The slide carries evidence; the presenter carries the argument. Body text is ori
 
 ## 6. Deck Architecture
 
-Suggested order: 封面 →（目录，按需）→ 正文 →（结尾，按需）。Use the total page count agreed before drafting (or explicitly delegated by the
-user); include cover/ending slides in that total when used. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
+Default order for a new deck: P1 标题页 →（目录，按需）→ 正文 →（结尾，按需）。Include the title page in the three-field manuscript and its overall confirmation, within the agreed or explicitly delegated total page count. Do not silently add a cover on top of that total. Follow [outline-template.md](outline-template.md) for title-page fields and exceptions: no-cover requests, single content-slide tasks and preserved existing page arrangements. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
 
 For longer decks, section dividers or Q&A pages may help; include them only if they are in the user-approved page plan. A visual reorganization that changes the approved copy or page count must go back through stage 1.
 
@@ -87,7 +86,7 @@ writing rules.
 
 | Mistake | Fix |
 |---|---|
-| Topic-label titles | Write action titles (complete sentence, states the takeaway) |
+| Topic-label titles on body pages | Write action titles (complete sentence, states the takeaway); a title page uses the overall presentation topic |
 | Slide sequence does not support the argument | Use the ghost deck test while drafting; do not add a separate skeleton-approval gate |
 | Wrong narrative perspective | Decide speaker / audience / internal-vs-external before writing |
 | Internal tone used externally (or vice versa) | Internal: collaborative; external: value to the audience |

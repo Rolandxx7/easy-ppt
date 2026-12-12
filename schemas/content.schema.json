@@ -1953,6 +1953,9 @@
                 "dense"
               ]
             },
+            "process_view": {
+              "enum": ["auto", "outcome"]
+            },
             "ground": {
               "type": "string"
             },

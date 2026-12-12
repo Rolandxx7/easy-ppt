@@ -15,6 +15,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from easy_ppt.process import run_tool
 
 
 def sha(data): return hashlib.sha256(data).hexdigest()
@@ -34,6 +35,13 @@ def render_environment(output):
         text+='<cachedir>'+escape(str(output/'font-cache'))+'</cachedir></fontconfig>'
         config.write_text(text,encoding='utf-8');env['FONTCONFIG_FILE']=str(config)
     return env
+
+
+def libreoffice_environment(env):
+    office_env = env.copy()
+    if sys.platform == 'win32':
+        office_env.update(SAL_DISABLE_PRINTERLIST='1', SAL_DISABLE_DEFAULTPRINTER='1')
+    return office_env
 
 
 def rendered_part_hash(name,data):
@@ -87,14 +95,16 @@ def main(argv=None):
         output=Path(args.output_dir).resolve() if args.output_dir else pptx.parent/'pptx-preview'
         output.mkdir(parents=True,exist_ok=True)
         env=render_environment(output)
-        renderer=subprocess.run([soffice,'--version'],capture_output=True,text=True,timeout=15).stdout
-        renderer+=subprocess.run([pdftoppm,'-v'],capture_output=True,text=True,timeout=15).stderr
+        office_env = libreoffice_environment(env)
+        renderer=run_tool([soffice,'--version'],text=True,timeout=15,env=office_env).stdout
+        renderer+=run_tool([pdftoppm,'-v'],text=True,timeout=15).stderr
+        renderer+=repr((office_env.get('SAL_DISABLE_PRINTERLIST'), office_env.get('SAL_DISABLE_DEFAULTPRINTER')))
         renderer+=env.get('FONTCONFIG_FILE','')
         config=Path(env.get('FONTCONFIG_FILE','__no_config__'))
         if config.is_file(): renderer+=sha(config.read_bytes())
         fc=shutil.which('fc-list')
         if fc:
-            renderer+=subprocess.run([fc,'--format=%{file}:%{family}\n'],capture_output=True,text=True,timeout=15,env=env).stdout
+            renderer+=run_tool([fc,'--format=%{file}:%{family}\n'],text=True,timeout=15,env=env).stdout
         keys=page_keys(pptx,renderer)
         chosen=sorted(set(int(s.strip()) for s in args.pages.split(','))) if args.pages else sorted(keys)
         if not chosen or not set(chosen)<=set(keys): raise ValueError('invalid --pages')
@@ -107,13 +117,13 @@ def main(argv=None):
         if changed:
             with tempfile.TemporaryDirectory(prefix='easy-ppt-render-') as tmp:
                 temp=Path(tmp)
-                subprocess.run([soffice,'--headless','-env:UserInstallation='+(temp/'profile').as_uri(),
-                                '--convert-to','pdf','--outdir',str(temp),str(pptx)],capture_output=True,text=True,check=True,timeout=180,env=env)
+                run_tool([soffice,'--headless','-env:UserInstallation='+(temp/'profile').as_uri(),
+                                '--convert-to','pdf','--outdir',str(temp),str(pptx)],text=True,check=True,timeout=180,env=office_env)
                 pdf=temp/(pptx.stem+'.pdf')
                 if not pdf.exists(): raise ValueError('LibreOffice did not create PDF')
                 for i in changed:
                     prefix=temp/('page-%d'%i)
-                    subprocess.run([pdftoppm,'-png','-f',str(i),'-l',str(i),'-singlefile','-scale-to','1600',str(pdf),str(prefix)],capture_output=True,check=True,timeout=90,env=env)
+                    run_tool([pdftoppm,'-png','-f',str(i),'-l',str(i),'-singlefile','-scale-to','1600',str(pdf),str(prefix)],check=True,timeout=90,env=env)
                     dest=output/(prefix.name+'.png'); shutil.move(str(prefix.with_suffix('.png')),dest)
                     cache[str(i)]={'key':keys[i],'png_sha256':sha(dest.read_bytes())}
         # Keep only records from this deck; old PNGs cannot appear in the new contact sheet.

@@ -3,6 +3,7 @@ import os
 from importlib.metadata import version
 import subprocess
 from pathlib import Path
+from .process import run_tool
 from .contract import read_json, digest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def available_fonts():
     names = set()
     try:
-        result = subprocess.run(['fc-list', '--format=%{family}\n'], capture_output=True, text=True, timeout=8)
+        result = run_tool(['fc-list', '--format=%{family}\n'], text=True, timeout=8)
         for line in result.stdout.splitlines():
             names.update(line.split(','))
     except (OSError, subprocess.SubprocessError):

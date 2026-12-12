@@ -4,9 +4,10 @@ import argparse
 import copy
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
+from build_deck import prepare
+from easy_ppt.process import run_tool
 from easy_ppt.contract import read_json,write_json,source_units,digest
 from easy_ppt.design_style import LANGUAGES,LIBRARY,load_style
 from easy_ppt.style_selection import content_basis
@@ -32,11 +33,38 @@ def directions(value):
     return rows
 
 
+def composition(scene):
+    """Compare content-bearing objects and links, ignoring palette and page furniture."""
+    edges = {edge['object'] for edge in scene['edges']}
+    objects = {}
+    for node in scene['nodes']:
+        role = node['id'].split('.', 1)[1]
+        if role.startswith('furniture.') or role == 'header-rule':
+            continue
+        if node['kind'] in ('text', 'image', 'chart', 'table', 'vector') or node['id'] in edges or role.endswith('.paper'):
+            objects[(role, node['kind'])] = node
+    return objects
+
+
+def similar_composition(first, second):
+    if first.keys() != second.keys():
+        return False
+    for key, a in first.items():
+        b = second[key]
+        # Ignore small baseline shifts and theme-specific type adjustments.
+        if any(abs(m-n) > limit for m,n,limit in zip(a['box'], b['box'], (48,48,60,48))):
+            return False
+        if a.get('size') and abs(a['size']-b['size']) > .25 * min(a['size'], b['size']):
+            return False
+    return True
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('content');p.add_argument('--page')
     group=p.add_mutually_exclusive_group(required=True)
     group.add_argument('--directions',help='本稿视觉方案 JSON：名称、特点、适配理由与执行 style')
     group.add_argument('--languages',nargs='+',choices=list(LANGUAGES),help='明确指定内置方向时使用；不是默认推荐菜单')
+    p.add_argument('--palette-variants', action='store_true', help='仅在用户明确比较同版配色时保留相同构图')
     p.add_argument('--output-dir',required=True)
     args=p.parse_args(argv)
     try:
@@ -53,7 +81,7 @@ def main(argv=None):
         if page not in {v['id'] for v in raw['pages']}:raise ValueError('未知样板页: '+page)
         style=raw.get('style',{'language':'editorial'})
         if isinstance(style,str):
-            blocks=re.findall(r'```easy-ppt-style\s*\n(.*?)\n```',(source.parent/style).read_text(),re.S)
+            blocks=re.findall(r'```easy-ppt-style\s*\n(.*?)\n```',(source.parent/style).read_text(encoding='utf-8'),re.S)
             if len(blocks)!=1:raise ValueError('style.md 需要一个执行块')
             style=json.loads(blocks[0])
         load_style(style,source.parent)
@@ -77,11 +105,11 @@ def main(argv=None):
             return value
         index=[];candidates=[]
         def run(script,*parts):
-            result=subprocess.run([sys.executable,str(Path(__file__).parent/script),*map(str,parts)],capture_output=True,text=True)
+            result=run_tool([sys.executable,str(Path(__file__).parent/script),*map(str,parts)],text=True)
             if result.returncode:raise ValueError(result.stdout+result.stderr)
-        for i,proposal in enumerate(proposals):
+        accepted_layouts = []
+        for proposal in proposals:
             language=proposal['style']['language']
-            folder=out/chr(65+i);folder.mkdir(exist_ok=True)
             config=copy.deepcopy(proposal['style'])
             manifest=read_json(LIBRARY/(LANGUAGES[language][0]+'.json'))
             grounds=[config['ground']] if 'ground' in config else list(manifest['grounds'])
@@ -94,9 +122,23 @@ def main(argv=None):
                 except ValueError as exc:problem=exc
             if selected is None:raise ValueError('该方向无法满足已给定的品牌/对比约束: '+language+' '+str(problem))
             config=selected
+            if args.directions and not args.palette_variants and len(proposals) > 1:
+                draft = dict(raw, style=config)
+                draft.pop('approved_sample', None)
+                _, _, _, scenes, _ = prepare(source, page, value=draft)
+                layout = composition(scenes[0])
+                match = next((name for name, previous in accepted_layouts
+                              if similar_composition(layout, previous)), None)
+                if match is not None:
+                    print(f"略过「{proposal['name']}」：本页主体构图与「{match}」近似。")
+                    continue
+                accepted_layouts.append((proposal['name'], layout))
+            i = len(index)
+            folder = out / chr(65+i)
+            folder.mkdir(exist_ok=True)
             md=folder/'style.md'
             text='# '+proposal['name']+'\n\n'+proposal['summary']+'\n\n适配依据：'+proposal['reason']+'\n\n用途：视觉候选参数；生成不代表确认，当前实际选择以原 content.json 中的视觉确认记录为准。\n\n```easy-ppt-style\n'+json.dumps(config,ensure_ascii=False,indent=2)+'\n```\n'
-            if md.exists() and md.read_text()!=text:raise ValueError('保留已有候选，请改用新的输出目录')
+            if md.exists() and md.read_text(encoding='utf-8')!=text:raise ValueError('保留已有候选，请改用新的输出目录')
             md.write_text(text,encoding='utf-8')
             value=paths(copy.deepcopy(raw));value['outline']=str((source.parent/raw['outline']).resolve());value['style']='style.md';value.pop('approved_sample',None)
             value['style_selection']={'status':'pending'}

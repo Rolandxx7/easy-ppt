@@ -88,6 +88,8 @@ def object_illustration(s,ident,kind,x,y,w,h):
     prefix=s.page['id']+'.'+ident
     s.nodes[start:]=[n for n in s.nodes[start:] if not n['id'].startswith(prefix+'.dot') and n['id']!=prefix+'.bar']
     for node in s.nodes[start:]:
+        if kind == 'style-sheet' and node['id'] == prefix+'.rule':
+            node['box'][1] = max(node['box'][1], y+194)
         if node['id']==prefix+'.paper':
             node.update(fill=paper,form='rect' if language!='signal' else 'rounded',line=original['rule'])
 
@@ -128,15 +130,57 @@ def points(s,content,area):
     return 'columns-%d'%cols
 
 
+def outcome_steps(s, content, area):
+    """Make the final deliverable the focal point, retaining all preceding steps."""
+    x, y, w, h = area
+    prior, result = content[:-1], content[-1]
+    illustrated = any(item.get('visual') for item in content)
+    if illustrated and not all(item.get('visual') for item in content):
+        raise ValueError(s.page['id'] + ': 请为各步骤指定实际产物，或统一使用文字步骤')
+    left_w, gutter = w * .46, 76
+    right_x, right_w = x + left_w + gutter, w - left_w - gutter
+    row_h = (h - 28 * (len(prior) - 1)) / len(prior)
+    for i, item in enumerate(prior):
+        row_y = y + i * (row_h + 28)
+        label_x, label_w = x, left_w
+        if illustrated:
+            if row_h < 214:
+                raise ValueError(s.page['id'] + ': 产物图与说明无法清晰并排，请换用顺序构图')
+            pic_w = left_w * .49
+            object_illustration(s, 'object%d' % i, item['visual'],
+                                x, row_y + (row_h - 214) / 2, pic_w, 214)
+            label_x, label_w = x + pic_w + 20, left_w - pic_w - 20
+        label_h = need(s, item, label_w)
+        block(s, 'step%d' % i, item, label_x, row_y + max(0, row_h-label_h)/2, label_w, row_h)
+        if i+1 < len(prior):
+            arrow_x = x + (left_w * .245 if illustrated else 16)
+            s.edge('step%d' % i, 'step%d' % (i+1), arrow_x, row_y+row_h,
+                   arrow_x, row_y+row_h+25)
+    result_id = 'step%d' % len(prior)
+    size = max(44, s.theme['label_px'])
+    label, detail = result.get('label', ''), result.get('detail', '')
+    label_h = height(label, right_w, size)
+    detail_h = height(detail, right_w, s.theme['body_px'])
+    caption_h = label_h + (14 if detail else 0) + detail_h
+    picture_h = min(312, h-caption_h-24) if illustrated else 0
+    if caption_h > h or (illustrated and picture_h < 214):
+        raise ValueError(s.page['id'] + ': 结果区无法容纳完整产物与说明，请用顺序构图')
+    group_h = caption_h + (picture_h+24 if illustrated else 0)
+    top = y + (h-group_h)/2
+    if illustrated:
+        object_illustration(s, 'object%d' % len(prior), result['visual'], right_x, top, right_w, picture_h)
+        top += picture_h + 24
+    text(s, result_id+'.label', label, right_x, top, right_w, size, 'ink', True, role='display')
+    text(s, result_id+'.detail', detail, right_x, top+label_h+14, right_w)
+    last_y = y + h - row_h/2
+    s.edge('step%d' % (len(prior)-1), result_id, x+left_w+8, last_y, right_x-10, y+h/2)
+    return 'outcome-focus'
+
+
 def steps(s,content,area,cycle=False,timeline=False):
-    if any(i.get('visual') for i in content):
-        if not 2<=len(content)<=3 or not all(i.get('visual') for i in content):raise ValueError(s.page['id']+': 对象示意需2–3个实际对象，不能混入未指定对象的条目')
-        x,y,w,h=area;gap=48;cw=(w-gap*(len(content)-1))/len(content)
-        for i,item in enumerate(content):
-            xx=x+i*(cw+gap)
-            object_illustration(s,'object%d'%i,item['visual'],xx,y,cw,228)
-            block(s,'item%d'%i,item,xx,y+254,cw,h-254)
-        return 'actual-object-gallery'
+    if (not cycle and not timeline and 2 <= len(content) <= 3
+            and s.theme['design'].get('process_view') == 'outcome'):
+        return outcome_steps(s,content,area)
     x,y,w,h=area;n=len(content);lang=s.theme['design']['language'];reserve=70 if cycle else 0;hh=h-reserve
     if any(i.get('visual') for i in content):
         if not 2<=n<=3 or not all(i.get('visual') for i in content):raise ValueError(s.page['id']+': 对象流程需要2–3个明确产物')

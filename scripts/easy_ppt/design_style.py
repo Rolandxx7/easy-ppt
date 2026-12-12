@@ -19,8 +19,8 @@ def load_style(value,base):
         if len(blocks)!=1:raise ValueError('style.md 必须含且仅含一个 easy-ppt-style JSON 块；先用 plan_deck.py --write-style 创建')
         import json
         value=json.loads(blocks[0])
-    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides'}:
-        raise ValueError('style 仅接受 language/density/ground/overrides')
+    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides','process_view'}:
+        raise ValueError('style 仅接受 language/density/ground/overrides/process_view')
     language=value.get('language','editorial')
     if language not in LANGUAGES:raise ValueError('未知视觉语言: '+str(language))
     if value.get('density','comfortable') not in ('comfortable','dense'):raise ValueError('density 仅为 comfortable/dense')
@@ -57,6 +57,12 @@ def load_style(value,base):
     design={'language':language,'density':value.get('density','comfortable'),'skin':manifest['skin'],
             'source':{'manifest':upstream,'manifest_sha256':digest((LIBRARY/(upstream+'.json')).read_bytes()),
                       'layout_sha256':digest((LIBRARY/'image-layouts.json').read_bytes())},'style_sha256':digest({'language':language,'density':value.get('density','comfortable'),'ground':ground,'overrides':overrides})}
+    if 'process_view' in value:
+        if value['process_view'] not in ('auto', 'outcome'):
+            raise ValueError('process_view 仅接受 auto/outcome')
+        if value['process_view'] == 'outcome':
+            design['process_view'] = 'outcome'
+            design['style_sha256'] = digest([design['style_sha256'], 'outcome'])
     theme['design']=design
     return theme
 

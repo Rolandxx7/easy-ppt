@@ -23,7 +23,7 @@ reference deck or send this table as a questionnaire. Follow
 - **External:** value voice — frame everything around the audience's benefit and differentiation; omit internal process and difficulties.
 
 Keep the positioning in `materials.md` or working notes and apply it consistently;
-do not add review fields to the three-field manuscript.
+do not add review fields to the detailed per-slide manuscript.
 
 ## 2. Lead with the Conclusion
 
@@ -59,13 +59,13 @@ The slide carries evidence; the presenter carries the argument. Body text is ori
 
 - Each page in outline.md contains the **complete text that will appear on screen** — title, bullets, numbers, captions. Write actual words, not "content about X".
 - Aim for 3–5 bullets per content page; more than 5 suggests reviewing density. Do not split a confirmed page or move content without user approval.
-- Use concrete numbers when the source provides them. If an essential figure is missing, ask the user before finalizing the three-field manuscript; never add `[待用户提供]` as a placeholder field or approved page copy.
+- Use concrete numbers when the source provides them. If an essential figure is missing, ask the user before finalizing the detailed per-slide manuscript; never add `[待用户提供]` as a placeholder field or approved page copy.
 - Telegraphic language is fine; omit articles and filler where meaning is preserved.
 - Don't leave lazy placeholders like "等等 / 若干 / 相关内容" in the final outline.
 
 ## 5.1 Evidence and sourced claims
 
-- Separate user-supplied facts from externally researched facts. Keep provenance for every external statistic, quotation, benchmark, or factual claim in `materials.md` or research notes; include necessary source attributions in `正文` when the page must communicate them; other research notes stay internal. Confirmed information can later become concise labels or diagrams under the selected style. The user reviews only title, lead, and body.
+- Separate user-supplied facts from externally researched facts. Keep provenance for every external statistic, quotation, benchmark, or factual claim in `materials.md` or research notes; include necessary source attributions in `正文` when the page must communicate them; other research notes stay internal. Confirmed information can later become concise labels or diagrams under the selected style. The user reviews the detailed content of each page.
 - Prefer original reports, datasets, filings, and research over articles that merely repeat them. Verify that the source actually supports the wording and comparison. For changing facts or explicit research requests, use current sources and say when the evidence was published.
 - Preserve denominator, time period, geography, sample, and measurement wording. Do not turn stated preferences into willingness-to-pay, correlation into causation, or industry examples into proof of the user's own capability.
 - Put a compact source note on the relevant slide when the claim needs to be auditable; keep full references in the manuscript or a sources page if the slide would become crowded. Source notes must survive rendering.
@@ -73,7 +73,7 @@ The slide carries evidence; the presenter carries the argument. Body text is ori
 
 ## 6. Deck Architecture
 
-Default order for a new deck: P1 标题页 →（目录，按需）→ 正文 →（结尾，按需）。Include the title page in the three-field manuscript and its overall confirmation, within the agreed or explicitly delegated total page count. Do not silently add a cover on top of that total. Follow [outline-template.md](outline-template.md) for title-page fields and exceptions: no-cover requests, single content-slide tasks and preserved existing page arrangements. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
+Default order for a new deck: P1 标题页 →（目录，按需）→ 正文 →（结尾，按需）。Include the title page in the detailed per-slide manuscript and its overall confirmation, within the agreed or explicitly delegated total page count. Do not silently add a cover on top of that total. Follow [outline-template.md](outline-template.md) for title-page content and exceptions: no-cover requests, single content-slide tasks and preserved existing page arrangements. Do not add or remove pages after manuscript approval without returning to stage 1 for user review.
 
 For longer decks, section dividers or Q&A pages may help; include them only if they are in the user-approved page plan. A visual reorganization that changes the approved copy or page count must go back through stage 1.
 

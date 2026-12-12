@@ -1,0 +1,192 @@
+{
+  "version": 3,
+  "outline": "outline.md",
+  "style": {
+    "language": "editorial",
+    "density": "comfortable"
+  },
+  "pages": [
+    {
+      "id": "P1",
+      "cover": true
+    },
+    {
+      "id": "P2",
+      "pairs": [
+        {
+          "ref": 1,
+          "left": "入口分散",
+          "right": "接入层统一登记来源"
+        },
+        {
+          "ref": 2,
+          "left": "状态不可见",
+          "right": "服务层记录处理状态"
+        },
+        {
+          "ref": 3,
+          "left": "恢复困难",
+          "right": "检查结果返回处理环节修正"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "routes": {
+        "paths": [
+          {
+            "ref": 1,
+            "label": "业务事件",
+            "detail": "接口接入"
+          },
+          {
+            "ref": 2,
+            "label": "批量记录",
+            "detail": "文件接入"
+          },
+          {
+            "ref": 3,
+            "label": "人工补录",
+            "detail": "表单接入"
+          }
+        ],
+        "output": {
+          "ref": 4,
+          "label": "统一处理服务",
+          "detail": "保留来源和处理状态"
+        },
+        "check": {
+          "ref": 5,
+          "label": "可观测检查",
+          "detail": "核对错误和状态"
+        }
+      },
+      "return_label": "发现问题 → 修正后复检"
+    },
+    {
+      "id": "P4",
+      "timeline": [
+        {
+          "ref": 1,
+          "label": "第1周",
+          "detail": "确认边界与输入口径。"
+        },
+        {
+          "ref": 2,
+          "label": "第2周",
+          "detail": "完成接口和文件接入。"
+        },
+        {
+          "ref": 3,
+          "label": "第3周",
+          "detail": "完成统一处理和状态记录。"
+        },
+        {
+          "ref": 4,
+          "label": "第4周",
+          "detail": "验证错误恢复与检查闭环。"
+        },
+        {
+          "ref": 5,
+          "label": "第5周",
+          "detail": "整理验证证据并评审。"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "chart": {
+        "refs": [
+          1,
+          2,
+          3
+        ],
+        "type": "line",
+        "unit": "毫秒",
+        "categories": [
+          "100",
+          "200",
+          "300"
+        ],
+        "series": [
+          {
+            "name": "延迟",
+            "values": [
+              18,
+              26,
+              43
+            ]
+          }
+        ]
+      },
+      "notes": [
+        {
+          "ref": 4,
+          "label": "性能边界",
+          "detail": "数值仅用于生成器验证，不能承诺生产性能。"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "alternatives": {
+        "options": [
+          {
+            "ref": 1,
+            "label": "托管云",
+            "detail": "接受外部托管，且满足网络条件"
+          },
+          {
+            "ref": 2,
+            "label": "私有部署",
+            "detail": "需内部运行，且具备维护能力"
+          }
+        ],
+        "decision": {
+          "ref": 3,
+          "label": "选择满足合规和运维条件的方案"
+        },
+        "references": [
+          {
+            "ref": 4,
+            "label": "参考输入：网络与合规要求 → 判断适配性"
+          }
+        ]
+      }
+    },
+    {
+      "id": "P7",
+      "cycle": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "feedback": {
+        "ref": 5,
+        "label": "仍有问题 → 返回登记，保留过程证据"
+      }
+    },
+    {
+      "id": "P8",
+      "evidence": {
+        "image": {
+          "ref": 1,
+          "path": "architecture.png"
+        },
+        "points": [
+          {
+            "ref": 1,
+            "label": "边界与关系",
+            "detail": "多入口汇入服务，进入检查闭环。"
+          },
+          {
+            "ref": 2,
+            "label": "示意的范围",
+            "detail": "用于说明关系，非产品界面或生产截图。"
+          }
+        ]
+      }
+    }
+  ]
+}

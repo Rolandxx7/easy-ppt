@@ -192,6 +192,10 @@ def check_deck(pptx, layout, plan, style):
 
 
 def main():
+    import sys
+    if '--deck' in sys.argv or '--contract' in sys.argv:
+        from check_deck import main as native_main
+        return native_main(sys.argv[1:])
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('pptx')
     ap.add_argument('--inventory',action='store_true',help='list shape selectors and normalized bounds')

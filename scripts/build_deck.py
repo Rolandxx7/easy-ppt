@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Compile one deck.json into native PPTX and a pre-generation contract.
+
+See references/native-runtime.md. No per-task Python or HTML is needed.
+"""
+import argparse
+import sys
+from pathlib import Path
+from easy_ppt.contract import digest, read_json, source_units, write_json
+from easy_ppt.themes import load_theme, runtime_hash
+from easy_ppt.layout import compile_deck
+from easy_ppt.backend import build
+from easy_ppt.qa import inspect_pptx
+
+
+def prepare(path, selection=None):
+    path=Path(path).resolve(); spec=read_json(path)
+    outline=(path.parent/spec['outline']).resolve()
+    units=source_units(outline)
+    if spec.get('version')==3:
+        from easy_ppt.planning import resolve_content
+        from easy_ppt.design_style import load_style
+        theme=load_style(spec.get('style',{'language':'editorial'}),path.parent)
+        spec=resolve_content(spec,units)
+    else:theme=load_theme(spec.get('theme','journal'))
+    scenes,warnings=compile_deck(spec,theme,units,path.parent,selection)
+    return spec,outline,theme,scenes,warnings
+
+
+def selected_pages(value,scenes):
+    if not value: return scenes
+    ids=[('P'+s.strip().lstrip('P')) for s in value.split(',')]
+    if len(ids)!=len(set(ids)) or not set(ids)<={s['id'] for s in scenes}: raise ValueError('无效或重复的 --pages')
+    return [s for s in scenes if s['id'] in ids]
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('deck',nargs='?'); p.add_argument('--output'); p.add_argument('--pages')
+    p.add_argument('--source-units',metavar='OUTLINE'); p.add_argument('--list-themes',action='store_true')
+    p.add_argument('--lock-sample',help='save a lock for the single selected native sample')
+    p.add_argument('--preflight',action='store_true',help='check complete source and compile scenes without writing PPTX')
+    args=p.parse_args(argv)
+    try:
+        if args.list_themes:
+            for name in ('journal','drafting','poster'):
+                print(name+': '+load_theme(name)['name'])
+            return 0
+        if args.source_units:
+            import json
+            print(json.dumps(source_units(args.source_units),ensure_ascii=False,indent=2)); return 0
+        if not args.deck: p.error('需要 deck.json')
+        deck=Path(args.deck).resolve()
+        spec,outline,theme,scenes,warnings=prepare(deck,args.pages)
+        runtime=runtime_hash()
+        if spec.get('approved_sample'):
+            lock=read_json(deck.parent/spec['approved_sample'])
+            sample=next((s for s in scenes if s['id']==lock.get('page')),None)
+            if not sample or sample['sha256']!=lock.get('scene_sha256') or digest(theme)!=lock.get('theme_sha256') or runtime!=lock.get('runtime_sha256'):
+                raise ValueError('选定样板的内容、实现或风格发生变化；保留原锁并重新出样板，不能静默覆盖')
+        chosen=selected_pages(args.pages,scenes)
+        if args.lock_sample and (len(chosen)!=1 or args.preflight): raise ValueError('--lock-sample 需要恰好一页实际生成的样板')
+        lock_value=None
+        if args.lock_sample:
+            lock_value={'version':2,'page':chosen[0]['id'],'scene_sha256':chosen[0]['sha256'],'theme_sha256':digest(theme),'runtime_sha256':runtime}
+            lock_path=Path(args.lock_sample)
+            if lock_path.exists() and read_json(lock_path)!=lock_value:
+                raise ValueError('已有不同的样板锁；请使用新文件保留原基准')
+        if args.preflight:
+            print('Preflight: %d pages; %s'%(len(scenes),'; '.join(warnings) or 'no structural warnings')); return 0
+        if not args.output: p.error('需要 --output')
+        output=Path(args.output).resolve(); output.parent.mkdir(parents=True,exist_ok=True)
+        contract_path=output.with_suffix('.contract.json')
+        old=read_json(contract_path) if contract_path.exists() else {}
+        previous={s['id']:s['sha256'] for s in old.get('scenes',[])}
+        contract={'version':2,'deck':str(deck),'deck_sha256':digest(deck.read_bytes()),'outline':str(outline),
+                  'outline_sha256':digest(outline.read_bytes()),'runtime_sha256':runtime,'theme':theme,'scenes':chosen,
+                  'changed_pages':[s['id'] for s in chosen if previous.get(s['id'])!=s['sha256'] or old.get('runtime_sha256')!=runtime],
+                  'warnings':warnings,'visual_review':'pending; inspect rendered pages/contact sheet, source meaning and sample fidelity'}
+        # Expected scene is saved BEFORE creation, never derived from the final PPTX.
+        write_json(contract_path,contract)
+        build(chosen,theme,output)
+        errors=inspect_pptx(output,chosen,theme)
+        if errors: raise ValueError('\n'.join(errors))
+        if lock_value: write_json(Path(args.lock_sample),lock_value)
+        print('Built %d editable pages: %s\nContract: %s\nChanged: %s'%(len(chosen),output,contract_path,', '.join(contract['changed_pages']) or 'none'))
+        for warning in warnings: print('REVIEW: '+warning)
+        return 0
+    except (ValueError,KeyError,TypeError,OSError) as exc:
+        print('ERROR: '+str(exc),file=sys.stderr); return 2
+
+
+if __name__=='__main__': sys.exit(main())

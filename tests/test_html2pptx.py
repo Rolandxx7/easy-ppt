@@ -24,6 +24,13 @@ HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 
 
 class TestHtml2Pptx(unittest.TestCase):
+    def test_height_estimate_respects_requested_line_spacing(self):
+        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+        from html2pptx import est_text_height
+        runs=[('第一行\n第二行', {})]
+        self.assertEqual(est_text_height(runs,20,600,1.8,None),80)
+        self.assertEqual(est_text_height(runs,20,600,1.2,None),56)
+
     def test_named_elements_are_exported_and_duplicate_ids_fail(self):
         from pptx import Presentation
         with tempfile.TemporaryDirectory() as d:

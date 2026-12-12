@@ -1,0 +1,5 @@
+{
+  "id": "journal", "name": "期刊绿 · 开放分区", "background": "FBFAF6", "ink": "1B1B1B", "muted": "5A5A55", "panel": "F1EFE7", "accent": "1F5C46", "rule": "B8B7B4",
+  "font_candidates": ["Songti SC", "Noto Serif CJK SC", "Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei"],
+  "title_px": 42, "body_px": 25, "label_px": 29, "title_bold": false, "rule_px": 1.2, "cover_size_px": 64, "header_rule": true
+}

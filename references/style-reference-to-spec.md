@@ -6,7 +6,7 @@ turn recurring visual evidence into instructions another renderer can follow.
 
 ## Elicit and iterate on style preference
 
-Start this stage only after the user has confirmed the three-field manuscript.
+Start this stage only after the user has confirmed the detailed per-slide manuscript.
 Call this “确定 PPT 的视觉风格” in user-facing conversation. The agent creates
 `style.md` from the discussion; never open by asking the user to upload or write
 one. If they voluntarily supply an existing specification, accept it as input.
@@ -24,7 +24,7 @@ Keep three distinct states: manuscript approved → visual direction chosen → 
 proposal approved. Do not collapse them into one “continue” response.
 
 If no direction has been explicitly selected for this deck, the first response
-after manuscript approval must derive a pool of concrete visual styles from the full approved manuscript and recommend the three highest-confidence eligible, distinct styles using [style-ranking.md](style-ranking.md) and invite a PPT/PDF/image/link reference or
+after manuscript approval should recommend usually three concrete, distinct visual directions from the full approved manuscript using [style-ranking.md](style-ranking.md) and invite a PPT/PDF/image/link reference or
 free-form description in the same message. Explain differences in expression,
 whitespace, density and overall feel, recommend one, then wait for a selection or
 explicit delegation. Do not generate the full `style.md` in that response. Do not
@@ -51,7 +51,7 @@ may use provisional parameters; these do not constitute a confirmed specificatio
 
 ### Derive the three styles; never use fixed expression-mode slots
 
-Read [style-ranking.md](style-ranking.md). A/B/C are the top three of a model-assessed style pool, not permanent templates. Each candidate combines a specific typographic character, composition/whitespace, palette roles and main visual around this deck's actual content. Explain which source relationships, audience and viewing context support each recommendation; a generic “professional and clean” reason is insufficient. Model confidence is a self-assessment used for relative ranking, not calibrated probability.
+Read [style-ranking.md](style-ranking.md). A/B/C are the current recommendations, not permanent templates. Each candidate combines a specific typographic character, composition/whitespace, palette roles and main visual around this deck's actual content. Explain which source relationships, audience and viewing context support each recommendation; a generic “professional and clean” reason is insufficient. Do not maintain a mandatory numerical confidence ledger.
 
 Graphics-as-language applies across all three styles: semantic structures carry the approved information with concise labels; avoid decorative icons plus full copied paragraphs. The three options must not be “graphics-led / balanced / text-only”, or three renamed argument structures. Text density and graphic balance are parameters within each style, with necessary page-type and explicit user exceptions. Score does not approve a direction for the user.
 
@@ -235,16 +235,15 @@ inspected and written down; do not describe them as script-extracted facts.
 
 ## Persist components before generation
 
-Follow [component-library.md](component-library.md) to save the recurring structures
-needed by this deck in `components.json`, keep reference images and required assets
-in `style-assets/`, and build an editable representative sample when rendering is
-available. Link the component IDs, files, and page bindings from `style.md`; review
-them as part of the same style approval. Definitions alone are not a callable library:
-stage 3 must persist and reuse their renderer implementation.
+Use the fixed [v2 native components](native-runtime.md), persist executable tokens
+and page bindings in `deck.json`, and keep required assets beside it. Reuse the selected
+native representative page and its sample lock. New components need a reusable
+implementation, not only a definition. Do not add a mandatory `components.json` or
+another approval when the selected sample already supplies the implementation.
 
 ## `style.md` output standard
 
-Use [style-output-template.md](style-output-template.md) as the full authoring standard.
+Use [style-output-template.md](style-output-template.md) as the concise authoring standard.
 Write a self-contained design specification covering approved direction and evidence,
 visual language, tokens, typography, grid/whitespace, narrative relationships,
 semantic graphics, reusable page/component mapping, exclusions with alternatives,

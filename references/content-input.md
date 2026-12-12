@@ -1,0 +1,79 @@
+# 一般模型的内容输入契约
+
+先确认灵活的逐页详细文稿；下面的 JSON 是模型内部工作数据，不是给用户填写的新表格。默认 `content.json`，只写内容、来源和真实关系，程序决定构图、图标、单位转换及坐标。
+
+## 从稿件开始
+
+```bash
+python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.json
+python scripts/plan_deck.py --catalog
+```
+
+`--init` 生成保守草案，保留原稿，不自动判断因果。正文每个非空段落/条目有序号，`ref:1` 就是本页第一个来源单元；需要合并时用 `refs:[1,2]`。完整 ID 如 `P2.lead` 也可引用。标题可在 `## P1 标题`，导语按需写，普通段落无需“正文”标签。原文序号可用 `build_deck.py --source-units outline.md` 查看。
+
+例如：
+
+```json
+{
+  "version": 3,
+  "outline": "outline.md",
+  "style": {"language":"editorial"},
+  "pages": [
+    {"id":"P1","cover":true},
+    {"id":"P2","steps":[
+      {"ref":1,"label":"接收材料","detail":"保留来源与条件"},
+      {"ref":2,"label":"组织信息","detail":"按实际关系安排表达"},
+      {"ref":3,"label":"检查交付","detail":"核对实际成品"}
+    ]}
+  ]
+}
+```
+
+模型选择真实的内容字段，**每页只用一种**。不要同时写 steps 和 points 来“增加变化”。字段中也可直接放来源序号，如 `"steps":[1,2,3]`；代码仅在原文有短冒号标签时拆为 label/detail，不擅自改写事实。长句需要模型提炼有意义的短标签，并在 detail 保留必要说明。
+
+## 内容字段
+
+| 字段 | 使用条件与结构 |
+|---|---|
+| cover | `true` 引用本页已有内容；或0–2项已有场合信息。无封面任务不使用 |
+| claim | 一条主张；可加 `notes` 1–3项必要支持。不需要导语来重复主张 |
+| points | 2–6项同级信息。程序测量并选择分栏、网格或堆叠；不会加顺序箭头 |
+| pairs | 2–6项，每项 `ref/refs + left + right`，保持真实对应关系 |
+| steps | 2–6个实际先后/依赖步骤。程序在横向与纵向流程中选择 |
+| cycle | 2–6个实际环节；`feedback:{ref,label/detail}` 绑定返回说明与来源 |
+| alternatives | `{options:[...],decision:{...},result:{...},references:[...]}`；options 2–3项真实方案，decision必填，其余可选；参考输入0–1项 |
+| merge | `{inputs:[2–4项],output:{...}}`；多输入汇入同一产物 |
+| routes | `{paths:[2–3项],output:{...},check:{...}}`；多路径汇入产物再检查；可用 feedback 或已有来源支持的 return_label 说明修正 |
+| metrics | 1–4项 `{ref,value,unit,label,detail}`，使用真实数值、单位和口径，不造百分比；定性主张用 claim |
+| chart | `{ref/refs,type,categories,series:[{name,values}],unit}`；type为bar/column/line，可加notes解读。数值和单位保留来源，图表原生可编辑 |
+| table | `{ref/refs,rows:[[...]]}`，等长行，最多12行；可加一条notes口径/来源说明 |
+| evidence | `{image:{ref,path},points:[1–4项]}`；使用实际图片文件和必要解读，按开源图文分栏比例绘制，不虚构素材 |
+| timeline | 2–6项真实时间点/里程碑，label写实际时间，detail写该时点的事项 |
+
+常规内容项只需 `ref/refs` 和 `label/detail`（或完整 `text`）。可选 `protected` 放在页级，保护逐字短语。页级 `title` / `lead` 可省略；没有导语时释放空间。已有标题/导语含独有信息时，显式省略前须把它绑定到正文，不能悄悄删除。
+
+模型不用填写 recipe、relation、composition、role、几何、字号。程序会拒绝未知字段、关系冲突、越页来源、空文字、缺失数值及不支持的数据。它不能证明所有语义完整：单位、条件、范围和事实对应仍需结合原稿审阅。
+
+## 按内容启用视觉，不增加用户字段
+
+图标由明确对象/动作词辅助选择，不给所有要点强配图标。流程、选择、汇聚、反馈本身就是关系主视觉；真实图表以数据编码；数字页以真实指标形成焦点。
+
+需要展示具体产物时，可在 points/steps 的2–3个实际对象项中选 `visual`：`manuscript / style-sheet / render-plan / slide / editable-slide / claim-page / process-page / evidence-page`。只在对象确实匹配时使用；不把这些形状当成跨行业所有内容的默认插画。其他图文材料用 evidence，新的领域示意需扩展可复用组件。
+
+## 预检与修正
+
+```bash
+python scripts/build_deck.py 主题/content.json --preflight
+python scripts/plan_deck.py 主题/content.json
+```
+
+第一条检查来源、数值与空间；第二条显示程序实际选中的关系和构图。常见修正：
+
+- “只选一种关系”：保留正确字段，不能把步骤和选项混写。
+- “无效/越页来源”：按来源清单修正 ref，不生成假来源记录。
+- “缺少其来源中的数值”：回到该项补回数值、单位和限定；不能借同页另一处数字蒙混过去。
+- “内容超过可读空间”：先合并重复、分清短标签与解释；程序已尝试支持的同语义布局。独有信息确实装不下时按已有授权调整页面安排，不缩字、删事实或改合同。
+
+每项实际文字必须非空，来源引用不能代替表达。图表值/类别/系列必须来自材料；自动数值检查不能发现所有变量错配，仍需检查事实含义。
+
+完整实例：[产品介绍](../examples/cases/product-intro/content.json)、[经营复盘](../examples/cases/operating-review/content.json)、[技术方案](../examples/cases/technical-proposal/content.json)、[较高密度文稿](../examples/cases/dense-manuscript/content.json)。这些只写语义内容，不写构图或坐标。数据案例均为明确标注的验证用假设值。

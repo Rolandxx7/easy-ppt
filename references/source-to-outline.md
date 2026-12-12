@@ -75,17 +75,16 @@ invent a biography or results to fill the agreed page count.
    detail. Background research cannot establish personal or company achievements.
 4. **Draft the full page content.** After the four checks are settled, choose the
    narrative and write within the agreed or explicitly delegated page count. Present
-   the draft directly in chat with exactly three fields per page: `标题`, `导语`,
-   `正文`. Keep source notes and unresolved research in `materials.md`. Distinguish
+   the draft directly in chat in a form suited to each page: a claim, process, comparison, evidence, or explanation. Titles and leads are optional; do not force three fields. Keep source notes and unresolved research in `materials.md`. Distinguish
    individual contributions from team results; metrics must have evidence.
 5. **Present the manuscript as chat text.** Follow [outline-review.md](outline-review.md).
-   Show the actual title, lead and body for every page in order. Do not generate a
+   Show the actual content and relationships for every page in order. Do not generate a
    manuscript file or HTML review page, offer a download link instead of the text,
    or ask the user to return a file. For a long deck, send ordered text batches
    without requiring separate approval for every batch; make the full draft
    available before asking for overall confirmation.
 6. **Apply feedback and confirm once at the stage boundary.** The user reviews
-   title, lead and body together, not each page or field in a separate exchange.
+   the complete manuscript together, without a separate exchange for every page or field.
    A response such as “可以，就按这个做” approves the current manuscript. If they
    ask for edits without approving the revised content, make the edits first and
    present the revised draft for one confirmation. If they explicitly approve

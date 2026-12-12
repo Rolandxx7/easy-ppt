@@ -1,3 +1,5 @@
+> v2 新任务以 [原生运行时](native-runtime.md)、[语义组件](semantic-components.md) 和 SKILL.md 为准。本页保留旧版 HTML/草图的专项参考，不构成新路径的额外文件或确认要求。
+
 # Slide Patterns
 
 Per-slide-type HTML patterns, visual standards, and the html2pptx schema. The converter accepts only the tags and attributes documented here — CSS is ignored.

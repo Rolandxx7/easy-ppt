@@ -1,0 +1,62 @@
+{
+  "repository": "https://github.com/addsumtech/slides_maker",
+  "commit": "8a928ef6a1fe952cb850716d840266ca7f179c65",
+  "license": "MIT",
+  "files": [
+    {
+      "source": "vl_specs/editorial.py",
+      "source_sha256": "5d586019b22c35f328c1a6dcefda9cbba1932a4386ccc9cc9400e1ec6edf1ed7",
+      "local": "editorial.json",
+      "sha256": "9131a4ac125b7e799ea23a34f29bba9917935b1b342339d54a2359ef1607a4a4",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "vl_specs/soft.py",
+      "source_sha256": "0daf21c56bbf9ffde9a8df1219ea1d1889a86b51b43681b3b0cd0f2f3278361a",
+      "local": "soft.json",
+      "sha256": "001f0227d99a9472ebf635c66338703618badb302994884cd933973c5af49958",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "vl_specs/journal.py",
+      "source_sha256": "399f9cd6def466457268bcc193c3dfbb6d1863d37d5c7adc29c94260df713718",
+      "local": "journal.json",
+      "sha256": "4b8c371b666701a1337eb5d76a700e3d0048d1b4f876af74ad6496b63558b3ce",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "vl_specs/drafting.py",
+      "source_sha256": "7ebde57c57c89d9e303c7bf41ba78b56a7e1f2bc7548b48161840d080041f536",
+      "local": "drafting.json",
+      "sha256": "08ae290bff6b2d2411afc1da6d6abb46ddde2d1ae03a325aaf1f04b49354ad1e",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "vl_specs/poster.py",
+      "source_sha256": "4ae5f2511a04e3e00ce6faaffc96bea32a0e8c9bcc56512712b0fd81441eb474",
+      "local": "poster.json",
+      "sha256": "cd5f54bb260447ddace13f91c51da3a411f1e0a4af181b5582ff65979c4e734b",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "vl_specs/broadsheet.py",
+      "source_sha256": "ef2e9806ebbc048ba93504fc99c7d85932458524d91b94323a107099308a3719",
+      "local": "broadsheet.json",
+      "sha256": "d8b569c9e705dae75bc22afa06374b0769beeefbb84db92a19b4dc078f91afd2",
+      "transformation": "literal SPEC converted to JSON; values retained"
+    },
+    {
+      "source": "visual_languages.py",
+      "source_sha256": "76f1ca07f43faf926414d6cccf2e90949ad7d891b7be09e7082f5a3d9b711255",
+      "symbol": "LAYOUTS.editorial / LAYOUTS.soft",
+      "local": "image-layouts.json",
+      "sha256": "391fd96386fbe8a93cfe31f03d344c906c552eb52a6247e587a42bdf95c07473",
+      "transformation": "literal coordinates normalized to JSON; portrait variants retained as reference, native runtime uses landscape only"
+    }
+  ],
+  "code_reuse": [
+    "_flat from deckkit.py",
+    "_hex, _lum, _contrast from visual_languages.py"
+  ],
+  "adaptation": "Native adapter consumes palette/type/skin and exact image-column fractions. Chinese sizing, relation-specific layouts, fit selection and workflow authored by easy-ppt. No upstream bootstrap, text rewriting or complete Skill executed."
+}

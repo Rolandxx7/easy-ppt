@@ -77,9 +77,12 @@ def load_candidates(manifest, require_ranking=False):
     if not isinstance(raw, dict) or not raw.get("page"):
         raise ValueError("A shared approved page is required")
     content = raw.get("approved_content")
-    if not isinstance(content, dict) or not all(isinstance(content.get(k), str) and content[k].strip()
-                                               for k in ("title", "lead", "body")):
-        raise ValueError("Shared approved_content must include title, lead and body")
+    if isinstance(content,str):
+        valid_content=bool(content.strip())
+    else:
+        valid_content=isinstance(content,dict) and bool(content) and all(isinstance(v,str) for v in content.values()) and any(v.strip() for v in content.values())
+    if not valid_content:
+        raise ValueError("Shared approved_content must contain the actual approved page; lead is optional")
     candidates = raw.get("candidates")
     if not isinstance(candidates, list) or not 1 <= len(candidates) <= 3:
         raise ValueError("Provide one image per direction, with 1 to 3 directions")
@@ -150,7 +153,7 @@ def render(entries, root=LIBRARY, page=None, approved_content=None, canvas=(16, 
     content_details = ""
     if approved_content:
         content_details = '<details><summary>查看共同使用的信息文稿</summary><pre>{}</pre></details>'.format(
-            html.escape("标题：{title}\n导语：{lead}\n正文：\n{body}".format(**approved_content)))
+            html.escape(approved_content if isinstance(approved_content,str) else '\n'.join({'title':'标题','lead':'导语','body':'内容'}.get(k,k)+'：'+v for k,v in approved_content.items() if v.strip())))
     layout = "compare" if len(entries) <= 3 else "catalog"
     return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

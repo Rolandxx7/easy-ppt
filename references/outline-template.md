@@ -1,65 +1,27 @@
-# Outline Manuscript Template
+# 按内容组织逐页详细文稿
 
-The latest manuscript approved in chat is the content source of truth. Use this
-three-field structure for chat output; do not generate a manuscript review file.
-Only when downstream tooling needs a file, serialize that approved text verbatim
-as internal `outline.md`. Each slide has exactly
-three review fields: **标题、导语、正文**. Users review and request edits in chat before
-the visual-design stage. Do not include separate source, pending-question, note, or
-approval fields. Keep source tracking in working materials; include source wording in
-`正文` only when it is meant to appear on the slide.
+逐页详细文稿是用户在对话中审阅的信息依据，保留必要事实、数值、限制和逻辑。**不要求每页都有标题、导语、正文三个字段。** 没有用途的导语不写，也不在成品预留一个空导语区。
 
-## Required format
+每页按其表达任务自然组织：开场可只有主题与一句价值；流程页写清实际步骤与关系；对比页给成对信息；图表页给真实数据、口径与必要结论；结尾可以只有一句请求及可选材料。需要详细解释时保留解释，不为统一格式拆成重复的标题、导语、正文。
 
-Keep the field labels and order as shown for reliable internal parsing. Users read and approve this manuscript directly in chat. Choose page count and content forms for the task.
-
-For a new deck, **P1 defaults to the title/cover page** and is part of the same
-manuscript review, within the agreed total page count. For example, “5 页” normally
-means one title page plus four remaining pages, not five body pages plus a cover.
-State “共 5 页（含标题页）” with the draft; do not ask a separate cover-approval question.
-Follow an explicit body-only count, no-cover request, single content-slide task or
-instruction to preserve an existing page arrangement instead. Never prepend a new
-cover after manuscript approval. Contents, section dividers and ending pages remain
-optional and also count toward the agreed total when included.
-
-On the title page, `标题` is the presentation topic; `导语` is a suitable subtitle or
-core proposition; `正文` contains only relevant, already known presenter, occasion or
-date information. Keep the three labels, but leave optional fields empty when
-unneeded or unsupported. Do not invent an identity/date, add “待补充/无” as visible
-copy, or ask for optional metadata merely to fill the page. The detailed body-page
-requirements do not force paragraphs or diagrams onto a cover.
+例如在对话中集中展示：
 
 ```markdown
-# <Deck title>
+## P1 从想法到可编辑 PPT
+先写清每页要讲什么，再决定怎样呈现。
 
-## P1
-标题：<整份演示的主题>
-导语：<副标题或核心主张；不需要时留空>
-正文：
-<按需填写已有的汇报人、场合、日期；不需要时留空>
+## P2 三阶段，从内容走到成品
+- 逐页文稿：确认信息、逻辑与页数。
+- 风格样板：以同一页真实内容展示候选方向。
+- 生成交付：复用选定实现，检查并交付可编辑 PPT。
 
----
-
-## P2
-标题：<本页标题>
-导语：<一句话引入或本页核心判断>
-正文：
-<完整正文要点、段落，或使用 Markdown 表格；保留数值、单位及限定条件>
-| 列名 | 列名 |
-|---|---|
-| 内容 | 内容 |
+## P3 如何开始
+“用 easy-ppt 帮我做一份产品介绍 PPT。”
+可附旧稿、相关材料或喜欢的风格参考。
 ```
 
-## Writing rules
+这三页无需补齐相同字段。模型内部决定构图、图标与对象示意，不要求用户填写布局、组件、来源 ID 或审批状态。文稿仍应是完整可审阅的内容，不是只列一个“放流程图”的写作意图。
 
-- Every slide has one `标题：`, one `导语：`, and one `正文：` field in that order.
-- Write all information the slide must communicate in these fields, including facts, figures, units, relationships and qualifications. After approval, the selected style may translate this information into shorter labels and semantic diagrams while preserving its meaning; protect explicitly verbatim content.
-- The title is the page headline; the lead is one concise framing sentence; the body
-  contains the detailed information the slide must communicate. It is not a final on-screen word-count requirement; style selection later determines condensed labels and semantic graphics.
-- Keep source citations, provenance, and research notes in working materials. Do not
-  ask the user to confirm these separately or put them in the review manuscript.
-- Do not invent facts or metrics. If an essential fact is missing, ask a focused
-  question before finalizing; otherwise draft around the gap without adding a separate
-  `待确认` field.
-- Do not add a fourth layout or structure field. The style phase decides visual
-  treatment. Do not include speaker notes or a presenter script.
+默认标题页计入约定总页数，跟全稿一起确认；遵循明确的无封面、单页和保留既有页面要求。不编造姓名、场合、日期，也不为填满封面追问可选信息。
+
+确认后按需将当前稿原样保存为内部 `outline.md`；按 `## P1`、`## P2` 分页，页标题可跟在该行，也可写 `标题：`。普通段落、列表和表格行自动成为来源单元；需要导语时可用 `导语：`，可以省略。旧的三字段稿继续兼容，不需要迁移。可执行示例见 [visual-outline.md](../examples/visual-outline.md)。

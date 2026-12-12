@@ -102,6 +102,9 @@ def compare_stream(expected, actual):
 
 
 def main():
+    if '--deck' in sys.argv or '--contract' in sys.argv:
+        from check_deck import main as native_main
+        return native_main(sys.argv[1:])
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("pptx", help="final PPTX, from native or local generation")
     ap.add_argument("--outline", required=True, help="outline.md (content source of truth)")

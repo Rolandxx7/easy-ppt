@@ -1,3 +1,5 @@
+> v2 新任务以 [原生运行时](native-runtime.md)、[语义组件](semantic-components.md) 和 SKILL.md 为准。本页保留旧版 HTML/草图的专项参考，不构成新路径的额外文件或确认要求。
+
 # PPT 视觉草图、生图与代码实现
 
 用于阶段二的视觉方向候选，以及选定方案中的独立图片素材。借鉴 [Oil UI 的生图设计与还原校准](https://github.com/oil-oil/oil-ui/blob/main/references/image-ideation.md) 的能力分流、参考图和实现边界思想，以下为 PPT 专用规则，不引入其积分、登录、CLI 或网页布局约束。

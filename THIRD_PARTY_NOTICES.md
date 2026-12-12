@@ -19,8 +19,54 @@ They are visual references, not evidence about a user, company, scientific resul
 or real product, and are not editable PPTX components. Do not copy their content
 into a user's manuscript or treat their pictures as documentary evidence.
 
-Fonts named in design recipes are references only: no font binaries, font licenses,
-photo libraries, browser runtimes, build engines or external icon collections have
-been imported. Check actual font availability and preserve the applicable font
+Fonts named in design recipes are references only. The original visual-direction
+import included no font binaries, photo libraries, browser runtimes or build engines.
+The later native icon import is recorded separately below. Check actual font availability and preserve the applicable font
 license if a later task distributes fonts. Reading a recipe does not establish
 that its browser effects can be reproduced in editable PowerPoint.
+
+## Native runtime reuse (v2)
+
+The native runtime additionally includes the unmodified `_flat` helper extracted
+from [slide-maker / deckkit.py](https://github.com/addsumtech/slides_maker/blob/8a928ef6a1fe952cb850716d840266ca7f179c65/skills/slide-maker/scripts/deckkit.py),
+Copyright (c) 2026 Leo-Lyu, MIT. It removes inherited PowerPoint shape styles that
+can create unwanted shadows. Source: commit `8a928ef6a1fe952cb850716d840266ca7f179c65`.
+[Retained license](scripts/vendor/LICENSE-slide-maker.txt),
+[provenance](scripts/vendor/provenance.json), [local helper](scripts/vendor/slide_maker_flat.py).
+
+The journal starter palette is adapted from that commit's `vl_specs/journal.py`;
+fonts, sizing and all semantic recipes are implemented for easy-ppt. The drafting
+and poster profiles are new engineering/poster interpretations, not imported
+upstream layout engines. No slide-maker environment installer, CJK text rewriting,
+PyMuPDF dependency, complete Skill or sponsor gate was copied. The other upstream
+projects discussed in the architecture note are evaluated alternatives, not runtime
+dependencies. Existing reference-image provenance remains unchanged.
+
+## Editable vector icons (v2.1)
+
+Sixteen Lucide SVGs are imported at the pinned commit recorded in
+[icon provenance](assets/icons/lucide/provenance.json). The original
+[Lucide ISC license and Feather MIT notices](assets/icons/lucide/LICENSE) are
+retained in full. `native-paths.json` is a geometric normalization of those local
+SVGs for editable PowerPoint custom geometry; original SVGs are unchanged.
+See [Lucide](https://github.com/lucide-icons/lucide). No JavaScript icon runtime,
+font binary, screenshot or upstream Skill is needed to draw these icons.
+
+## Executable design data and adapter (v3)
+
+Six complete literal design manifests (editorial, soft, journal, drafting, poster,
+broadsheet) and the editorial/soft image-layout fractions are normalized to JSON
+from slide-maker commit `8a928ef6a1fe952cb850716d840266ca7f179c65`.
+They are consumed by the native language adapter for palette/type/skin roles and
+image-column proportions. The measured-points placement strategy is adapted from
+`_points_led` (row/grid/stack trials and placing the measured block 40% into spare
+room); `_hex`, `_lum`, `_contrast` are retained as small MIT helpers.
+
+[Design provenance and hashes](assets/design-library/slide-maker/provenance.json),
+[retained MIT license](assets/design-library/slide-maker/LICENSE).
+Copyright (c) 2026 Leo-Lyu. The original source copyright applies to the imported
+and adapted portions. Original manuscript examples, photos, bootstrap, dependency
+installers, CJK text rewriting and complete upstream Skill are not executed.
+Chinese sizing, relation semantics, content contract and native adapter are
+implemented for easy-ppt; this is a scoped data/code reuse, not the entire upstream
+layout engine or proof of arbitrary design fidelity.

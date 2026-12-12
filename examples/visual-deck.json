@@ -1,0 +1,318 @@
+{
+  "version": 2,
+  "outline": "visual-outline.md",
+  "theme": {
+    "id": "drafting",
+    "overrides": {
+      "background": "F7F7F3",
+      "ink": "192437",
+      "muted": "667184",
+      "accent": "5E49D9",
+      "panel": "EDEAFB",
+      "rule": "CBD0DA",
+      "header_rule": false,
+      "title_px": 42
+    }
+  },
+  "pages": [
+    {
+      "id": "P1",
+      "recipe": "cover",
+      "relation": "statement",
+      "composition": "hero"
+    },
+    {
+      "id": "P2",
+      "recipe": "comparison",
+      "relation": "comparison",
+      "items": [
+        {
+          "left": "想法零散",
+          "right": "整理逐页详细文稿",
+          "source": [
+            "P2.body.1"
+          ],
+          "icon": "lightbulb",
+          "response_icon": "file-text"
+        },
+        {
+          "left": "内容样式混杂",
+          "right": "分开确认，减少返工",
+          "source": [
+            "P2.body.2"
+          ],
+          "icon": "layers",
+          "response_icon": "workflow"
+        },
+        {
+          "left": "整页图片改不动",
+          "right": "原生对象，可编辑",
+          "source": [
+            "P2.body.3"
+          ],
+          "icon": "image",
+          "response_icon": "pencil"
+        },
+        {
+          "left": "设计拿不准",
+          "right": "真实样板，直观选择",
+          "source": [
+            "P2.body.4"
+          ],
+          "icon": "palette",
+          "response_icon": "scan-eye"
+        }
+      ],
+      "composition": "icon-rows"
+    },
+    {
+      "id": "P3",
+      "recipe": "parallel",
+      "relation": "parallel",
+      "items": [
+        {
+          "label": "逐页文稿",
+          "detail": "信息、逻辑、页数\n保留必要细节",
+          "source": [
+            "P3.body.1"
+          ],
+          "visual": "manuscript"
+        },
+        {
+          "label": "style.md",
+          "detail": "字体、配色、留白\n决定图形表达",
+          "source": [
+            "P3.body.2"
+          ],
+          "visual": "style-sheet"
+        },
+        {
+          "label": "deck.json",
+          "detail": "映射文稿来源\n绑定组件与上屏文案",
+          "source": [
+            "P3.body.3"
+          ],
+          "visual": "render-plan"
+        }
+      ],
+      "composition": "artifact-gallery"
+    },
+    {
+      "id": "P4",
+      "recipe": "process",
+      "relation": "sequence",
+      "items": [
+        {
+          "label": "逐页文稿",
+          "detail": "对话里集中审阅\n确认信息与页数",
+          "source": [
+            "P4.body.1"
+          ],
+          "visual": "manuscript"
+        },
+        {
+          "label": "视觉风格",
+          "detail": "同一页真实内容\n制作候选样板",
+          "source": [
+            "P4.body.2"
+          ],
+          "visual": "style-sheet"
+        },
+        {
+          "label": "生成交付",
+          "detail": "复用选定实现\n生成可编辑 PPT 并检查",
+          "source": [
+            "P4.body.3"
+          ],
+          "visual": "editable-slide"
+        }
+      ],
+      "composition": "artifact-process"
+    },
+    {
+      "id": "P5",
+      "recipe": "parallel",
+      "relation": "parallel",
+      "items": [
+        {
+          "label": "一句主张",
+          "detail": "适合开场或结论\n不必另加导语",
+          "visual": "claim-page",
+          "source": [
+            "P5.body.1"
+          ]
+        },
+        {
+          "label": "关系与说明",
+          "detail": "流程、对比或汇聚\n讲清信息关系",
+          "visual": "process-page",
+          "source": [
+            "P5.body.2"
+          ]
+        },
+        {
+          "label": "图表与证据",
+          "detail": "真实数据或材料\n配必要解读",
+          "visual": "evidence-page",
+          "source": [
+            "P5.body.3"
+          ]
+        }
+      ],
+      "composition": "artifact-gallery"
+    },
+    {
+      "id": "P6",
+      "recipe": "choice",
+      "relation": "choice",
+      "options": [
+        {
+          "role": "option",
+          "label": "期刊绿",
+          "detail": "同页真实样板",
+          "source": [
+            "P6.body.1"
+          ],
+          "image": "visual-samples/journal.png"
+        },
+        {
+          "role": "option",
+          "label": "编辑蓝紫",
+          "detail": "同页真实样板",
+          "source": [
+            "P6.body.1"
+          ],
+          "image": "visual-samples/drafting.png"
+        },
+        {
+          "role": "option",
+          "label": "海报红",
+          "detail": "同页真实样板",
+          "source": [
+            "P6.body.1"
+          ],
+          "image": "visual-samples/poster.png"
+        }
+      ],
+      "decision": {
+        "label": "选择、混合或提出修改",
+        "source": [
+          "P6.body.2"
+        ]
+      },
+      "result": {
+        "label": "定稿 style.md",
+        "source": [
+          "P6.body.2"
+        ]
+      },
+      "inputs": [
+        {
+          "role": "input",
+          "label": "参考输入：PPT / PDF / 截图 / 链接 / 文字偏好 → 帮助推荐与调整",
+          "source": [
+            "P6.body.3"
+          ]
+        }
+      ],
+      "composition": "showcase-choice"
+    },
+    {
+      "id": "P7",
+      "recipe": "routes",
+      "relation": "routes",
+      "paths": [
+        {
+          "role": "path",
+          "label": "固定原生组件",
+          "detail": "直接生成",
+          "source": [
+            "P7.body.1"
+          ],
+          "icon": "braces"
+        },
+        {
+          "role": "path",
+          "label": "宿主适配能力",
+          "detail": "可用时生成",
+          "source": [
+            "P7.body.1"
+          ],
+          "icon": "layers"
+        }
+      ],
+      "artifact": {
+        "label": "可编辑 PPTX",
+        "source": [
+          "P7.body.2"
+        ]
+      },
+      "check": {
+        "label": "实际检查",
+        "detail": "文案 / 数值 / 版式\n真实渲染",
+        "source": [
+          "P7.body.3"
+        ]
+      },
+      "return_label": "发现问题 → 修正后复检",
+      "composition": "illustrated-routes"
+    },
+    {
+      "id": "P8",
+      "recipe": "statement",
+      "relation": "statement",
+      "items": [
+        {
+          "label": "“用 easy-ppt 帮我做一份\n产品介绍 PPT”",
+          "source": [
+            "P8.body.1"
+          ]
+        },
+        {
+          "label": "可选材料",
+          "detail": "旧稿、材料或风格参考",
+          "source": [
+            "P8.body.2"
+          ]
+        }
+      ],
+      "composition": "request"
+    },
+    {
+      "id": "P9",
+      "recipe": "feedback",
+      "relation": "cycle",
+      "items": [
+        {
+          "label": "输入规格",
+          "detail": "决定预期对象\n不从成品反推目标",
+          "source": [
+            "P9.body.1"
+          ],
+          "icon": "file-text"
+        },
+        {
+          "label": "自动核对",
+          "detail": "文字 / 数值 / 字号\n边界 / 样板一致性",
+          "source": [
+            "P9.body.2"
+          ],
+          "icon": "list-checks"
+        },
+        {
+          "label": "实际看图",
+          "detail": "语义 / 重心\n全稿节奏",
+          "source": [
+            "P9.body.3"
+          ],
+          "icon": "scan-eye"
+        }
+      ],
+      "return_label": "有问题 → 修正规格，再生成与复检",
+      "source": [
+        "P9.body.4"
+      ],
+      "composition": "inspection-cycle"
+    }
+  ]
+}

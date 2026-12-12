@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/addsumtech/slides_maker",
+  "commit": "8a928ef6a1fe952cb850716d840266ca7f179c65",
+  "license": "MIT",
+  "files": [
+    {
+      "source": "skills/slide-maker/scripts/deckkit.py",
+      "symbol": "_flat",
+      "source_sha256": "ac0340b5b72c1d65385f7495869aca5076950275fda359533fb9a15d18e2637a",
+      "local": "slide_maker_flat.py"
+    }
+  ],
+  "adaptations": [
+    "journal theme palette adapted from vl_specs/journal.py; font selection, sizing and semantic recipes authored for easy-ppt",
+    "v2 drafting/poster profiles are independent interpretations. The v3 manifest/layout import and native adapter are recorded separately in assets/design-library/slide-maker/provenance.json."
+  ]
+}

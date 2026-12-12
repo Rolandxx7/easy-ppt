@@ -1,0 +1,1979 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "easy-ppt semantic content v3",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+            }
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            ]
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "visual": {
+          "type": "string"
+        },
+        "left": {
+          "type": "string"
+        },
+        "right": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "ref"
+              ],
+              "not": {
+                "required": [
+                  "refs"
+                ]
+              }
+            },
+            {
+              "required": [
+                "refs"
+              ],
+              "not": {
+                "required": [
+                  "ref"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^P[1-9][0-9]*$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "protected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "feedback": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            {
+              "$ref": "#/$defs/item"
+            }
+          ]
+        },
+        "return_label": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "cycle": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "timeline": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "cover": {
+          "oneOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 2,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "claim": {
+          "oneOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            {
+              "$ref": "#/$defs/item"
+            }
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "oneOf": [
+              {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              },
+              {
+                "$ref": "#/$defs/item"
+              }
+            ]
+          }
+        },
+        "alternatives": {
+          "type": "object",
+          "required": [
+            "options",
+            "decision"
+          ],
+          "properties": {
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            },
+            "decision": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            },
+            "result": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            },
+            "references": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "merge": {
+          "type": "object",
+          "required": [
+            "inputs",
+            "output"
+          ],
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            },
+            "output": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "routes": {
+          "type": "object",
+          "required": [
+            "paths",
+            "output",
+            "check"
+          ],
+          "properties": {
+            "paths": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            },
+            "output": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            },
+            "check": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": "object",
+          "required": [
+            "image",
+            "points"
+          ],
+          "properties": {
+            "image": {
+              "$ref": "#/$defs/item"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "chart": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "label": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "image": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "visual": {
+              "type": "string"
+            },
+            "left": {
+              "type": "string"
+            },
+            "right": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "value": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "type": {
+              "enum": [
+                "bar",
+                "column",
+                "line"
+              ]
+            },
+            "categories": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "series": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "values"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "values": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "ref"
+                  ],
+                  "not": {
+                    "required": [
+                      "refs"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "refs"
+                  ],
+                  "not": {
+                    "required": [
+                      "ref"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "additionalProperties": false,
+          "required": [
+            "categories",
+            "series"
+          ]
+        },
+        "table": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "label": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "image": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "visual": {
+              "type": "string"
+            },
+            "left": {
+              "type": "string"
+            },
+            "right": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "value": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "ref"
+                  ],
+                  "not": {
+                    "required": [
+                      "refs"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "refs"
+                  ],
+                  "not": {
+                    "required": [
+                      "ref"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "additionalProperties": false,
+          "required": [
+            "rows"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "cover"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "claim"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "points"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "pairs"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "steps"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "cycle"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "alternatives"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "merge"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "routes"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "chart"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "table"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "evidence"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "metrics"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "timeline"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "outline",
+    "pages"
+  ],
+  "properties": {
+    "version": {
+      "const": 3
+    },
+    "outline": {
+      "type": "string"
+    },
+    "style": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "required": [
+            "language"
+          ],
+          "properties": {
+            "language": {
+              "enum": [
+                "editorial",
+                "blueprint",
+                "signal"
+              ]
+            },
+            "density": {
+              "enum": [
+                "comfortable",
+                "dense"
+              ]
+            },
+            "ground": {
+              "type": "string"
+            },
+            "overrides": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "approved_sample": {
+      "type": "string"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    }
+  },
+  "additionalProperties": false
+}

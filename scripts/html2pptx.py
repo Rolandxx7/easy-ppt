@@ -174,7 +174,7 @@ def est_text_height(runs, font_px, box_w_px, line_spacing, ctx):
         lines += line_count
     if lines == 0:
         lines = 1
-    return lines * font_px * 1.25 + 8
+    return lines * font_px * line_spacing + 8
 
 
 # ---------------------------------------------------------------- font helpers

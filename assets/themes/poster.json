@@ -1,0 +1,5 @@
+{
+  "id": "poster", "name": "海报红 · 大字焦点", "background": "F7F1E7", "ink": "212121", "muted": "625B53", "panel": "EEE4D5", "accent": "C43C2F", "rule": "C6B9A6",
+  "font_candidates": ["Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei"],
+  "title_px": 46, "body_px": 25, "label_px": 30, "title_bold": true, "rule_px": 3, "cover_size_px": 76, "header_rule": false
+}

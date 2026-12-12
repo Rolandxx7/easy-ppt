@@ -1,0 +1,604 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "easy-ppt deck v2",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "left": {
+          "type": "string"
+        },
+        "right": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "option",
+            "input",
+            "path"
+          ]
+        },
+        "image": {
+          "type": "string"
+        },
+        "source": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+          }
+        },
+        "icon": {
+          "type": "string",
+          "enum": [
+            "arrow-right",
+            "braces",
+            "check-check",
+            "file-text",
+            "files",
+            "image",
+            "layers",
+            "lightbulb",
+            "list-checks",
+            "message-square",
+            "mouse-pointer-2",
+            "palette",
+            "pencil",
+            "presentation",
+            "scan-eye",
+            "workflow"
+          ]
+        },
+        "response_icon": {
+          "type": "string",
+          "enum": [
+            "arrow-right",
+            "braces",
+            "check-check",
+            "file-text",
+            "files",
+            "image",
+            "layers",
+            "lightbulb",
+            "list-checks",
+            "message-square",
+            "mouse-pointer-2",
+            "palette",
+            "pencil",
+            "presentation",
+            "scan-eye",
+            "workflow"
+          ]
+        },
+        "visual": {
+          "enum": [
+            "manuscript",
+            "style-sheet",
+            "render-plan",
+            "slide",
+            "editable-slide",
+            "claim-page",
+            "process-page",
+            "evidence-page"
+          ]
+        },
+        "value": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "id",
+        "recipe",
+        "relation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^P[1-9][0-9]*$"
+        },
+        "recipe": {
+          "enum": [
+            "cover",
+            "statement",
+            "parallel",
+            "comparison",
+            "process",
+            "choice",
+            "merge",
+            "feedback",
+            "routes",
+            "chart",
+            "table",
+            "image_text"
+          ]
+        },
+        "relation": {
+          "enum": [
+            "parallel",
+            "matrix",
+            "statement",
+            "sequence",
+            "routes",
+            "quantitative",
+            "illustration",
+            "convergence",
+            "comparison",
+            "cycle",
+            "choice"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "lead": {
+          "type": "string"
+        },
+        "protected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+          }
+        },
+        "return_label": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "decision": {
+          "$ref": "#/$defs/item"
+        },
+        "result": {
+          "$ref": "#/$defs/item"
+        },
+        "output": {
+          "$ref": "#/$defs/item"
+        },
+        "artifact": {
+          "$ref": "#/$defs/item"
+        },
+        "check": {
+          "$ref": "#/$defs/item"
+        },
+        "chart": {
+          "type": "object",
+          "required": [
+            "categories",
+            "series",
+            "source"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "bar",
+                "column",
+                "line"
+              ]
+            },
+            "categories": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "series": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "values"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            "source": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "table": {
+          "type": "object",
+          "required": [
+            "rows",
+            "source"
+          ],
+          "properties": {
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            },
+            "source": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "image": {
+          "type": "object",
+          "required": [
+            "path",
+            "source"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "source": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "composition": {
+          "enum": [
+            "hero",
+            "icon-rows",
+            "artifact-gallery",
+            "artifact-process",
+            "manuscript-anatomy",
+            "showcase-choice",
+            "illustrated-routes",
+            "request",
+            "inspection-cycle",
+            "auto-cover",
+            "auto-claim",
+            "auto-points",
+            "auto-pairs",
+            "auto-steps",
+            "auto-cycle",
+            "auto-alternatives",
+            "auto-merge",
+            "auto-routes",
+            "auto-chart",
+            "auto-table",
+            "auto-evidence",
+            "auto-metrics",
+            "auto-timeline"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "cover"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "statement"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "statement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "statement"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "parallel"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "parallel"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "comparison"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "comparison"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "process"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "sequence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "choice"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "choice"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "merge"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "convergence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "feedback"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "cycle"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "routes"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "routes"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "chart"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "quantitative"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "matrix"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "recipe": {
+                "const": "image_text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "illustration"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "version",
+    "outline",
+    "theme",
+    "pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "outline": {
+      "type": "string"
+    },
+    "theme": {
+      "oneOf": [
+        {
+          "enum": [
+            "journal",
+            "drafting",
+            "poster"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "enum": [
+                "journal",
+                "drafting",
+                "poster"
+              ]
+            },
+            "overrides": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "approved_sample": {
+      "type": "string"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "design": {
+      "type": "boolean"
+    }
+  }
+}

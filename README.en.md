@@ -1,94 +1,36 @@
 # Easy PPT
 
-**Confirm the content, choose a visual language, then generate an editable PPTX.**
+**Review the detailed manuscript, choose a real visual sample, then generate editable PowerPoint.**
 
-By [dipdip](https://github.com/Rolandxx7) · [中文](README.md) · [MIT License](LICENSE)
+By [dipdip](https://github.com/Rolandxx7) · [中文](README.md) · [MIT](LICENSE)
 
-![Easy PPT — content, visual language and editable output, by dipdip](assets/easy-ppt-cover.png)
-
-Easy PPT is an agent skill for turning a topic or source materials into an editable presentation. Users do not need to prepare a slide manuscript, write a design specification or run generation code.
-
-## Get started
+Users review the complete manuscript in chat. Each slide uses the structure its content needs: a claim, process, comparison, evidence or explanation. Titles and leads are optional. Existing choices and delegated decisions are respected.
 
 ```bash
 npx skills add Rolandxx7/easy-ppt
 ```
 
-Let the Skills CLI select the target agent's supported directory. A shared project installation can use `.agents/skills/easy-ppt/SKILL.md`; agent-specific skill directories are also supported.
+Version 3 reduces the model's technical burden. It supplies semantic content and source references using pairs, steps, metrics, charts and other actual relationships. A deterministic adapter resolves component roles, typography, geometry and measured layout choices. It never invents causal relationships or data to make a diagram.
 
-Then ask naturally:
+Executable editorial, blueprint and signal languages consume pinned open-source palette/type/skin manifests and image-column proportions. Editable vector icons, specific artifact illustrations, native charts/tables and semantic diagrams are reusable capabilities. The supported library has limits; it does not reproduce arbitrary designs or import entire upstream Skills.
 
-> Help me make an interview presentation using these project documents.
+Samples and final slides use the same native backend. `style.md` contains one executable JSON block. Approved sample locks reject visual drift. Independent contracts check actual text, values, fonts, geometry, vectors and inherited effects. 40px explicitly becomes 30pt. Mechanical checks do not establish semantic completeness or aesthetic quality: inspect actual renders and the contact sheet.
 
-> Turn these materials into an eight-slide customer presentation.
-
-> Use this template as a reference, with meaningful diagrams and generous whitespace.
-
-## Three stages
-
-| Stage | What the agent does | What you confirm |
-|---|---|---|
-| **Content** | Clarifies missing essentials: page count, perspective, audience and materials; presents each slide's title, lead and body directly in chat | Information, logic and slide order |
-| **Visual direction** | Shows alternative treatments of the same page, accepts templates or descriptions, and writes `style.md` | The visual sample, text condensation and graphics strategy |
-| **Editable PowerPoint** | Uses callable host slide tools first, otherwise builds locally; inspects the actual exported PPTX | The finished presentation and any requested revisions |
-
-Content approval does not automatically approve a visual style. Existing explicit choices and visual delegation are respected.
-
-## Information becomes visual expression
-
-The manuscript defines the information and logic, not mandatory on-screen paragraphs. The selected style determines how explanations become concise labels, semantic diagrams or fuller text. Facts, values, units, qualifications and explicitly protected wording remain intact.
-
-Without a selected direction, the host model derives a broader pool of concrete visual styles from the approved manuscript and recommends its three highest-confidence eligible, distinct styles. Independent semantic graphics, complementary text, open composition, restrained color and coherent spatial hierarchy are shared across all candidates, not one fixed slot alongside balanced and text-only modes. Self-assessed confidence supports relative ranking; it is not a calibrated success probability. Users can upload PPT, PDF, images or an existing specification, share links, or describe their preferences.
-
-Typography, spacing, whitespace and color roles are derived from the current content, viewing context and brand/reference. Guardrails provide consistency; presets are starting points, not fixed parameter sets. Validate a real-content sample and reuse the confirmed tokens across the deck with explicit page-type exceptions.
-
-## Complete comparisons and clear choices
-
-- Each direction uses one representative content page; no need to generate multiple full decks.
-- Code packages a complete overview image, unchanged full-resolution originals and a stable A/B/C option registry. Images are fitted without cropping.
-- The optional preview page supports zoom and stacks vertically on narrow screens.
-- The agent guides and interprets actual chat replies, including mixed choices such as “A's layout with B's colors.” Local preview clicks do not submit selections.
-- The library includes 34 design recipes and 12 original-author sample images, with [source and license notices](THIRD_PARTY_NOTICES.md). Custom references remain welcome.
-
-Graphic expression is a per-page implementation requirement: define the message and source information carried by a figure, bind actual editable parts and spatial encodings, then inspect the exported PPTX and independently read the rendered graphic. A diagram label, copied paragraph cards or a decorative icon do not establish compliance.
-
-## Generation and verification
-
-Both native and local paths must produce an actual editable PPTX. Text, tables, charts and semantic diagrams use editable objects where supported; independent photos and illustrations may remain images.
-
-Checks cover information mappings and final visible copy, actual PPTX geometry, and rendered visual review. Layout specifications define body regions, content scale and anchors, alignment and spacing. Condensation triggers recomposition; intentional top alignment, asymmetry and whitespace are preserved.
-
-Mechanical checks do not prove semantic or aesthetic correctness. The model must inspect actual PPTX renders. If rendering is unavailable, visual QA remains explicitly unverified; HTML and image sketches do not establish final PPTX fidelity.
-
-## For developers
-
-- [SKILL.md](SKILL.md): entry point, workflow and delivery requirements.
-- [references/](references/): content, style, composition and verification guidance.
-- [scripts/](scripts/): extraction, comparison packaging, generation and checks.
-- [assets/](assets/): cover and visual references.
-- [tests/](tests/): script regression tests.
-
-Local tools use Python 3.9+. Install dependencies as needed:
+Python 3.9+, python-pptx and Pillow are required for native generation. Optional extraction/legacy dependencies are listed in [requirements.txt](requirements.txt). Actual previews require LibreOffice, Poppler and installed fonts.
 
 ```bash
-pip install python-pptx beautifulsoup4 lxml pillow python-docx pypdf
-```
-
-Local final-PPTX rendering additionally needs LibreOffice and Poppler, or an actual PPTX renderer supplied by the host.
-
-```bash
-python -m unittest discover -s tests -v
+python scripts/plan_deck.py --init topic/outline.md --output topic/content.json
+# Review content relationships before using the scaffold; its style is provisional.
+python scripts/make_style_samples.py topic/content.json --page 4 --output-dir topic/candidates
+# Reference the selected style and lock after the actual choice or prior delegation.
+python scripts/build_deck.py topic/content.json --output topic/presentation.pptx
+python scripts/check_deck.py topic/presentation.pptx --require-full
+python scripts/render_pptx_preview.py topic/presentation.pptx --contact-sheet
+python -m unittest discover -s tests
 node tests/test_style_gallery_client.js
+python tests/validate_design_pipeline.py --output /tmp/easy-ppt-validation
 ```
 
-See [rendering responsibilities](references/rendering-contract.md), [page composition](references/layout-composition.md) and [workspace conventions](references/workdir.md).
+[Semantic input](references/content-input.md) · [Model playbook](references/model-playbook.md) · [Executable styles](references/executable-style.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-## Author and license
-
-Created and maintained by **[dipdip](https://github.com/Rolandxx7)**. Released under the [MIT License](LICENSE). Imported visual resources retain their [original notices](THIRD_PARTY_NOTICES.md).
-
-Style samples now record a visual concept and a review of hierarchy and redundant
-explanations before recommendation. After selection, the agent checks an actual
-editable pilot using host capabilities first, preserves the original selected image
-as an independent benchmark, and reuses the verified implementation. Final checks
-include that benchmark; geometry and hashes do not prove aesthetic correctness.
+The integration suite executes four manuscript types across three visual languages: twelve complete decks, 87 pages, actual samples, native-object checks, real renders and page caches. This is a local contract/runtime validation, not an invocation or benchmark of Hy4/WorkBuddy. Legacy version-2 decks and HTML tools remain compatible. WorkBuddy is an external comparison baseline only.

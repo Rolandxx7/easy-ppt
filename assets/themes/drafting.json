@@ -1,0 +1,5 @@
+{
+  "id": "drafting", "name": "工程蓝 · 清晰线序", "background": "F4F8FC", "ink": "182B42", "muted": "506880", "panel": "E8EFF6", "accent": "215EC7", "rule": "A5B8CC",
+  "font_candidates": ["Microsoft YaHei", "Heiti SC", "Noto Sans CJK SC", "WenQuanYi Zen Hei"],
+  "title_px": 40, "body_px": 25, "label_px": 28, "title_bold": true, "rule_px": 1.6, "cover_size_px": 62, "header_rule": true
+}

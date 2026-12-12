@@ -5,8 +5,8 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.2.0"
-  compatibility: "宿主中立，Python 3.9+，默认生成依赖 python-pptx/Pillow；真实渲染需 LibreOffice/Poppler 与可用中文字体。材料提取、旧 HTML 工具依赖见 requirements.txt。不依赖其他 Skill、指定模型、密钥或在线服务。"
+  version: "3.3.0"
+  compatibility: "宿主中立，Python 3.9+，默认生成依赖 python-pptx/Pillow；实际页图可用宿主导出能力，本地路径需 LibreOffice/Poppler 与可用中文字体。材料提取、旧 HTML 工具依赖见 requirements.txt。不依赖其他 Skill、指定模型、密钥或在线服务。"
 ---
 
 # Easy PPT
@@ -49,6 +49,8 @@ python scripts/plan_deck.py --catalog
 选项只描述构图、字体气质、图形语言、留白、密度和色彩，附本稿适配理由。“可编辑”“自动生成”“原生组件”是交付能力或实现细节，不是风格。所有方向均应生成可编辑 PPT，不作为用户的三选一。
 
 先在本稿里找出观众最值得看清的对象或关系。每个方向说明同一页的第一眼看哪里、什么退为图注、这种取舍适合谁。用已有组件和实际素材打样，缩略图看主次和阅读顺序，原图看中文断行、对齐与留白。只展示真正不同且成立的方向；不足三种可以少给，允许沿用用户指定的品牌。
+
+出样前按 [预览运行环境](references/preview-runtime.md) 检查宿主工具。优先由宿主后台导出实际 PPTX 页图，其次在任务已授权的隔离环境运行整轮脚本，最后使用本机后台渲染。样板与成品沿用同一渲染环境。
 
 默认用同一代表页生成实际原生 PPTX，再渲染供选择；不做多套全稿。执行后端提供杂志排版、技术图纸、重点海报等实现起点；模型依据本稿提出具体视觉方案，将其绑定到可执行参数并按品牌调整，不把内部语言 ID 或三种内置名称直接当作每个任务的固定菜单。更多灵感按需读 [资源库](references/style-library.md)。
 

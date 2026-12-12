@@ -65,7 +65,7 @@ If the environment cannot render PowerPoint files, the agent identifies what rem
 <details>
 <summary>Development and runtime</summary>
 
-Default generation requires Python 3.9+, python-pptx, and Pillow. See [requirements.txt](requirements.txt) for optional extraction dependencies. Local slide previews require LibreOffice, Poppler, and available fonts.
+Default generation requires Python 3.9+, python-pptx, and Pillow. See [requirements.txt](requirements.txt) for optional extraction dependencies. Previews can use the host’s background slide export or an authorized isolated environment. Local rendering requires LibreOffice, Poppler, and available fonts.
 
 These commands are for agents and developers; users do not need to run them:
 

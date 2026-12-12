@@ -2019,6 +2019,25 @@
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             },
+            "preview_page": {
+              "type": "object",
+              "required": ["number", "pixels"],
+              "properties": {
+                "number": {"type": "integer", "minimum": 1},
+                "pixels": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+              },
+              "additionalProperties": false
+            },
+            "preview_renderer": {
+              "type": "object",
+              "required": ["backend", "environment"],
+              "properties": {
+                "backend": {"enum": ["host", "libreoffice"]},
+                "environment": {"type": "string", "minLength": 1},
+                "signature": {"type": "string"}
+              },
+              "additionalProperties": false
+            },
             "index_sha256": {
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"

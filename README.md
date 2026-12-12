@@ -65,7 +65,7 @@ npx skills add Rolandxx7/easy-ppt
 <details>
 <summary>开发与运行说明</summary>
 
-默认生成需要 Python 3.9+、python-pptx 和 Pillow。材料提取等可选依赖见 [requirements.txt](requirements.txt)；本地实际页面预览需要 LibreOffice、Poppler 和可用字体。
+默认生成需要 Python 3.9+、python-pptx 和 Pillow。材料提取等可选依赖见 [requirements.txt](requirements.txt)；可使用宿主的后台页面导出能力或已授权的隔离环境生成预览。本地渲染需要 LibreOffice、Poppler 和可用字体。
 
 以下供智能体和开发者使用，普通用户无需手动执行：
 

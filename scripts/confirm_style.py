@@ -21,6 +21,7 @@ def main(argv=None):
     group.add_argument('--style', help='explicit style.md for a reference sample or delegated choice')
     p.add_argument('--option', help='actual chosen letter from the displayed index')
     p.add_argument('--sample', help='sample lock for a custom reference-based direction')
+    p.add_argument('--preview-context', help='render-context.json for a custom reference sample')
     p.add_argument('--delegate', action='store_true', help='only for explicit visual decision delegation')
     p.add_argument('--evidence', required=True, help='actual visual-stage reply/delegation with enough context')
     args = p.parse_args(argv)
@@ -34,6 +35,10 @@ def main(argv=None):
         value = copy.deepcopy(raw)
         def relative(file): return os.path.relpath(Path(file).resolve(), path.parent)
         name = None
+        renderer = None
+        preview_page = None
+        if args.preview_context and (args.index or not args.sample):
+            raise ValueError('--preview-context 与自定义 --sample 配合使用')
         if args.index:
             if not args.option or args.sample:
                 raise ValueError('--index 需要实际 --option，不与 --sample 同用')
@@ -50,6 +55,18 @@ def main(argv=None):
             selected = matches[0]
             value['style'] = relative(index_path.parent / selected['style'])
             value['approved_sample'] = relative(index_path.parent / selected['lock'])
+            if 'preview_renderer' in selected:
+                sample = index_path.parent / selected['sample']
+                receipt = read_json(sample.parent/'preview'/'render-context.json')
+                if (receipt['renderer'] != selected['preview_renderer'] or receipt['pages'] != [1]
+                        or receipt['pptx_sha256'] != selected['sample_sha256']
+                        or digest(sample.read_bytes()) != receipt['pptx_sha256']):
+                    raise ValueError('样板与已展示的渲染记录不匹配')
+                renderer = receipt['renderer']
+                if renderer['backend'] == 'host':
+                    preview_page = {'number':int(selected['page'][1:]), 'pixels':receipt['pixels']['1']}
+                    if preview_page['pixels'] != selected.get('preview_pixels'):
+                        raise ValueError('宿主页图已变化，请重新展示候选')
             name = selected.get('name', args.option.upper())
         else:
             if args.option:
@@ -73,9 +90,24 @@ def main(argv=None):
             # before all checks pass. Its optional input is never a delivery bypass.
             spec, _, _, scenes, _ = prepare(path, lock['page'], value=value)
             validate_lock(spec, theme, scenes, path.parent, runtime_hash())
+            if args.sample:
+                receipt_path = Path(args.preview_context) if args.preview_context else lock_path.parent/'preview'/'render-context.json'
+                if args.preview_context or receipt_path.exists():
+                    receipt = read_json(receipt_path)
+                    sample = Path(receipt['pptx'])
+                    contract = read_json(sample.with_suffix('.contract.json'))
+                    if (receipt['pages'] != [1] or receipt['pptx_sha256'] != digest(sample.read_bytes())
+                            or [s['sha256'] for s in contract['scenes']] != [lock['scene_sha256']]):
+                        raise ValueError('自定义预览记录与样板锁不匹配')
+                    renderer = receipt['renderer']
+                    if renderer['backend'] == 'host':
+                        preview_page = {'number':int(lock['page'][1:]), 'pixels':receipt['pixels']['1']}
+
         choice = {'status': 'confirmed', 'scope': 'visual-style',
                   'method': 'delegated' if args.delegate else 'user-choice' if args.index else 'user-reference',
                   'evidence': args.evidence.strip(), 'theme_sha256': digest(theme)}
+        if renderer: choice['preview_renderer'] = renderer
+        if preview_page: choice['preview_page'] = preview_page
         if name: choice['name'] = name
         if args.index:
             choice.update(option=args.option.upper(), index_sha256=digest(index_path.read_bytes()))

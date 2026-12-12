@@ -3,6 +3,7 @@
 import argparse
 import copy
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -59,7 +60,64 @@ def similar_composition(first, second):
     return True
 
 
+def publish(out, source, index, manifest, backend):
+    current = read_json(source)
+    if index['content_basis_sha256'] != content_basis(current, source.parent):
+        raise ValueError('文稿已变化，请在新目录制作样板')
+    env = os.environ.copy()
+    if backend:
+        env['EASY_PPT_HOST_RENDERER'] = backend
+    waiting = False
+    renderers = []
+    for option in index['options']:
+        deck = Path(option['sample'])
+        if digest(deck.read_bytes()) != option['sample_sha256']:
+            raise ValueError('候选 PPTX 已变化，请重新制作样板')
+        preview = deck.parent/'preview'
+        result = run_tool([sys.executable, str(Path(__file__).with_name('render_pptx_preview.py')),
+                           str(deck), '--output-dir', str(preview)], text=True, env=env)
+        if result.returncode == 3 and backend:
+            print(result.stdout.strip())
+            waiting = True
+            continue
+        if result.returncode:
+            raise ValueError(result.stdout + result.stderr)
+        receipt = read_json(preview/'render-context.json')
+        if receipt['pptx_sha256'] != option['sample_sha256'] or receipt['pages'] != [1]:
+            raise ValueError('候选实际渲染来源不匹配')
+        option['preview_renderer'] = receipt['renderer']
+        if backend:
+            option['preview_pixels'] = receipt['pixels']['1']
+        renderers.append(receipt['renderer'])
+    if waiting:
+        print(f'取回各任务所列页图后执行 make_style_samples.py --finish-host "{out}"')
+        return 3
+    if any(renderer != renderers[0] for renderer in renderers):
+        raise ValueError('候选需在相同渲染和字体环境中制作')
+    write_json(out/'candidates.json', manifest)
+    result = run_tool([sys.executable, str(Path(__file__).with_name('render_style_gallery.py')),
+                       '--candidates', str(out/'candidates.json'), '--output', str(out/'风格候选.html')], text=True)
+    if result.returncode:
+        raise ValueError(result.stdout + result.stderr)
+    write_json(out/'sample-index.json', index)
+    print('实际风格样板：'+str(out/'风格候选.png')+'\n选项记录：'+str(out/'sample-index.json'))
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ['--finish-host']:
+        resume = argparse.ArgumentParser(description='接收宿主实际页图并发布候选')
+        resume.add_argument('--finish-host', required=True, type=Path)
+        out = resume.parse_args(argv).finish_host.resolve()
+        try:
+            job = read_json(out/'host-samples.json')
+            if not job['host']:
+                raise ValueError('缺少已选宿主渲染器')
+            return publish(out, Path(job['source']), job['index'], job['manifest'], job['host'])
+        except (ValueError, KeyError, OSError) as exc:
+            print('ERROR:', exc, file=sys.stderr)
+            return 2
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('content');p.add_argument('--page')
     group=p.add_mutually_exclusive_group(required=True)
     group.add_argument('--directions',help='本稿视觉方案 JSON：名称、特点、适配理由与执行 style')
@@ -71,6 +129,9 @@ def main(argv=None):
         source=Path(args.content).resolve();raw=read_json(source)
         if raw.get('version')!=3:raise ValueError('自动样板需要 version:3 内容输入；旧格式仍可用 build_deck.py --pages')
         out=Path(args.output_dir).resolve();out.mkdir(parents=True,exist_ok=True)
+        host = os.environ.get('EASY_PPT_HOST_RENDERER', '').strip()
+        if (out/'host-samples.json').exists() or (host and (out/'sample-index.json').exists()):
+            raise ValueError('请用 --finish-host 接收已有任务，或为新一轮选择新目录')
         if args.languages and len(args.languages)!=len(set(args.languages)):raise ValueError('候选语言不能重复')
         units=source_units(source.parent/raw['outline'])
         page=('P'+args.page.lstrip('P')) if args.page else None
@@ -144,21 +205,19 @@ def main(argv=None):
             value['style_selection']={'status':'pending'}
             content=folder/'content.json';write_json(content,value)
             run('build_deck.py',content,'--pages',page,'--output',folder/'sample.pptx','--lock-sample',folder/'sample.lock.json')
-            run('render_pptx_preview.py',folder/'sample.pptx','--output-dir',folder/'preview')
             candidates.append({'name':proposal['name'],'image':str(folder/'preview/page-1.png'),'render_kind':'pptx-render',
                                'summary':proposal['summary'],'differences':proposal['reason'],
                                'recommended':proposal.get('recommended') is True})
             index.append({'option':chr(65+i),'name':proposal['name'],'summary':proposal['summary'],'reason':proposal['reason'],
-                          'language':language,'page':page,'style':str(md),'sample':str(folder/'sample.pptx'),'lock':str(folder/'sample.lock.json')})
+                          'sample_sha256':digest((folder/'sample.pptx').read_bytes()),'language':language,'page':page,'style':str(md),'sample':str(folder/'sample.pptx'),'lock':str(folder/'sample.lock.json')})
         manifest={'page':page,'approved_content':'\n'.join(v for k,v in units.items() if k.startswith(page+'.')),'candidates':candidates}
-        write_json(out/'candidates.json',manifest)
-        run('render_style_gallery.py','--candidates',out/'candidates.json','--output',out/'风格候选.html')
-        write_json(out/'sample-index.json',{'content_sha256':digest(source.read_bytes()),
-                    'content_basis_sha256':content_basis(raw,source.parent),'options':index,
-                    'selection':{'status':'pending','scope':'visual-style'},
-                    'reply_prompt':'请在对话中回复 '+ ' / '.join(r['option']+' · '+r['name'] for r in index)+'；也可组合、修改，或上传模板/图片/文字偏好。'})
-        print('实际风格样板：'+str(out/'风格候选.png')+'\n选项记录：'+str(out/'sample-index.json')+'\n请展示样板及本稿适配理由，等待用户选择。生成成功不代表风格已确认。')
-        return 0
+        round_index = {'content_sha256':digest(source.read_bytes()),
+                       'content_basis_sha256':content_basis(raw,source.parent),'options':index,
+                       'selection':{'status':'pending','scope':'visual-style'},
+                       'reply_prompt':'请在对话中回复 '+ ' / '.join(r['option']+' · '+r['name'] for r in index)+'；也可组合、修改，或上传模板/图片/文字偏好。'}
+        if host:
+            write_json(out/'host-samples.json', {'source':str(source), 'index':round_index, 'manifest':manifest, 'host':host})
+        return publish(out, source, round_index, manifest, host)
     except (ValueError,KeyError,TypeError,OSError) as e:print('ERROR: '+str(e),file=sys.stderr);return 2
 
 

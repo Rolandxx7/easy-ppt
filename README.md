@@ -1,54 +1,85 @@
 # Easy PPT
 
-**逐页打磨内容，用真实样板确定风格，再生成可编辑 PPT。**
+**把想法整理成内容，把内容设计成演示。**
 
-作者：[dipdip](https://github.com/Rolandxx7) · [English](README.en.md) · [MIT](LICENSE)
+先打磨逐页内容，再用真实样板选定风格，最后生成可编辑的 PowerPoint。
 
-![Easy PPT](assets/easy-ppt-cover.png)
+作者：[dipdip](https://github.com/Rolandxx7) · [English](README.en.md) · [MIT License](LICENSE)
 
-用户可以只给主题，也可以提供材料、旧稿和风格参考。智能体在对话中整理完整逐页文稿，集中修改确认，再用真实正文样板选择方向，最后交付 PPTX。用户不需要编写规范或运行代码。
+![Easy PPT：先确认内容逻辑，再确认视觉语言，最后生成可编辑的 PPTX](assets/easy-ppt-cover.png)
 
-逐页稿按内容组织，**不强制标题、导语、正文三个字段**。开场可以是一句主张，正文可以是流程、成对信息、图表或必要解释；导语按需，信息和限定条件保持完整。
+Easy PPT 是一个帮助你制作演示文稿的 AI Skill。只有一个主题也可以开始；手头有文档、笔记、旧 PPT 或喜欢的模板，也可以一起提供。智能体会帮你梳理内容、设计页面、生成并检查 PPT，你只需在关键阶段提出意见和确认方向。
+
+## 开始使用
+
+在支持 Skills 的智能体中安装：
 
 ```bash
 npx skills add Rolandxx7/easy-ppt
 ```
 
-例如：“用 easy-ppt 帮我做一份产品介绍，我有几份材料可以参考。”已有模板、明确选择或自主决定授权时不重复确认；改法明确的局部任务直接修改。
+按安装提示选择你使用的智能体，然后直接描述需求：
 
-## v3：让一般模型描述内容，程序承担重复设计
+> 用 easy-ppt 帮我做一份产品经理面试 PPT，我有几份项目资料可以参考。
 
-| 能力 | 实际实现 |
-|---|---|
-| 简化输入 | 模型写 pairs、steps、chart 等真实内容结构与来源，不写坐标或记忆组件函数 |
-| 自动选用 | 程序确定关系、角色和构图，按文字测量选择分栏、网格、堆叠或纵横流程 |
-| 可复用设计 | 编辑排版、技术图纸、重点海报语言，执行开源字体/色彩角色、外观和图文比例；支持品牌调整 |
-| 视觉表达 | 原生流程、选择、汇聚、反馈、指标、图表、表格、证据图文，以及可编辑图标与具体产物示意 |
-| 同源样板 | 同一页内容使用最终后端生成实际候选，选择后复用 style.md 和场景锁 |
-| 可追溯检查 | 每项绑定原稿，保留数值与逐字短语，生成前固定预期场景，再回读实际 PPTX |
-| 更新效率 | 固定组件、自动分派、精简记录、PNG缓存；内嵌Excel打包时间戳不再误触发全稿刷新 |
+> 把这些材料整理成给客户讲的产品介绍，控制在 8 页左右。
 
-样板和成品使用同一原生实现，40px明确转换为30pt，形状不继承意外阴影。机械检查不能证明审美或全部语义正确，仍需查看真实总览与风险单页。
+> 内容已经确定了，请参考这个模板，做成图形表达为主、留白较多的 PPT。
 
-开源复用范围见 [第三方说明](THIRD_PARTY_NOTICES.md)：实际引入设计manifest、版式比例和独立小函数，以及原生矢量图标；不嵌套完整Skill或移植WorkBuddy。另有34个设计配方、12张原作者参考图用于发现方向，参考不等于已实现的任意版式能力。
+不需要预先写好逐页稿，也不需要编写设计规范或运行生成代码。使用体验取决于所用智能体的文件处理与工具执行能力。
 
-## 运行与验证
+## 三步完成一份 PPT
 
-Python 3.9+，默认生成依赖 python-pptx/Pillow；材料提取和旧路径的可选依赖见 [requirements.txt](requirements.txt)。真实预览另需 LibreOffice、Poppler 和可用中文字体。下列是智能体/维护命令，不要求普通用户代跑。
+| 阶段 | 智能体帮你做什么 | 你需要做什么 |
+|---|---|---|
+| **① 打磨内容** | 了解用途、听众、讲述角度和页数，整合材料，在对话中给出完整逐页内容 | 阅读草稿，提出修改并确认 |
+| **② 选择风格** | 用同一页正文制作不同方向的实际样板，展示构图、图文关系、留白和配色的区别 | 选择喜欢的方向，或提供模板、图片、链接和文字偏好 |
+| **③ 生成成品** | 按选定样板生成 PPT，检查内容、布局和可编辑对象，并在具备渲染能力时检查实际页面 | 打开 PPT，继续编辑或提出调整 |
+
+默认标题页计入总页数。每页按内容需要组织：可以是一句主张、一段流程、一组对比，也可以是图表或必要说明。文稿在对话中集中修改和确认，无需逐页填写表单。
+
+如果你已有明确的模板、选定的方向，或希望智能体自行决定，也可以直接说明。
+
+## 让信息更容易被看懂
+
+- **从零开始，也能接着做。** 支持从主题起步、整合多份材料、重做旧稿，或修改已有页面。
+- **先看真实内容的效果。** 风格候选使用同一页已确认内容制作，选定后沿用同一生成实现，减少样板与成品之间的偏差。
+- **让图形承担表达。** 根据内容中的真实关系使用流程、对比、汇聚、反馈、指标和图表，搭配必要的短标签与解释。
+- **保留信息的准确性。** 提炼文字时保留事实、数值、单位和限定条件；没有依据的关系与数据不添加。
+- **交付后还能改。** 核心文字、图形、表格和图表使用可编辑对象；照片与插画等素材保留为图片。
+
+## 适合哪些场景
+
+产品介绍、工作汇报、项目复盘、面试与述职、技术方案，以及需要把零散资料整理成清晰演示的场景。
+
+你可以上传喜欢的 PPT、PDF、截图或图片，也可以直接说“更简洁”“图形多一点”“适合正式汇报”。智能体会结合内容和工具能力提出方案；特殊效果和复杂版式以实际样板为准。
+
+## 你会拿到什么
+
+- 按演示主题命名的可编辑 `.pptx` 文件。
+- 风格选择时可查看的正文样板。
+- 具备渲染能力时的实际页面预览，以及检查结果和必要的使用说明。
+
+如果当前环境不能渲染 PPT，仍会说明文件的检查情况和未验证项。最终字体与排版以实际打开环境为准。
+
+<details>
+<summary>开发与运行说明</summary>
+
+默认生成需要 Python 3.9+、python-pptx 和 Pillow。材料提取等可选依赖见 [requirements.txt](requirements.txt)；本地实际页面预览需要 LibreOffice、Poppler 和可用字体。
+
+以下供智能体和开发者使用，普通用户无需手动执行：
 
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.json
-# 模型依据完整文稿核对关系、提炼label/detail，然后制作同页样板
 python scripts/make_style_samples.py 主题/content.json --page 4 --output-dir 主题/candidates
-# 按用户实际选择或已有授权引用对应style与lock
 python scripts/build_deck.py 主题/content.json --output 主题/演示标题.pptx
 python scripts/check_deck.py 主题/演示标题.pptx --require-full
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 ```
 
-[内容输入](references/content-input.md) · [一般模型选用示例](references/model-playbook.md) · [执行风格与样板](references/executable-style.md) · [改造依据](references/architecture-v2.md)
+制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
 
-完整输入实例：[产品介绍](examples/cases/product-intro/content.json)、[经营复盘](examples/cases/operating-review/content.json)、[技术方案](examples/cases/technical-proposal/content.json)、[较高密度稿](examples/cases/dense-manuscript/content.json)。数据场景明确使用假设测试值。
+示例：[产品介绍](examples/cases/product-intro/content.json) · [经营复盘](examples/cases/operating-review/content.json) · [技术方案](examples/cases/technical-proposal/content.json) · [较高密度内容](examples/cases/dense-manuscript/content.json)。示例数值为演示用途。
 
 ```bash
 python -m unittest discover -s tests
@@ -56,6 +87,8 @@ node tests/test_style_gallery_client.js
 python tests/validate_design_pipeline.py --output /tmp/easy-ppt-validation
 ```
 
-集成验证从最小内容契约开始，覆盖4类文稿×3种执行语言，共12套完整PPT、87页及实际样板、真实渲染和变更缓存。它验证本地确定性生成及误用处理，不能冒充Hy4在WorkBuddy中的端到端表现；外部对比独立进行。
+</details>
 
-旧version:2的deck.json、HTML和布局工具继续兼容。复杂特殊版式仍需新增组件或经验证的外部后端；字体和渲染器差异以实际环境为准，没有渲染器时明确视觉未验证。
+## 许可
+
+本项目采用 [MIT License](LICENSE)。资源与依赖的许可信息见 [第三方声明](THIRD_PARTY_NOTICES.md)。

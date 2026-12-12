@@ -2,7 +2,7 @@
 """Validate minimal semantic input across four manuscript types and three languages.
 
 Runs scaffold -> executable style -> selected native samples -> full decks ->
-independent contracts -> actual renders/cache. It does not call or benchmark Hy4.
+independent contracts -> actual renders/cache. It uses synthetic visual choices for runtime verification.
 """
 import argparse
 import copy
@@ -43,6 +43,7 @@ def main():
         density=content['style'].get('density','comfortable')
         for lang in ('editorial','blueprint','signal'):
             value=copy.deepcopy(content);value['style']='../styles/'+lang+'-'+density+'.md'
+            value['style_selection']={'status':'pending'}
             write_json(dest/(lang+'.json'),value)
     # Raw scaffold requires no rendering or layout fields; a model then reviews relationships.
     _,scaffold_output=run(ROOT/'scripts/plan_deck.py','--init',out/'operating-review/outline.md','--output',out/'scaffold.json')
@@ -61,6 +62,15 @@ def main():
     for name in cases:
         for lang in ('editorial','blueprint','signal'):
             dest=out/name;content=dest/(lang+'.json');deck=dest/(lang+'.pptx');preview=dest/(lang+'-preview')
+            value=read_json(content)
+            if name=='product-intro':
+                lock=dest/(lang+'.lock.json')
+            else:
+                sample=dest/(lang+'-sample.pptx');lock=dest/(lang+'.lock.json')
+                page=next(p['id'] for p in value['pages'] if p['id']!='P1')
+                run(ROOT/'scripts/build_deck.py',content,'--pages',page,'--output',sample,'--lock-sample',lock)
+            run(ROOT/'scripts/confirm_style.py',content,'--style',content.parent/value['style'],'--sample',lock,
+                '--evidence','Synthetic fixture visual selection for '+name+'/'+lang+'; not a real user reply.')
             build_s,_=run(ROOT/'scripts/build_deck.py',content,'--output',deck)
             run(ROOT/'scripts/check_deck.py',deck,'--require-full','--report',dest/(lang+'-check.json'))
             render_s,_=run(ROOT/'scripts/render_pptx_preview.py',deck,'--output-dir',preview,'--contact-sheet')
@@ -87,7 +97,7 @@ def main():
       'results':results,'cache':{'unchanged':'zero PDF conversions for every deck','single_page_change':changed},
       'source_mode':'minimal version3 content; no recipe/relation/composition/coordinates in fixtures',
       'visual_review':'pending actual contact-sheet and high-risk-page inspection',
-      'boundary':'local content contract and deterministic tool execution; no Hy4 invocation or WorkBuddy comparison'})
+      'boundary':'synthetic visual choices and local deterministic execution; actual user approval and aesthetic judgment require the host conversation'})
     print(out/'validation.json')
 
 

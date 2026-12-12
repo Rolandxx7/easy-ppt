@@ -146,7 +146,9 @@ def render(entries, root=LIBRARY, page=None, approved_content=None, canvas=(16, 
         for license_file in sorted((root / "licenses").glob("*.txt")):
             notices.append("<pre>{}</pre>".format(html.escape(license_file.read_text(encoding="utf-8"))))
     client = Path(__file__).with_name("style_gallery_client.js").read_text(encoding="utf-8")
-    intro = ("同一页已确认信息：" + page + "。上屏文字可按方向提炼，独有信息和关键条件保持一致。每张都是完整页面，草图尚不能证明最终 PPT 的排版和可编辑性。"
+    actual = current and all(entry.get('_render_kind') == 'pptx-render' for entry in entries)
+    intro = (("同一页已确认信息：" + page + "。以下为实际 PPTX 样板，比较构图、字体、图形表达、留白与配色；所有方向均生成可编辑 PPT。请在对话中选择或提出修改。") if actual else
+             "同一页已确认信息：" + page + "。上屏文字可按方向提炼，独有信息和关键条件保持一致。每张都是完整页面；草图只用于效果预览。"
              if current else "这里展示的是原作者风格参考，不是你的 PPT 内容。示例中的人物、数字和图表不能作为你的事实或数据。选定后，再用你的正文做样板。")
     labels = "、".join(option_label(i) for i in range(len(entries)))
     reply = "请在对话中回复 " + labels + "，也可以说想如何组合或调整。此页面只提供预览，不会提交选择。"

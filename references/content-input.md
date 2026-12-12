@@ -9,7 +9,7 @@ python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.jso
 python scripts/plan_deck.py --catalog
 ```
 
-`--init` 生成保守草案，保留原稿，不自动判断因果。正文每个非空段落/条目有序号，`ref:1` 就是本页第一个来源单元；需要合并时用 `refs:[1,2]`。完整 ID 如 `P2.lead` 也可引用。标题可在 `## P1 标题`，导语按需写，普通段落无需“正文”标签。原文序号可用 `build_deck.py --source-units outline.md` 查看。
+`--init` 生成保守草案，保留原稿，不自动判断因果。草拟 style 不是用户选择，style_selection 初始为 pending；按 [样板与视觉确认](executable-style.md) 展示候选并收到实际回复后，由 confirm_style.py 记录，再生成全稿。正文每个非空段落/条目有序号，`ref:1` 就是本页第一个来源单元；需要合并时用 `refs:[1,2]`。完整 ID 如 `P2.lead` 也可引用。标题可在 `## P1 标题`，导语按需写，普通段落无需“正文”标签。原文序号可用 `build_deck.py --source-units outline.md` 查看。
 
 例如：
 
@@ -18,6 +18,7 @@ python scripts/plan_deck.py --catalog
   "version": 3,
   "outline": "outline.md",
   "style": {"language":"editorial"},
+  "style_selection": {"status":"pending"},
   "pages": [
     {"id":"P1","cover":true},
     {"id":"P2","steps":[

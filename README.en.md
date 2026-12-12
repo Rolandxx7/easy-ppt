@@ -71,7 +71,8 @@ These commands are for agents and developers; users do not need to run them:
 
 ```bash
 python scripts/plan_deck.py --init topic/outline.md --output topic/content.json
-python scripts/make_style_samples.py topic/content.json --page 4 --output-dir topic/candidates
+python scripts/make_style_samples.py topic/content.json --page 4 --directions topic/directions.json --output-dir topic/candidates
+python scripts/confirm_style.py topic/content.json --index topic/candidates/sample-index.json --option B --evidence "Actual visual choice and context"
 python scripts/build_deck.py topic/content.json --output topic/presentation.pptx
 python scripts/check_deck.py topic/presentation.pptx --require-full
 python scripts/render_pptx_preview.py topic/presentation.pptx --contact-sheet

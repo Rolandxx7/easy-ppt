@@ -1,0 +1,44 @@
+"""Keep provisional styles separate from a recorded visual choice.
+
+The agent must supply the actual visual-stage reply or explicit visual delegation.
+This validates scope, freshness and binding, not the truth of a conversation quote.
+"""
+from pathlib import Path
+from .contract import digest, read_json
+
+
+def content_basis(raw, base):
+    return digest({'outline_sha256': digest((Path(base)/raw['outline']).read_bytes()),
+                   'pages': raw['pages']})
+
+
+def validate_selection(raw, theme, base):
+    if raw.get('version') != 3:
+        return  # Existing version-2 projects retain their original contract.
+    choice = raw.get('style_selection')
+    if not isinstance(choice, dict) or choice.get('status') != 'confirmed':
+        raise ValueError('风格尚未确认：先展示样板并等待用户选择；仅确认文稿不能生成全稿。明确视觉代选授权可用 confirm_style.py --delegate 记录。')
+    if choice.get('scope') != 'visual-style' or choice.get('method') not in ('user-choice', 'user-reference', 'delegated'):
+        raise ValueError('确认记录必须针对视觉风格；文稿确认、预览点击和默认参数不是风格确认')
+    if not isinstance(choice.get('evidence'), str) or not choice['evidence'].strip():
+        raise ValueError('缺少用户实际风格选择或明确视觉代选授权的依据')
+    if choice.get('theme_sha256') != digest(theme):
+        raise ValueError('风格参数已变化：保留原选择，按实际修改要求重新出样板并确认；不能沿用旧确认')
+    sample = raw.get('approved_sample')
+    if choice['method'] != 'delegated' and not sample:
+        raise ValueError('用户选择须绑定实际选中的样板，不能把试做完成当成确认')
+    if sample:
+        path = Path(base) / sample
+        if not path.is_file() or choice.get('sample_lock_sha256') != digest(path.read_bytes()):
+            raise ValueError('选定样板锁已变化或未绑定；不能替换样板后沿用原确认')
+    elif choice.get('sample_lock_sha256'):
+        raise ValueError('原确认关联的样板已被移除')
+
+
+def validate_lock(spec, theme, scenes, base, runtime):
+    if not spec.get('approved_sample'):
+        return
+    lock = read_json(Path(base) / spec['approved_sample'])
+    sample = next((s for s in scenes if s['id'] == lock.get('page')), None)
+    if not sample or sample['sha256'] != lock.get('scene_sha256') or digest(theme) != lock.get('theme_sha256') or runtime != lock.get('runtime_sha256'):
+        raise ValueError('选定样板的内容、实现或风格发生变化；保留原锁并重新出样板，不能静默覆盖')

@@ -61,7 +61,7 @@ def bind(raw,pid,units,extra=()):
 
 def resolve_content(raw,units):
     if raw.get('version')!=3:raise ValueError('内容输入版本必须为3')
-    if set(raw)-{'version','outline','style','pages','approved_sample'}:raise ValueError('内容输入含未知字段；不需要 recipe/relation/composition')
+    if set(raw)-{'version','outline','style','pages','approved_sample','style_selection'}:raise ValueError('内容输入含未知字段；不需要 recipe/relation/composition')
     if not isinstance(raw.get('pages'),list) or not raw['pages']:raise ValueError('pages 须为非空数组')
     out={'version':2,'outline':raw['outline'],'theme':'journal','pages':[],'design':True}
     if raw.get('approved_sample'):out['approved_sample']=raw['approved_sample']
@@ -166,4 +166,5 @@ def scaffold(outline,units,cover=True):
         elif len(content)==1:p['claim']=content[0]
         else:p['points']=content
         pages.append(p)
-    return {'version':3,'outline':str(outline),'style':{'language':'editorial','density':'comfortable'},'pages':pages}
+    return {'version':3,'outline':str(outline),'style':{'language':'editorial','density':'comfortable'},
+            'style_selection':{'status':'pending'},'pages':pages}

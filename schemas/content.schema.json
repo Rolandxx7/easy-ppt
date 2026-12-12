@@ -1973,6 +1973,91 @@
       "items": {
         "$ref": "#/$defs/page"
       }
+    },
+    "style_selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "pending"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "confirmed"
+            },
+            "scope": {
+              "const": "visual-style"
+            },
+            "method": {
+              "enum": [
+                "user-choice",
+                "user-reference",
+                "delegated"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "theme_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "sample_lock_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "index_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "option": {
+              "type": "string",
+              "pattern": "^[A-C]$"
+            }
+          },
+          "required": [
+            "status",
+            "scope",
+            "method",
+            "evidence",
+            "theme_sha256"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "user-choice",
+                      "user-reference"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "sample_lock_sha256"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "additionalProperties": false

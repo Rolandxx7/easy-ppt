@@ -11,10 +11,11 @@ from easy_ppt.themes import load_theme, runtime_hash
 from easy_ppt.layout import compile_deck
 from easy_ppt.backend import build
 from easy_ppt.qa import inspect_pptx
+from easy_ppt.style_selection import validate_selection, validate_lock
 
 
-def prepare(path, selection=None):
-    path=Path(path).resolve(); spec=read_json(path)
+def prepare(path, selection=None, value=None):
+    path=Path(path).resolve(); spec=read_json(path) if value is None else value
     outline=(path.parent/spec['outline']).resolve()
     units=source_units(outline)
     if spec.get('version')==3:
@@ -53,12 +54,14 @@ def main(argv=None):
         deck=Path(args.deck).resolve()
         spec,outline,theme,scenes,warnings=prepare(deck,args.pages)
         runtime=runtime_hash()
-        if spec.get('approved_sample'):
-            lock=read_json(deck.parent/spec['approved_sample'])
-            sample=next((s for s in scenes if s['id']==lock.get('page')),None)
-            if not sample or sample['sha256']!=lock.get('scene_sha256') or digest(theme)!=lock.get('theme_sha256') or runtime!=lock.get('runtime_sha256'):
-                raise ValueError('选定样板的内容、实现或风格发生变化；保留原锁并重新出样板，不能静默覆盖')
+        validate_lock(spec,theme,scenes,deck.parent,runtime)
         chosen=selected_pages(args.pages,scenes)
+        raw=read_json(deck)
+        if raw.get('version')==3 and not args.preflight:
+            if args.pages and len(chosen)==1:
+                pass  # A single-page candidate remains a preview, even for a one-page deck.
+            else:
+                validate_selection(raw,theme,deck.parent)
         if args.lock_sample and (len(chosen)!=1 or args.preflight): raise ValueError('--lock-sample 需要恰好一页实际生成的样板')
         lock_value=None
         if args.lock_sample:
@@ -74,6 +77,8 @@ def main(argv=None):
         old=read_json(contract_path) if contract_path.exists() else {}
         previous={s['id']:s['sha256'] for s in old.get('scenes',[])}
         contract={'version':2,'deck':str(deck),'deck_sha256':digest(deck.read_bytes()),'outline':str(outline),
+                  'purpose':'sample' if args.pages else 'delivery',
+                  'style_selection':raw.get('style_selection'),
                   'outline_sha256':digest(outline.read_bytes()),'runtime_sha256':runtime,'theme':theme,'scenes':chosen,
                   'changed_pages':[s['id'] for s in chosen if previous.get(s['id'])!=s['sha256'] or old.get('runtime_sha256')!=runtime],
                   'warnings':warnings,'visual_review':'pending; inspect rendered pages/contact sheet, source meaning and sample fidelity'}

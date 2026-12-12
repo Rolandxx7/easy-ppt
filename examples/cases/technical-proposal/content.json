@@ -188,5 +188,8 @@
         ]
       }
     }
-  ]
+  ],
+  "style_selection": {
+    "status": "pending"
+  }
 }

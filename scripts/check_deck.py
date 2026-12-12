@@ -7,6 +7,7 @@ from build_deck import prepare
 from easy_ppt.contract import digest, read_json, write_json
 from easy_ppt.themes import runtime_hash
 from easy_ppt.qa import inspect_pptx
+from easy_ppt.style_selection import validate_selection
 
 
 def check(pptx,deck=None,contract_path=None,require_full=False):
@@ -16,6 +17,12 @@ def check(pptx,deck=None,contract_path=None,require_full=False):
     source=Path(deck).resolve() if deck else Path(c['deck'])
     spec,outline,theme,scenes,warnings=prepare(source,','.join(s['id'] for s in c['scenes']))
     errors=[]
+    raw=read_json(source)
+    if require_full and raw.get('version')==3:
+        if c.get('purpose')!='delivery':errors.append('样板预览不能作为正式交付；须在风格确认后生成成品')
+        try:validate_selection(raw,theme,source.parent)
+        except ValueError as exc:errors.append(str(exc))
+        if c.get('style_selection')!=raw.get('style_selection'):errors.append('成品未绑定当前视觉确认记录')
     if require_full and [s['id'] for s in c['scenes']]!=[p['id'] for p in spec['pages']]:errors.append('交付检查要求覆盖全部页面，当前只是样板或部分页')
     if c['version']!=2: errors.append('contract 版本错误')
     if digest(source.read_bytes())!=c['deck_sha256']: errors.append('deck.json 已变化，须重新生成')

@@ -20,8 +20,10 @@ sample made with the user's approved copy. Custom references remain equally vali
 
 ### Required transition: offer choices before writing the full guide
 
-Keep three distinct states: manuscript approved → visual direction chosen → visual
-proposal approved. Do not collapse them into one “continue” response.
+Keep manuscript approval distinct from visual confirmation. An actual sample that
+fully shows a direction can be confirmed in one choice; do not ask twice. When the
+user has only chosen an abstract description, show its actual sample for approval
+unless already waived. Do not collapse these into a manuscript-stage “continue”.
 
 If no direction has been explicitly selected for this deck, the first response
 after manuscript approval should recommend usually three concrete, distinct visual directions from the full approved manuscript using [style-ranking.md](style-ranking.md) and invite a PPT/PDF/image/link reference or
@@ -43,11 +45,13 @@ without asking again. “推荐一下” requests recommendations, not automatic
 A reference may still need clarification about which features to borrow; do not
 turn this into a long questionnaire.
 
-After selection, compile the detailed design and representative sample, then obtain
-approval of that proposal unless the user has explicitly waived it. Finalize the
-complete `style.md` only from the selected/authorized direction, recording actual
-approval or delegation and not marking unreviewed work approved. Preview builders
-may use provisional parameters; these do not constitute a confirmed specification.
+When the shown actual sample already expresses the visual proposal, the user's
+choice confirms it: reuse that sample without a second confirmation. If the later
+implementation must materially change the selected effect, show the concrete
+alternative and follow the user's existing authorization or obtain a new choice.
+For v3, record the actual visual reply/delegation with confirm_style.py before full
+generation. Candidate style.md files are provisional; their existence, default
+parameters and successful builds never constitute user approval.
 
 ### Derive the three styles; never use fixed expression-mode slots
 

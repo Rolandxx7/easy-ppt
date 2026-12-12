@@ -1,4 +1,4 @@
-> v3 新任务默认使用 [最小内容输入](content-input.md) 和 [执行风格与样板](executable-style.md)。本页保留 version:2 工程兼容；不要让新任务重复填写 recipe、relation、composition 或旧版多份记录。
+> v3 新任务默认使用 [最小内容输入](content-input.md) 和 [执行风格与样板](executable-style.md)。本页保留 version:2 工程兼容；v3 由 confirm_style.py 在实际视觉选择后同时记录 style_selection 与样板锁，单独写 approved_sample 不算用户确认。不要让新任务重复填写 recipe、relation、composition 或旧版多份记录。
 
 # 样板一致性 v2
 

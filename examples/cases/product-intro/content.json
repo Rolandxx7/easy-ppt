@@ -109,7 +109,7 @@
         "options": [
           {
             "ref": 1,
-            "label": "杂志编辑",
+            "label": "杂志排版",
             "detail": "同页真实样板",
             "image": "samples/editorial.png"
           },
@@ -207,5 +207,8 @@
         "text": "有问题 → 修正规格，再生成与复检"
       }
     }
-  ]
+  ],
+  "style_selection": {
+    "status": "pending"
+  }
 }

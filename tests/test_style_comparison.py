@@ -121,6 +121,15 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256((self.root/'source0.png').read_bytes()).hexdigest(),
                          hashlib.sha256(self.entries[0]['_image_bytes']).hexdigest())
 
+    def test_real_pptx_options_explain_visual_choice_and_wait_for_chat_reply(self):
+        entries=[dict(e,_render_kind='pptx-render',_render_label='实际 PPTX 渲染') for e in self.entries]
+        page=render(entries,page='P2',approved_content='同一页实际内容')
+        self.assertIn('比较构图、字体、图形表达、留白与配色',page)
+        self.assertIn('所有方向均生成可编辑 PPT',page)
+        self.assertNotIn('草图尚不能证明',page)
+        self.assertIn('请在对话中回复 A、B、C',page)
+        self.assertNotIn('data-choose',page)
+
     def test_long_titles_wrap_without_dropping_text_and_single_direction_is_supported(self):
         self.entries[0]['name']='很长的视觉方向名称，需要完整换行展示。'*10
         info=package_candidates(self.entries[:1],self.root/'long.html','P2')

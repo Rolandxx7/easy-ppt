@@ -6,7 +6,7 @@ from .themes import ROOT, load_theme, available_fonts
 from vendor.slide_maker_contrast import _contrast
 
 LIBRARY=ROOT/'assets/design-library/slide-maker'
-LANGUAGES={'editorial':('editorial','journal','杂志编辑：衬线焦点、开放分栏、引语与大图'),
+LANGUAGES={'editorial':('editorial','journal','杂志排版：衬线焦点、开放分栏、引语与大图'),
            'blueprint':('drafting','drafting','技术图纸：线序、对齐轨道、步骤与责任分区'),
            'signal':('poster','poster','重点海报：大字与数字、非对称主次、克制色面')}
 

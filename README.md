@@ -71,7 +71,8 @@ npx skills add Rolandxx7/easy-ppt
 
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.json
-python scripts/make_style_samples.py 主题/content.json --page 4 --output-dir 主题/candidates
+python scripts/make_style_samples.py 主题/content.json --page 4 --directions 主题/directions.json --output-dir 主题/candidates
+python scripts/confirm_style.py 主题/content.json --index 主题/candidates/sample-index.json --option B --evidence "实际视觉选择回复"
 python scripts/build_deck.py 主题/content.json --output 主题/演示标题.pptx
 python scripts/check_deck.py 主题/演示标题.pptx --require-full
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet

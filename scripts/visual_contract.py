@@ -87,11 +87,11 @@ def visual_review_issues(plan, rows):
     return issues
 
 
-def check_graphics(pptx, plan_path):
+def check_graphics(pptx, plan_path, *, min_graphics=2):
     """Confirm graphic primitives and declared spatial encodings exist in PPTX."""
     from pptx import Presentation
     from validate_layout import inventory
-    plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
+    plan = plan_path if isinstance(plan_path,dict) else json.loads(Path(plan_path).read_text(encoding='utf-8'))
     if plan.get('mode') == 'verbatim':
         return []
     prs = Presentation(pptx)
@@ -145,7 +145,7 @@ def check_graphics(pptx, plan_path):
             if not chart_ids:
                 issues.append('P%d 声明的原生图表在实际 PPTX 中不存在' % number)
         else:
-            if len(graphic_ids)<2 and not (picture_ids and graphic_ids and len(expanded)>=3):
+            if len(graphic_ids)<min_graphics and not (picture_ids and graphic_ids and len(expanded)>=3):
                 issues.append('P%d 主图缺少实际图形构件：纯文本框、单个装饰图标或单图不能证明图形转译' % number)
             for key in picture_ids:
                 row=next(r for r in geometry[number-1] if r['id']==key)

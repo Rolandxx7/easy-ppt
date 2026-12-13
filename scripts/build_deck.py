@@ -12,6 +12,7 @@ from easy_ppt.layout import compile_deck
 from easy_ppt.backend import build
 from easy_ppt.qa import inspect_pptx
 from easy_ppt.style_selection import validate_selection, validate_lock
+from easy_ppt.page_design import require_designs,inspect_design
 
 
 def prepare(path, selection=None, value=None):
@@ -62,6 +63,7 @@ def main(argv=None):
                 pass  # A single-page candidate remains a preview, even for a one-page deck.
             else:
                 validate_selection(raw,theme,deck.parent)
+                require_designs(raw)
         if args.lock_sample and (len(chosen)!=1 or args.preflight): raise ValueError('--lock-sample 需要恰好一页实际生成的样板')
         lock_value=None
         if args.lock_sample:
@@ -77,6 +79,7 @@ def main(argv=None):
         old=read_json(contract_path) if contract_path.exists() else {}
         previous={s['id']:s['sha256'] for s in old.get('scenes',[])}
         contract={'version':2,'deck':str(deck),'deck_sha256':digest(deck.read_bytes()),'outline':str(outline),
+                  'input_snapshot':raw,'page_design_version':1,
                   'purpose':'sample' if args.pages else 'delivery',
                   'style_selection':raw.get('style_selection'),
                   'outline_sha256':digest(outline.read_bytes()),'runtime_sha256':runtime,'theme':theme,'scenes':chosen,
@@ -86,10 +89,13 @@ def main(argv=None):
         write_json(contract_path,contract)
         build(chosen,theme,output)
         errors=inspect_pptx(output,chosen,theme)
+        design_report=inspect_design(output,spec,[s['id'] for s in chosen],source_units(outline))
+        errors+=design_report['errors']
         if errors: raise ValueError('\n'.join(errors))
         if lock_value: write_json(Path(args.lock_sample),lock_value)
         print('Built %d editable pages: %s\nContract: %s\nChanged: %s'%(len(chosen),output,contract_path,', '.join(contract['changed_pages']) or 'none'))
         for warning in warnings: print('REVIEW: '+warning)
+        if design_report['missing_pages']:print('DESIGN PENDING: '+', '.join(design_report['missing_pages'])+'；这是试制页，不能作为设计已完成的交付')
         return 0
     except (ValueError,KeyError,TypeError,OSError) as exc:
         print('ERROR: '+str(exc),file=sys.stderr); return 2

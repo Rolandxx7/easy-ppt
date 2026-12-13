@@ -5,7 +5,6 @@ No geometry is inferred from the generated deck.
 """
 import math
 import re
-from collections import Counter
 from pathlib import Path
 from .contract import check_coverage, digest
 
@@ -247,8 +246,14 @@ def compile_page(page, theme, units, base):
             node['asset_sha256']=digest(asset.read_bytes())
     # Do not count decorative page numbers as preservation of source numbers.
     check_coverage(page,units,'\n'.join(visible))
+    from .page_design import geometry_issues,complete,graphic_contract
+    design_errors=geometry_issues(page,s.nodes)
+    if design_errors:raise ValueError('\n'.join(design_errors))
     scene={'id':pid,'design_decision':getattr(s,'design_decision',None),'theme_sha256':digest(theme),'recipe':recipe,'relation':page['relation'],'nodes':s.nodes,'edges':s.edges,
            'source_sha256':digest({k:v for k,v in units.items() if k.split('.')[0]==pid})}
+    if 'design' in page:
+        scene['design']=page['design']
+        if complete(page['design']):scene['design_bindings']=graphic_contract(page,1)
     scene['sha256']=digest(scene)
     return scene
 
@@ -260,7 +265,7 @@ def validate_spec(spec):
         raise ValueError('deck.json 含未知顶层字段')
     if not isinstance(spec.get('outline'), str) or not isinstance(spec.get('pages'), list) or not spec['pages']:
         raise ValueError('outline 须为路径，pages 须为非空数组')
-    common = {'id','recipe','relation','title','lead','protected','source','composition'}
+    common = {'id','recipe','relation','title','lead','protected','source','composition','design'}
     keys = {'cover': {'items'}, 'statement': {'items'}, 'parallel': {'items'}, 'comparison': {'items'},
             'process': {'items'}, 'feedback': {'items','return_label'},
             'choice': {'options','decision','result','inputs'}, 'merge': {'inputs','output'},
@@ -270,15 +275,18 @@ def validate_spec(spec):
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):
             raise ValueError('无效页面 id')
         recipe=page.get('recipe')
+        if 'design' in page and not page.get('composition','').startswith('auto-'):
+            raise ValueError(page['id']+': design 只用于 v3 可执行构图路径，旧布局不能静默忽略')
         if page.get('composition'):
             from .visuals import COMPOSITIONS
             from .design import COMPOSITIONS as AUTO_COMPOSITIONS
             if dict(COMPOSITIONS,**AUTO_COMPOSITIONS).get(page['composition'])!=recipe: raise ValueError(page['id']+': composition 与 recipe 不匹配')
-        if recipe not in keys or set(page)-(common|keys[recipe]):
+        page_keys=keys.get(recipe,set()) | ({'notes'} if page.get('composition')=='auto-points' else set())
+        if recipe not in keys or set(page)-(common|page_keys):
             raise ValueError(page['id']+': 未知页型或字段')
         if not isinstance(page.get('protected',[]),list) or any(not isinstance(x,str) or not x for x in page.get('protected',[])):
             raise ValueError(page['id']+': protected 须为非空短语数组')
-        for key in ('items','options','inputs','paths'):
+        for key in ('items','options','inputs','paths','notes'):
             if key not in page: continue
             if not isinstance(page[key],list): raise ValueError(key+': 必须为数组')
             for item in page[key]:
@@ -305,9 +313,11 @@ def compile_deck(spec,theme,units,base,selection=None):
         if len(ids)!=len(set(ids)) or not set(ids)<=set(expected):raise ValueError('无效或重复的 --pages')
         chosen=[p for p in pages if p['id'] in ids]
     scenes=[compile_page(p,theme,units,base) for p in chosen]
-    counts=Counter(p['recipe'] for p in pages)
     warnings=[]
-    for i in range(len(pages)-2):
-        if len({p['recipe'] for p in pages[i:i+3]})==1:
-            warnings.append('%s–%s 连续相同构图，人工检查是否符合信息关系，不为变化强加图表'%(pages[i]['id'],pages[i+2]['id']))
+    # Check the executed composition, rather than treating every parallel or
+    # process page as identical regardless of its chosen geometry.
+    for i in range(len(scenes)-2):
+        group=scenes[i:i+3]
+        if len({(s['recipe'],(s.get('design_decision') or {}).get('layout')) for s in group})==1:
+            warnings.append('%s–%s 连续相同构图，人工检查是否符合信息关系，不为变化强加图表'%(group[0]['id'],group[-1]['id']))
     return scenes,warnings

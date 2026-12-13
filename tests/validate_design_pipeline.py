@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate minimal semantic input across four manuscript types and three languages.
+"""Validate executable page design across four manuscript types and three languages.
 
 Runs scaffold -> executable style -> selected native samples -> full decks ->
 independent contracts -> actual renders/cache. It uses synthetic visual choices for runtime verification.
@@ -73,12 +73,18 @@ def main():
                 '--evidence','Synthetic fixture visual selection for '+name+'/'+lang+'; not a real user reply.')
             build_s,_=run(ROOT/'scripts/build_deck.py',content,'--output',deck)
             run(ROOT/'scripts/check_deck.py',deck,'--require-full','--report',dest/(lang+'-check.json'))
+            report=read_json(dest/(lang+'-check.json'))
+            if report['design_check']['status']!='checked' or report['design_check']['errors']:
+                raise AssertionError('default page design inspection did not pass: '+repr(report['design_check']))
+            if len(report['design_check']['checked_pages'])!=len(value['pages']):
+                raise AssertionError('not all pages underwent design inspection')
             render_s,_=run(ROOT/'scripts/render_pptx_preview.py',deck,'--output-dir',preview,'--contact-sheet')
             cached_s,cache=run(ROOT/'scripts/render_pptx_preview.py',deck,'--output-dir',preview,'--contact-sheet')
             if 'PDF conversions: 0' not in cache:raise AssertionError('unchanged cache failed')
             contract=read_json(deck.with_suffix('.contract.json'))
             result={'case':name,'language':lang,'pages':len(contract['scenes']),'build_s':build_s,'render_s':render_s,'cached_s':cached_s,
-                'decisions':[{'id':s['id'],**s['design_decision']} for s in contract['scenes']], 'contact_sheet':str(preview/'contact-sheet.png')}
+                'design_check':report['design_check'],
+                'decisions':[{'id':s['id'],'requested':s['design'],**s['design_decision']} for s in contract['scenes']], 'contact_sheet':str(preview/'contact-sheet.png')}
             results.append(result)
             print('%s / %s: %d pages, build %.2fs, render %.2fs'%(name,lang,result['pages'],build_s,render_s),flush=True)
     # Check one-page changes update only that page, and restore the delivered specimen.
@@ -95,7 +101,7 @@ def main():
     run(ROOT/'scripts/render_pptx_preview.py',deck,'--output-dir',dest/'editorial-preview','--contact-sheet')
     write_json(out/'validation.json',{'ok':True,'cases':4,'languages':3,'total_full_pages':sum(r['pages'] for r in results),
       'results':results,'cache':{'unchanged':'zero PDF conversions for every deck','single_page_change':changed},
-      'source_mode':'minimal version3 content; no recipe/relation/composition/coordinates in fixtures',
+      'source_mode':'version3 content with explicit page designs; no recipe/relation/composition/coordinates in fixtures',
       'visual_review':'pending actual contact-sheet and high-risk-page inspection',
       'boundary':'synthetic visual choices and local deterministic execution; actual user approval and aesthetic judgment require the host conversation'})
     print(out/'validation.json')

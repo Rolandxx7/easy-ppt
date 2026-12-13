@@ -69,6 +69,8 @@ npx skills add Rolandxx7/easy-ppt
 
 以下供智能体和开发者使用，普通用户无需手动执行：
 
+`--init` 生成带来源与待完成设计的草案。智能体须补齐各页的表达目标、受支持构图及视觉载体，正式全稿会检查设计是否落实到实际对象；字段与旧 v3 草案迁移见[逐页设计契约](references/page-design.md)。
+
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.json
 python scripts/make_style_samples.py 主题/content.json --page 4 --directions 主题/directions.json --output-dir 主题/candidates

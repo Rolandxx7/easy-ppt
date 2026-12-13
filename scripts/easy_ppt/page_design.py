@@ -1,0 +1,279 @@
+"""Executable page intent and checks independent of the layout generator.
+
+The model chooses supported compositions; this module never draws or infers a
+contract from the finished file. Geometry checks measure declared relationships,
+not whether a second invocation of the generator reproduces the same mistake.
+"""
+import copy
+
+LAYOUTS={
+    'cover':('cover-left','cover-center'), 'claim':('claim',),
+    'points':('columns','grid','stack','focus-left','focus-right','artifacts'),
+    'pairs':('rows',), 'steps':('horizontal','vertical','outcome','artifacts'),
+    'cycle':('horizontal','vertical','artifacts'), 'timeline':('horizontal','vertical','artifacts'),
+    'alternatives':('options','previews'), 'merge':('converge-right','converge-down'),
+    'routes':('converge-check',), 'metrics':('metrics',), 'chart':('chart',),
+    'table':('table',), 'evidence':('image-left','image-right'),
+}
+VISUALS={'text','diagram','artifacts','previews','chart','table','image'}
+
+
+def complete(design):
+    return isinstance(design,dict) and {'message','layout','visual'}<=set(design) and design.get('status')!='pending'
+
+
+def page_kind(page):
+    return page['composition'][5:]
+
+
+def normalize_design(value,page,units):
+    pid=page['id'];kind=page_kind(page)
+    if value=={'status':'pending'}:return copy.deepcopy(value)
+    if not isinstance(value,dict) or set(value)-{'message','layout','focus','visual'}:
+        raise ValueError(pid+': design 仅接受 message/layout/focus/visual；用 --catalog 查看可执行构图')
+    if not isinstance(value.get('message'),str) or not value['message'].strip():
+        raise ValueError(pid+': design.message 需要说明本页要传达什么')
+    layout=value.get('layout')
+    if layout not in LAYOUTS[kind]:
+        raise ValueError(pid+': 不支持 design.layout='+repr(layout)+'；'+kind+' 可用 '+', '.join(LAYOUTS[kind]))
+    result=copy.deepcopy(value);items=page.get('items',[])
+    if layout in ('focus-left','focus-right'):
+        focus=value.get('focus')
+        if type(focus) is not int or not 1<=focus<=len(items):
+            raise ValueError(pid+': 主次构图须用 focus 指定本页第几项为重点（从1开始）')
+    elif layout=='outcome':
+        if not 2<=len(items)<=3:raise ValueError(pid+': outcome 需要2–3个实际步骤')
+        if 'focus' in value and value['focus']!=len(items):raise ValueError(pid+': outcome 的焦点须为末步产物')
+        result['focus']=len(items)
+    elif 'focus' in value:raise ValueError(pid+': 当前构图不消费 focus，请选择 focus-left/focus-right/outcome')
+    illustrated=any(i.get('visual') for i in items)
+    if layout=='artifacts' and (not 2<=len(items)<=3 or not all(i.get('visual') for i in items)):
+        raise ValueError(pid+': artifacts 构图需要2–3项实际对象示意')
+    if illustrated and kind in ('points','steps','cycle','timeline') and layout not in ('artifacts','focus-left','focus-right','outcome'):
+        raise ValueError(pid+': 已指定对象示意，请使用 artifacts 或支持对象的主次构图，不能忽略 design.layout')
+    visual=value.get('visual')
+    if not isinstance(visual,dict) or set(visual)-{'kind','ref','refs','basis'} or visual.get('kind') not in VISUALS:
+        raise ValueError(pid+': design.visual 需要有效 kind，以及 ref/refs 或文字表达的 basis')
+    vk=visual['kind']
+    compatible={'diagram':{'steps','cycle','timeline','pairs','merge','routes','alternatives'},
+                'artifacts':{'points','steps','cycle','timeline'},'previews':{'alternatives'},
+                'chart':{'chart'},'table':{'table'},'image':{'evidence'}}
+    if vk!='text' and kind not in compatible[vk]:
+        raise ValueError(pid+': '+kind+' 不能兑现 '+vk+' 主视觉；请选择真实内容关系或文字依据')
+    if vk=='text':
+        if kind in ('chart','table','evidence') or layout in ('artifacts','previews') or illustrated:
+            raise ValueError(pid+': 当前内容已有明确视觉载体，不能用 text 绕过对象检查')
+        if not isinstance(visual.get('basis'),str) or not visual['basis'].strip():
+            raise ValueError(pid+': 文字表达须提供 design.visual.basis，说明本页为何以文字承载')
+    elif 'basis' in visual:raise ValueError(pid+': basis 只用于文字表达；图形须绑定实际来源')
+    if vk=='artifacts' and not (illustrated and all(i.get('visual') for i in items)):
+        raise ValueError(pid+': artifacts 主视觉没有实际对象示意')
+    if vk=='previews' or layout=='previews':
+        if vk!='previews' or not all(i.get('image') for i in page.get('options',[])):
+            raise ValueError(pid+': previews 需要每个真实选项的实际图片，不能用文字占位')
+    if vk=='diagram' and (layout=='previews' or (illustrated and layout=='artifacts')):
+        raise ValueError(pid+': 请按实际载体声明 previews/artifacts，不能把对象展示冒充关系图')
+    if 'ref' in visual and 'refs' in visual:raise ValueError(pid+': visual 的 ref/refs 只填一种')
+    refs=visual.get('refs',[visual['ref']] if 'ref' in visual else [])
+    if not isinstance(refs,list):raise ValueError(pid+': design.visual.refs 须为数组')
+    source=[]
+    for ref in refs:
+        ref=pid+'.body.'+str(ref) if type(ref) is int and ref>0 else ref
+        if not isinstance(ref,str) or ref not in units or not ref.startswith(pid+'.') or ref in source:
+            raise ValueError(pid+': 主视觉来源无效、重复或越页 '+repr(ref))
+        source.append(ref)
+    if vk!='text' and not source:raise ValueError(pid+': 主视觉须用 ref/refs 绑定本页原稿')
+    def represented(value):
+        if isinstance(value,dict):return set(value.get('source',[])) | set().union(*(represented(v) for k,v in value.items() if k not in ('source','design')))
+        if isinstance(value,list):return set().union(*(represented(v) for v in value))
+        return set()
+    carrier=page.get('image') if vk=='image' else page.get('options') if vk=='previews' else {k:v for k,v in page.items() if k not in ('notes','design')}
+    bound=represented(carrier)
+    if vk=='text' and page.get('title',units.get(pid+'.title')):bound.add(pid+'.title')
+    if not set(source)<=bound:raise ValueError(pid+': 主视觉来源不属于实际绑定的主体对象；不能用设计说明代替信息上屏')
+    result['visual']={k:v for k,v in visual.items() if k not in ('ref','refs')}
+    result['visual']['source']=source
+    return result
+
+
+def require_designs(raw,ids=None):
+    if raw.get('version')!=3:return
+    missing=[p['id'] for p in raw['pages'] if (ids is None or p['id'] in ids) and not complete(p.get('design'))]
+    if missing:raise ValueError('逐页设计尚未完成：'+', '.join(missing)+'；补齐 design 的表达目标、可执行构图与视觉载体，再生成正式稿')
+
+
+def main_prefixes(page):
+    kind=page_kind(page);n=len(page.get('items',[]))
+    if kind in ('points','metrics'):return [('item' if kind=='points' else 'metric')+str(i) for i in range(n)]
+    if kind in ('steps','cycle','timeline'):return ['step'+str(i) for i in range(n)]
+    if kind=='merge':return ['input'+str(i) for i in range(len(page['inputs']))]+['output']
+    if kind=='routes':return ['input'+str(i) for i in range(len(page['paths']))]+['output','check']
+    if kind=='alternatives':return ['option'+str(i) for i in range(len(page['options']))]+['decision']
+    return []
+
+
+def graphic_contract(page,number):
+    """Bindings are derived from chosen components, never from observed output."""
+    d=page['design'];kind=page_kind(page);vk=d['visual']['kind'];pid=page['id']
+    if vk=='text':return {'page':number,'visual':{'exception':{'type':'no-supported-relation','basis':d['visual']['basis']}}}
+    names=[];relations=[];types={}
+    def add(name,typ=None):
+        if name not in names:names.append(name)
+        if typ:types[name]=typ
+        return 'name:'+pid+'.'+name
+    def rel(mode,members):relations.append({'type':mode,'members':members})
+    prefixes=main_prefixes(page)
+    if vk=='diagram':
+        if kind=='pairs':
+            for i in range(len(page['items'])):
+                left=add('pair%d.left'%i,'text');right=add('pair%d.right'%i,'text')
+                add('edge-left%d-right%d'%(i,i),'line');rel('left-to-right',[left,right])
+        else:
+            labels={p:add(p+('.label' if p!='decision' else ''),'text') for p in prefixes}
+            if kind in ('steps','cycle','timeline'):
+                for a,b in zip(prefixes,prefixes[1:]):add('edge-'+a+'-'+b,'line')
+                if d['layout']=='outcome':
+                    for p in prefixes[:-1]:rel('left-to-right',[labels[p],labels[prefixes[-1]]])
+                else:rel('left-to-right' if d['layout']=='horizontal' else 'top-to-bottom',[labels[p] for p in prefixes])
+                if kind=='cycle':add('return-up' if d['layout']=='horizontal' else 'return-entry','line')
+                if d['layout'] in ('horizontal','vertical'):
+                    for p in prefixes:add(p+'.marker','shape')
+            elif kind in ('merge','routes'):
+                for p in prefixes:
+                    if p.startswith('input'):
+                        add('edge-'+p+'-output','line')
+                        rel('top-to-bottom' if d['layout']=='converge-down' else 'left-to-right',[labels[p],labels['output']])
+                if kind=='routes':
+                    add('edge-output-check','line');add('return-up','line');rel('left-to-right',[labels['output'],labels['check']])
+            elif kind=='alternatives':
+                for p in prefixes[:-1]:
+                    add(p+'.edge','line');rel('top-to-bottom',[labels[p],labels['decision']])
+    elif vk=='artifacts':
+        papers=[add('object%d.paper'%i,'shape') for i in range(len(page['items']))]
+        rel('separate',papers)
+        if kind in ('steps','cycle','timeline'):
+            for a,b in zip(prefixes,prefixes[1:]):add('edge-'+a+'-'+b,'line')
+            if d['layout']=='outcome':
+                for paper in papers[:-1]:rel('left-to-right',[paper,papers[-1]])
+            else:rel('left-to-right',papers)
+            if kind=='cycle':add('return-up','line')
+    elif vk=='chart':add('chart','chart')
+    elif vk=='table':add('table','table')
+    elif vk=='image':add('evidence','image')
+    elif vk=='previews':
+        for i in range(len(page['options'])):add('option%d.preview'%i,'image')
+        rel('left-to-right',['name:'+pid+'.option%d.preview'%i for i in range(len(page['options']))])
+    visual={'object_id':'main','message':d['message'],'form':d['layout'],
+            'replaces':d['visual']['source'],'bindings':['name:'+pid+'.'+n for n in names],'relations':relations}
+    return {'page':number,'objects':[{'id':'main','kind':'chart' if vk=='chart' else 'diagram','source_ids':d['visual']['source']}],
+            'visual':visual,'required_types':{pid+'.'+n:t for n,t in types.items()}}
+
+
+def geometry_issues(page,nodes):
+    """Check intent using observable bounds/types, without calling any renderer."""
+    d=page.get('design')
+    if not complete(d):return []
+    pid=page['id'];layout=d['layout'];issues=[];by_name={n['id']:n for n in nodes}
+    expected=graphic_contract(page,1)
+    for name,kind in expected.get('required_types',{}).items():
+        node=by_name.get(name)
+        if node is None or node['kind']!=kind:issues.append(pid+': 设计要求的实际 '+kind+' 对象缺失或类型错误：'+name)
+    for relation in expected.get('visual',{}).get('relations',[]):
+        targets=[by_name.get(name.removeprefix('name:')) for name in relation['members']]
+        if any(n is None for n in targets):continue
+        boxes=[n['box'] for n in targets];mode=relation['type'];good=True
+        if mode in ('left-to-right','top-to-bottom'):
+            axis=0 if mode=='left-to-right' else 1
+            centers=[b[axis]+b[axis+2]/2 for b in boxes]
+            good=all(b-a>2 for a,b in zip(centers,centers[1:]))
+        elif mode=='separate':
+            good=all(min(a[0]+a[2],b[0]+b[2])-max(a[0],b[0])<=2 or min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])<=2 for i,a in enumerate(boxes) for b in boxes[i+1:])
+        if not good:issues.append(pid+': 实际主体未实现空间关系 '+mode)
+    def group(prefix):
+        found=[n for n in nodes if (n['id']==pid+'.'+prefix or n['id'].startswith(pid+'.'+prefix+'.')) and n['kind'] in ('text','image','chart','table','vector')]
+        # Artifact drawings belong to the corresponding semantic content item.
+        index=prefix[4:] if prefix.startswith(('item','step')) else None
+        if index is not None:found.extend(n for n in nodes if n['id'].startswith(pid+'.object'+index+'.') and not n['id'].endswith('.bar'))
+        if not found:return None
+        x=min(n['box'][0] for n in found);y=min(n['box'][1] for n in found)
+        return [x,y,max(n['box'][0]+n['box'][2] for n in found)-x,max(n['box'][1]+n['box'][3] for n in found)-y]
+    prefixes=main_prefixes(page);boxes=[group(p) for p in prefixes]
+    if prefixes and any(b is None for b in boxes):issues.append(pid+': 设计中的主体内容组缺失')
+    elif boxes:
+        if layout in ('columns','stack','horizontal','vertical'):
+            axis=0 if layout in ('columns','horizontal') else 1
+            centers=[b[axis]+b[axis+2]/2 for b in boxes]
+            if not all(b-a>2 for a,b in zip(centers,centers[1:])):issues.append(pid+': 未实现声明的 '+layout+' 阅读方向')
+            if layout in ('columns','stack'):
+                same=1-axis
+                if max(b[same] for b in boxes)-min(b[same] for b in boxes)>4:issues.append(pid+': 同级内容未按 '+layout+' 对齐')
+        if layout=='grid':
+            if len(boxes)>2 and (abs(boxes[0][1]-boxes[1][1])>4 or boxes[2][1]<=boxes[0][1]+4):
+                issues.append(pid+': 未实现声明的两列 grid')
+        if layout in ('focus-left','focus-right','outcome'):
+            index=d['focus']-1;focus=boxes[index];others=[b for i,b in enumerate(boxes) if i!=index]
+            left=layout!='focus-right' and layout!='outcome'
+            fx=focus[0]+focus[2]/2
+            if not all((fx<b[0]+b[2]/2 if left else fx>b[0]+b[2]/2) for b in others):issues.append(pid+': 焦点位置未实现 '+layout)
+            label=by_name.get(pid+'.'+prefixes[index]+'.label')
+            sizes=[by_name.get(pid+'.'+p+'.label',{}).get('size',0) for i,p in enumerate(prefixes) if i!=index]
+            dominant=label and label.get('size',0)>=1.25*max(sizes or [0]) and label.get('size',0)>0
+            if not dominant and focus[2]<1.3*max(b[2] for b in others):issues.append(pid+': 声明的焦点没有实际字号或尺度优势')
+    if layout in ('image-left','image-right'):
+        image=by_name.get(pid+'.evidence');text_nodes=[n for n in nodes if n['id'].startswith(pid+'.evidence-note')]
+        if image and text_nodes:
+            ix,_,iw,_=image['box'];tx=min(n['box'][0] for n in text_nodes)
+            tr=max(n['box'][0]+n['box'][2] for n in text_nodes)
+            if (layout=='image-left' and ix+iw>tx+4) or (layout=='image-right' and ix<tr-4):issues.append(pid+': 图文位置未实现 '+layout)
+    if layout=='cover-center':
+        title=by_name.get(pid+'.title')
+        if title and (abs(title['box'][0]+title['box'][2]/2-640)>4 or title.get('align')!='center'):
+            issues.append(pid+': 封面标题未实现居中构图')
+    if layout=='cover-left':
+        title=by_name.get(pid+'.title')
+        if title and title.get('align','left')!='left':issues.append(pid+': 封面标题未实现左对齐构图')
+    if page.get('notes'):
+        notes=[n for n in nodes if n['id'].startswith(pid+'.note') and n['kind']=='text']
+        main=[n for n in nodes if any(n['id'].startswith(pid+'.'+p+'.') for p in prefixes) and n['kind']=='text']
+        if len(notes)!=len(page['notes']):issues.append(pid+': 从属说明未完整生成')
+        elif main and (max(n.get('size',0) for n in notes)>=min(n.get('size',0) for n in main)
+                       or min(n['box'][1] for n in notes)<max(n['box'][1]+n['box'][3] for n in main)):
+            issues.append(pid+': 补充说明未与主体保持从属层级和独立区域')
+    return issues
+
+
+def inspect_design(pptx,spec,ids,units):
+    """Validate declared design against actual file plus legacy graphic checks."""
+    from pptx import Presentation
+    from visual_contract import check_graphics,visual_plan_issues
+    from validate_layout import inventory
+    pages={p['id']:p for p in spec['pages']};prs=Presentation(pptx);errors=[];checked=[];missing=[]
+    geometry=inventory(pptx,canvas=(1280,720))['pages']
+    for number,pid in enumerate(ids,1):
+        page=pages[pid]
+        if not complete(page.get('design')):missing.append(pid);continue
+        if number>len(prs.slides):errors.append(pid+': 设计页在实际文件中缺失');continue
+        nodes=[];meta={r['name']:r for r in geometry[number-1]}
+        def collect(shapes):
+            for shape in shapes:
+                row=meta.get(shape.name)
+                if row is None:continue
+                kind='chart' if shape.has_chart else 'table' if shape.has_table else 'image' if int(shape.shape_type)==13 else 'line' if int(shape.shape_type)==9 else 'text' if int(shape.shape_type)==17 else 'vector' if shape._element.xpath('.//a:custGeom') else 'shape'
+                sizes=[r.font.size.pt/.75 for p in shape.text_frame.paragraphs for r in p.runs if r.font.size] if shape.has_text_frame else []
+                align='center' if shape.has_text_frame and any(p.alignment==2 for p in shape.text_frame.paragraphs) else 'left'
+                nodes.append({'id':shape.name,'kind':kind,'box':row['bbox'],'size':max(sizes or [0]),'align':align})
+                if row['unverified']:errors.append(pid+': 设计对象几何未验证：'+shape.name)
+                if int(shape.shape_type)==6:collect(shape.shapes)
+        collect(prs.slides[number-1].shapes)
+        errors.extend(geometry_issues(page,nodes))
+        item=graphic_contract(page,number);vk=page['design']['visual']['kind']
+        if vk in ('diagram','artifacts','chart'):
+            plan={'mode':'visual','pages':[item]}
+            errors.extend(visual_plan_issues(plan,{number:{k:v for k,v in units.items() if k.startswith(pid+'.')}}))
+            # An open two-step relation legitimately has two labels and one
+            # connector. Required native edges/types are checked above.
+            errors.extend(check_graphics(pptx,plan,min_graphics=1))
+        checked.append(pid)
+    return {'status':'checked' if not missing else 'partial' if checked else 'missing','checked_pages':checked,
+            'missing_pages':missing,'errors':sorted(set(errors)),
+            'limits':'Checks declared intent and actual structure; semantic truth and aesthetic quality require rendered review.'}

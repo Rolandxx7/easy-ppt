@@ -1,0 +1,67 @@
+# 可执行的逐页设计
+
+模型负责每页的表达目标、主次、构图和视觉载体；共享引擎负责测量、坐标和可编辑对象。先读[审美基准](aesthetic-baseline.md)，再把判断写入页级 `design`，不要只写在 style.md 的说明里。用户只看文稿、实际样板和成品，不填写这些字段。
+
+## 最小契约
+
+```json
+{
+  "id":"P4",
+  "points":[
+    {"ref":1,"label":"主要判断","detail":"保留依据与条件"},
+    {"ref":2,"label":"支持信息","detail":"解释重点"},
+    {"ref":3,"label":"必要边界","detail":"避免误读"}
+  ],
+  "notes":[{"ref":4,"text":"适用于整页的必要提示"}],
+  "design":{
+    "message":"观众先理解主要判断，再读依据与边界",
+    "layout":"focus-left",
+    "focus":1,
+    "visual":{"kind":"text","basis":"主张与支持说明适合文字层级，不添加无依据的关系"}
+  }
+}
+```
+
+- `message` 是本页要讲清的内容，不是“高级、简洁”等形容词。
+- `layout` 是对应内容类型已实现的构图；`plan_deck.py --catalog` 返回可用项。
+- `focus` 从1开始，指本页内容数组中的第几项；仅用于 points 的 focus-left/focus-right，或 steps 的 outcome。outcome 的焦点为末步。
+- `visual.kind` 为 text / diagram / artifacts / previews / chart / table / image。
+- 非文字载体须提供 `ref` 或 `refs`，绑定实际承载的本页来源。来源必须属于实际主体，不能把隐藏的设计说明当作信息保留。
+- 文字表达须提供具体 `basis`。不适合图形化时保留文字；不能为了配图发明流程，也不能将明确要求图形表达的页一律改成文字例外。
+
+真实 steps 的设计示例：`{"message":"输入经过处理，再接受检查","layout":"horizontal","visual":{"kind":"diagram","refs":[1,2,3]}}`。引擎据已选择的组件绑定实际节点、连线和空间顺序；模型不用猜 shape ID 或写坐标。类型不匹配、来源越页、缺图、构图不支持或空间不足时直接报错，不静默改选。
+
+## 构图范围
+
+| 内容 | design.layout |
+|---|---|
+| cover | cover-left / cover-center |
+| claim | claim，主张与支持说明 |
+| points | columns / grid（两列）/ stack / focus-left / focus-right / artifacts |
+| steps | horizontal / vertical / outcome（2–3步）/ artifacts |
+| cycle / timeline | horizontal / vertical / artifacts |
+| pairs | rows |
+| merge | converge-right / converge-down |
+| routes | converge-check |
+| alternatives | options / previews |
+| metrics / chart / table | metrics / chart / table |
+| evidence | image-left / image-right |
+
+`artifacts` 需要2–3项实际对象，每项指定已有 `visual` 组件；不是给所有内容套纸张容器。重点构图也支持这些对象。`previews` 要求每个候选的真实图片；`image` 对应 evidence 的实际图片；图表与表格保持原生对象。未支持的领域图形先扩展共享组件并测试，不用不相干组件冒充。
+
+## 样板与全稿
+
+directions.json 每个方向可以附 `design`，只覆盖同一代表页，例如同一真实 steps 比较 horizontal 与 outcome。不能只改 summary 承诺不同布局。
+
+make_style_samples 将实际页级设计与样板锁一起记录；confirm_style 选定后把该页 design 带回原输入，重新编译核对锁。比较候选时内容基准不因 design 改变，但来源、正文和关系仍须一致；生成文件的完整输入和设计另行锁定。其他页面逐页适配同一风格，不复制代表页构图。
+
+## 默认检查与迁移
+
+- --init 仅生成草案，design 为 pending。预检、规划和单页试制允许未完成设计，并明确报告 pending。
+- 正式 v3 全稿及 check_deck --require-full 要求每页完整 design，保留视觉选择与样板锁检查。旧 v3 输入需补契约；旧 v2 项目保留兼容，不得降版本绕过新任务要求。
+- 生成前检查阅读方向、焦点尺度和从属区域；生成后独立读取实际 PPTX，再检查这些关系及真实对象类型。
+- 旧图形绑定、空间编码和原生图表检查已接入默认入口。开放关系图可以由节点标签与真实连线表达；装饰图标不能冒充关系图。
+- 输入快照在生成前保存。设计检查依据输入契约，不以重算场景为唯一依据；设计元数据不计入上屏来源覆盖。
+- design_check 只证明声明的结构是否落实；语义与审美仍须实际页图审阅。自填 message/basis 不构成验收通过，也不提供操作系统权限隔离。
+
+不要求用户逐页审批。制作模型依据失败项改稿，不能在制作中修改检查器、降低标准或覆盖原样板来使结果过关。

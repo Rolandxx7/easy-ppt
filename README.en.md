@@ -65,6 +65,8 @@ If the environment cannot render PowerPoint files, the agent identifies what rem
 <details>
 <summary>Development and runtime</summary>
 
+`plan_deck.py --init` creates a draft with pending page designs. Before a full v3 build, the agent completes each page's message, supported layout, focus where applicable, and visual carrier. The shared engine executes these choices and checks actual PPTX objects. See the [page design contract and migration guide](references/page-design.md); users do not fill these fields.
+
 Default generation requires Python 3.9+, python-pptx, and Pillow. See [requirements.txt](requirements.txt) for optional extraction dependencies. Previews can use the host’s background slide export or an authorized isolated environment. Local rendering requires LibreOffice, Poppler, and available fonts.
 
 These commands are for agents and developers; users do not need to run them:

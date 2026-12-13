@@ -8,7 +8,15 @@
   "pages": [
     {
       "id": "P1",
-      "cover": true
+      "cover": true,
+      "design": {
+        "message": "本稿为假设数据的经营复盘",
+        "layout": "cover-left",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P2",
@@ -34,7 +42,15 @@
           "label": "毛利率",
           "detail": "不含一次性收益"
         }
-      ]
+      ],
+      "design": {
+        "message": "收入、回款和毛利共同解释表现",
+        "layout": "metrics",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P3",
@@ -76,7 +92,19 @@
           "label": "总量与口径一起看",
           "detail": "收入与成本同向增长；结合结构和口径解读，不能仅凭总量判断效率。"
         }
-      ]
+      ],
+      "design": {
+        "message": "收入与成本需要结合结构和口径观察",
+        "layout": "chart",
+        "visual": {
+          "kind": "chart",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P4",
@@ -101,7 +129,20 @@
           "left": "成本归集不一致",
           "right": "先对齐口径，再判断变化"
         }
-      ]
+      ],
+      "design": {
+        "message": "每项经营问题都有对应行动",
+        "layout": "rows",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "P5",
@@ -141,7 +182,20 @@
           "label": "交付边界",
           "detail": "保留来源；角色表示责任，不暗示先后。"
         }
-      ]
+      ],
+      "design": {
+        "message": "责任角色与交付物可以逐项核对",
+        "layout": "table",
+        "visual": {
+          "kind": "table",
+          "refs": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "P6",
@@ -166,7 +220,15 @@
           "label": "行动判断",
           "detail": "每项行动需要明确负责人、交付物和检查时点，复盘发现的新信息应回到原判断校正，不用笼统的积极跟进替代可检查结果。"
         }
-      ]
+      ],
+      "design": {
+        "message": "四项判断分别保留必要口径和条件",
+        "layout": "grid",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P7",
@@ -193,6 +255,19 @@
           "label": "统一行动清单",
           "detail": "来源 / 责任 / 阻塞条件"
         }
+      },
+      "design": {
+        "message": "多渠道信息汇入统一行动清单",
+        "layout": "converge-right",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
       }
     },
     {
@@ -207,7 +282,15 @@
           "label": "保留事实边界",
           "detail": "新增信息保留来源，假设值不当作已确认事实。"
         }
-      ]
+      ],
+      "design": {
+        "message": "先对齐口径和责任再判断变化",
+        "layout": "claim",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     }
   ],
   "style_selection": {

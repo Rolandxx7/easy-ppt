@@ -47,7 +47,7 @@
           "type": "string"
         },
         "icon": {
-          "type": "string"
+          "$ref": "#/$defs/icon"
         },
         "visual": {
           "type": "string"
@@ -99,6 +99,35 @@
       ],
       "additionalProperties": false
     },
+    "pageDesign": {
+      "oneOf": [
+        {"type":"object","required":["status"],"properties":{"status":{"const":"pending"}},"additionalProperties":false},
+        {
+          "type":"object",
+          "required":["message","layout","visual"],
+          "properties":{
+            "message":{"type":"string","minLength":1},
+            "layout":{"enum":["cover-left","cover-center","claim","columns","grid","stack","focus-left","focus-right","artifacts","rows","horizontal","vertical","outcome","options","previews","converge-right","converge-down","converge-check","metrics","chart","table","image-left","image-right"]},
+            "focus":{"type":"integer","minimum":1,"maximum":6},
+            "visual":{
+              "type":"object","required":["kind"],
+              "properties":{
+                "kind":{"enum":["text","diagram","artifacts","previews","chart","table","image"]},
+                "ref":{"$ref":"#/$defs/item/properties/ref"},
+                "refs":{"$ref":"#/$defs/item/properties/refs"},
+                "basis":{"type":"string","minLength":1}
+              },
+              "allOf":[
+                {"not":{"required":["ref","refs"]}},
+                {"if":{"properties":{"kind":{"const":"text"}}},"then":{"required":["basis"]},"else":{"anyOf":[{"required":["ref"]},{"required":["refs"]}],"not":{"required":["basis"]}}}
+              ],
+              "additionalProperties":false
+            }
+          },
+          "additionalProperties":false
+        }
+      ]
+    },
     "page": {
       "type": "object",
       "required": [
@@ -109,6 +138,7 @@
           "type": "string",
           "pattern": "^P[1-9][0-9]*$"
         },
+        "design":{"$ref":"#/$defs/pageDesign"},
         "title": {
           "type": "string"
         },
@@ -123,6 +153,7 @@
         },
         "notes": {
           "type": "array",
+          "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
           "minItems": 1,
           "maxItems": 3,
           "items": {
@@ -665,7 +696,7 @@
               "type": "string"
             },
             "icon": {
-              "type": "string"
+              "$ref": "#/$defs/icon"
             },
             "visual": {
               "type": "string"
@@ -804,7 +835,7 @@
               "type": "string"
             },
             "icon": {
-              "type": "string"
+              "$ref": "#/$defs/icon"
             },
             "visual": {
               "type": "string"
@@ -1914,6 +1945,28 @@
           }
         }
       ]
+    },
+    "icon": {
+      "type": "string",
+      "enum": [
+        "arrow-right",
+        "braces",
+        "check-check",
+        "file-text",
+        "files",
+        "image",
+        "layers",
+        "lightbulb",
+        "list-checks",
+        "message-square",
+        "mouse-pointer-2",
+        "palette",
+        "pencil",
+        "presentation",
+        "scan-eye",
+        "workflow"
+      ],
+      "description": "由模型按语义显式选择；省略表示不用。同组同级条目全部指定或全部省略。"
     }
   },
   "type": "object",

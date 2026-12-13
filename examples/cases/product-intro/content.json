@@ -7,7 +7,15 @@
   "pages": [
     {
       "id": "P1",
-      "cover": true
+      "cover": true,
+      "design": {
+        "message": "先明确 easy-ppt 的用途",
+        "layout": "cover-left",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P2",
@@ -32,7 +40,20 @@
           "left": "设计拿不准",
           "right": "真实样板，直观选择"
         }
-      ]
+      ],
+      "design": {
+        "message": "制作难题与处理方式逐项对应",
+        "layout": "rows",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
     },
     {
       "id": "P3",
@@ -55,7 +76,19 @@
           "detail": "映射文稿来源\n绑定组件与上屏文案",
           "visual": "render-plan"
         }
-      ]
+      ],
+      "design": {
+        "message": "文稿、风格、生成规格各自有明确产物",
+        "layout": "artifacts",
+        "visual": {
+          "kind": "artifacts",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P4",
@@ -78,7 +111,19 @@
           "detail": "复用选定实现\n生成可编辑 PPT 并检查",
           "visual": "editable-slide"
         }
-      ]
+      ],
+      "design": {
+        "message": "内容、样板、成品依次形成",
+        "layout": "artifacts",
+        "visual": {
+          "kind": "artifacts",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P5",
@@ -101,7 +146,19 @@
           "detail": "真实数据或材料\n配必要解读",
           "visual": "evidence-page"
         }
-      ]
+      ],
+      "design": {
+        "message": "主张、关系和证据采用不同表达",
+        "layout": "artifacts",
+        "visual": {
+          "kind": "artifacts",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P6",
@@ -140,6 +197,16 @@
             "label": "参考输入：PPT / PDF / 截图 / 链接 / 文字偏好 → 帮助推荐与调整"
           }
         ]
+      },
+      "design": {
+        "message": "比较同页实际样板后选择方向",
+        "layout": "previews",
+        "visual": {
+          "kind": "previews",
+          "refs": [
+            1
+          ]
+        }
       }
     },
     {
@@ -167,7 +234,19 @@
           "detail": "文案 / 数值 / 版式\n真实渲染"
         }
       },
-      "return_label": "发现问题 → 修正后复检"
+      "return_label": "发现问题 → 修正后复检",
+      "design": {
+        "message": "不同生成路径汇入可编辑成品，再检查修正",
+        "layout": "converge-check",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P8",
@@ -181,7 +260,15 @@
           "label": "可选材料",
           "detail": "旧稿、材料或风格参考"
         }
-      ]
+      ],
+      "design": {
+        "message": "从一句具体需求开始制作",
+        "layout": "claim",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P9",
@@ -205,6 +292,18 @@
       "feedback": {
         "ref": 4,
         "text": "有问题 → 修正规格，再生成与复检"
+      },
+      "design": {
+        "message": "检查发现问题后回到输入修正",
+        "layout": "vertical",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
       }
     }
   ],

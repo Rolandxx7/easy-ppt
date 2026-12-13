@@ -53,6 +53,12 @@ def main(argv=None):
             if len(matches) != 1:
                 raise ValueError('所选字母不存在或不唯一')
             selected = matches[0]
+            if 'design' in selected:
+                target=next((p for p in value['pages'] if p['id']==selected['page']),None)
+                if target is None:raise ValueError('选定样板的页面不存在')
+                # The index selects only an executable design; content fields
+                # remain bound by content_basis and the sample scene lock.
+                target['design']=copy.deepcopy(selected['design'])
             value['style'] = relative(index_path.parent / selected['style'])
             value['approved_sample'] = relative(index_path.parent / selected['lock'])
             if 'preview_renderer' in selected:

@@ -39,7 +39,7 @@ class DesignPlanningTest(unittest.TestCase):
         scenes=self.scenes();p=scenes[1]
         self.assertEqual(p['relation'],'sequence');self.assertEqual(p['design_decision']['layout'],'vertical')
         self.assertEqual([(e['from'],e['to']) for e in p['edges']],[('step0','step1'),('step1','step2')])
-        self.assertTrue(any(n['kind']=='vector' for n in self.scenes({**self.raw,'pages':[self.raw['pages'][0],{'id':'P2','points':[1,2,3]}]})[1]['nodes']))
+        self.assertFalse(any(n['kind']=='vector' for n in self.scenes({**self.raw,'pages':[self.raw['pages'][0],{'id':'P2','points':[1,2,3]}]})[1]['nodes']))
 
     def test_flexible_scaffold_does_not_synthesize_leads(self):
         raw=scaffold('outline.md',self.units)

@@ -1,7 +1,8 @@
-"""Small semantic input -> deterministic design choices; no page coordinates from an LLM."""
+"""Resolve semantic content and explicit page design; the engine owns coordinates."""
 import copy
 import re
 from .contract import source_units, numbers
+from .visuals import icon_catalog
 
 PAYLOADS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline')
 RECIPES={'cover':('cover','statement'),'claim':('statement','statement'),'points':('parallel','parallel'),
@@ -9,8 +10,11 @@ RECIPES={'cover':('cover','statement'),'claim':('statement','statement'),'points
  'alternatives':('choice','choice'),'merge':('merge','convergence'),'routes':('routes','routes'),
  'chart':('chart','quantitative'),'table':('table','matrix'),'evidence':('image_text','illustration'),
  'metrics':('parallel','parallel'),'timeline':('process','sequence')}
-ICON_CUES=(('文稿|文档|资料|材料','file-text'),('风格|配色|设计规范','palette'),('检查|验证|验收|复检','list-checks'),
- ('代码|接口|脚本','braces'),('图片|照片|截图','image'),('流程|步骤|路径','workflow'),('沟通|对话|请求','message-square'))
+
+def check_icon_group(values,pid,context):
+    if any(value.get('icon') for value in values) and not all(value.get('icon') for value in values):
+        missing=[str(i+1) for i,value in enumerate(values) if not value.get('icon')]
+        raise ValueError(pid+': '+context+' 同组图标不完整，第'+', '.join(missing)+'项未指定 icon；请按语义补齐，或整组不使用图标')
 
 
 def source_refs(item,pid,units):
@@ -45,10 +49,9 @@ def bind(raw,pid,units,extra=()):
         if len(parts)==2 and len(parts[0])<=16:result['detail']=parts[1].strip()
     for key in ('label','detail','image','icon','visual'):
         if key in result and not isinstance(result[key],str):raise ValueError(pid+': '+key+' 须为字符串')
-    if 'icon' not in result:
-        words=' '.join(result.get(k,'') for k in ('label','detail','left','right'))
-        for cue,name in ICON_CUES:
-            if re.search(cue,words):result['icon']=name;break
+    if 'icon' in result:
+        if result['icon'] not in icon_catalog():raise ValueError(pid+': 未知图标 '+repr(result['icon'])+'；运行 plan_deck.py --catalog 查看可用名称')
+        if result.get('visual'):raise ValueError(pid+': visual 已表达实际对象，不再叠加 icon；请选一种视觉表达')
     if not extra and not any(result.get(k,'').strip() for k in ('label','detail')):raise ValueError(pid+': 内容不能为空，来源引用不能代替实际表达')
     def visible(x):
         if isinstance(x,dict):return (str(x.get('value',''))+str(x.get('unit',''))+' '+' '.join(visible(v) for k,v in x.items() if k not in ('value','unit','source','ref','refs','image','path','icon','visual','type')))
@@ -69,7 +72,7 @@ def resolve_content(raw,units):
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):raise ValueError('内容页需要有效 id，例如 P1')
         pid=page['id'];types=[key for key in PAYLOADS if key in page]
         if len(types)!=1:raise ValueError(pid+': 每页只选一种内容关系字段 '+', '.join(PAYLOADS))
-        if set(page)-({'id','title','lead','protected','notes','return_label','feedback'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；请只写内容与来源')
+        if set(page)-({'id','title','lead','protected','notes','return_label','feedback','design'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；内容写入关系字段，逐页设计写入 design')
         for field in ('title','lead'):
             if field in page and not isinstance(page[field],str):raise ValueError(pid+': '+field+' 省略时直接不填，不用 null')
         kind=types[0];recipe,relation=RECIPES[kind]
@@ -91,6 +94,7 @@ def resolve_content(raw,units):
         if page.get('feedback'):
             if kind not in ('cycle','routes'):raise ValueError(pid+': feedback 只能对应真实闭环')
             feedback=bind(page['feedback'],pid,units)
+            if 'icon' in feedback:raise ValueError(pid+': feedback 使用文字返回说明，不支持 icon')
             p['return_label']=' '.join(feedback.get(k,'') for k in ('label','detail')).strip();p['source']=feedback['source']
         def one(x,extra=()):return bind(x,pid,units,extra)
         def many(x,low=1,high=6,role=None,extra=()):
@@ -100,7 +104,7 @@ def resolve_content(raw,units):
                 for i in result:i['role']=role
             return result
         notes=many(page['notes'],1,3) if page.get('notes') else []
-        if notes and kind not in ('claim','chart','table'):raise ValueError(pid+': notes 仅用于主张/图表/表格页，其余说明放入对应 detail')
+        if notes and kind not in ('claim','points','chart','table'):raise ValueError(pid+': notes 仅用于主张/并列/图表/表格页，其余说明放入对应 detail')
         if kind=='cover':
             if content is True:
                 p['items']=[one({'refs':[k for k in units if k.startswith(pid+'.body.')],
@@ -110,7 +114,8 @@ def resolve_content(raw,units):
         elif kind=='claim':p['items']=[one(content)]+notes
         elif kind in ('points','steps','cycle','timeline'):
             p['items']=many(content,2,6 if kind!='points' else 6)
-            if notes:raise ValueError(pid+': 独有说明放入对应内容项 detail')
+            if kind=='points' and notes:p['notes']=notes
+            elif notes:raise ValueError(pid+': 独有说明放入对应内容项 detail')
         elif kind=='metrics':
             p['items']=many(content,1,4,extra=('value','unit'))
             for i in p['items']:
@@ -143,6 +148,18 @@ def resolve_content(raw,units):
             image=one(content['image'],('path',))
             if not isinstance(image.get('path'),str):raise ValueError(pid+': evidence.image.path 需要实际文件路径')
             p['image']=image;p['items']=many(content.get('points'),1,4)
+        if kind in ('points','pairs','steps','cycle','timeline','metrics','evidence'):
+            check_icon_group(p['items'],pid,kind)
+            if kind=='points':check_icon_group(notes,pid,'notes')
+        elif kind=='claim':check_icon_group(p['items'][1:],pid,'notes')
+        elif kind in ('chart','table'):check_icon_group(p['items'],pid,'notes')
+        elif kind=='alternatives':
+            check_icon_group(p['options'],pid,'options')
+            for value in [p['decision']]+([p['result']] if p.get('result') else [])+p.get('inputs',[]):
+                if 'icon' in value:raise ValueError(pid+': 选择动作、结果及参考说明使用文字；图标请放在 options 内')
+        elif kind in ('merge','routes'):
+            check_icon_group(p['inputs'] if kind=='merge' else p['paths'],pid,'inputs' if kind=='merge' else 'paths')
+        if kind=='evidence' and 'icon' in p['image']:raise ValueError(pid+': evidence.image 使用实际图片，不支持 icon')
         for field in ('title','lead'):
             ref=pid+'.'+field
             if field in p and not str(p[field]).strip() and units.get(ref):
@@ -151,6 +168,9 @@ def resolve_content(raw,units):
                     if isinstance(x,list):return set().union(*(refs_in(v) for v in x))
                     return set()
                 if ref not in refs_in(p):raise ValueError(pid+': 省略已有 '+field+' 前，须把独有信息绑定到正文；不能静默删除')
+        if 'design' in page:
+            from .page_design import normalize_design
+            p['design']=normalize_design(page['design'],p,units)
         out['pages'].append(p)
     return out
 
@@ -161,7 +181,7 @@ def scaffold(outline,units,cover=True):
     for pid in ids:
         body=[(int(k.rsplit('.',1)[1]),v) for k,v in units.items() if k.startswith(pid+'.body.')]
         content=[{'ref':n,'text':text} for n,text in body]
-        p={'id':pid}
+        p={'id':pid,'design':{'status':'pending'}}
         if not content or (cover and pid==ids[0] and len(content)<=1 and pid+'.title' in units):p['cover']=True
         elif len(content)==1:p['claim']=content[0]
         else:p['points']=content

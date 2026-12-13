@@ -51,15 +51,26 @@ class PreviewRoutingTest(unittest.TestCase):
     def test_host_samples_resume_without_rebuilding_and_final_uses_same_provider(self):
         source = self.root/'content.json'
         (self.root/'outline.md').write_text('## P1 演示\n介绍项目。\n\n## P2 做法\n- 输入：检查信息。\n- 输出：整理结果。\n', encoding='utf-8')
-        write_json(source, {'version':3, 'outline':'outline.md', 'pages':[{'id':'P1','cover':True},{'id':'P2','steps':[1,2]}]})
+        write_json(source, {'version':3, 'outline':'outline.md', 'pages':[
+            {'id':'P1','cover':True,'design':{'message':'演示主题','layout':'cover-left','visual':{'kind':'text','basis':'标题式封面'}}},
+            {'id':'P2','steps':[1,2],'design':{'message':'输入到输出的真实顺序','layout':'vertical','visual':{'kind':'diagram','refs':[1,2]}}}]})
         folder = self.root/'candidates'
-        self.assertEqual(samples([str(source),'--page','2','--languages','editorial','blueprint','--output-dir',str(folder)]), 3)
+        proposal=self.root/'directions.json'
+        write_json(proposal,{'directions':[
+            {'name':'横向过程','summary':'同一内容横向展开','reason':'比较读取方向','style':{'language':'editorial'},
+             'design':{'message':'输入到输出的真实顺序','layout':'horizontal','visual':{'kind':'diagram','refs':[1,2]}}},
+            {'name':'纵向过程','summary':'同一内容纵向展开','reason':'比较读取方向','style':{'language':'editorial'},
+             'design':{'message':'输入到输出的真实顺序','layout':'vertical','visual':{'kind':'diagram','refs':[1,2]}}}]})
+        self.assertEqual(samples([str(source),'--page','2','--directions',str(proposal),'--output-dir',str(folder)]), 3)
         self.assertFalse((folder/'sample-index.json').exists())
         self.supply(folder/'A/preview', 'red')
         self.assertEqual(samples(['--finish-host',str(folder)]), 3)
         self.supply(folder/'B/preview')
         self.assertEqual(samples(['--finish-host',str(folder)]), 0)
+        self.assertEqual(confirm([str(source),'--index',str(folder/'sample-index.json'),'--option','A','--evidence','synthetic selection']), 0)
+        self.assertEqual(read_json(source)['pages'][1]['design']['layout'],'horizontal')
         self.assertEqual(confirm([str(source),'--index',str(folder/'sample-index.json'),'--option','B','--evidence','synthetic selection']), 0)
+        self.assertEqual(read_json(source)['pages'][1]['design']['layout'],'vertical')
         selected = read_json(source)['style_selection']
         self.assertEqual(confirm([str(source),'--style',str(folder/'B/style.md'),
                                   '--sample',str(folder/'B/sample.lock.json'),

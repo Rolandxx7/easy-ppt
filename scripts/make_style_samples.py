@@ -12,6 +12,7 @@ from easy_ppt.process import run_tool
 from easy_ppt.contract import read_json,write_json,source_units,digest
 from easy_ppt.design_style import LANGUAGES,LIBRARY,load_style
 from easy_ppt.style_selection import content_basis
+from easy_ppt.page_design import require_designs
 
 
 def directions(value):
@@ -140,6 +141,7 @@ def main(argv=None):
             candidates=[(min((rank.get(k,7) for k in v if k!='id'),default=7),i,v['id']) for i,v in enumerate(raw['pages'])]
             page=min(candidates)[2]
         if page not in {v['id'] for v in raw['pages']}:raise ValueError('未知样板页: '+page)
+        if not args.directions:require_designs(raw,[page])
         style=raw.get('style',{'language':'editorial'})
         if isinstance(style,str):
             blocks=re.findall(r'```easy-ppt-style\s*\n(.*?)\n```',(source.parent/style).read_text(encoding='utf-8'),re.S)
@@ -170,6 +172,10 @@ def main(argv=None):
             if result.returncode:raise ValueError(result.stdout+result.stderr)
         accepted_layouts = []
         for proposal in proposals:
+            candidate=copy.deepcopy(raw)
+            target=next(p for p in candidate['pages'] if p['id']==page)
+            if 'design' in proposal:target['design']=copy.deepcopy(proposal['design'])
+            require_designs(candidate,[page])
             language=proposal['style']['language']
             config=copy.deepcopy(proposal['style'])
             manifest=read_json(LIBRARY/(LANGUAGES[language][0]+'.json'))
@@ -184,7 +190,7 @@ def main(argv=None):
             if selected is None:raise ValueError('该方向无法满足已给定的品牌/对比约束: '+language+' '+str(problem))
             config=selected
             if args.directions and not args.palette_variants and len(proposals) > 1:
-                draft = dict(raw, style=config)
+                draft = dict(candidate, style=config)
                 draft.pop('approved_sample', None)
                 _, _, _, scenes, _ = prepare(source, page, value=draft)
                 layout = composition(scenes[0])
@@ -201,7 +207,7 @@ def main(argv=None):
             text='# '+proposal['name']+'\n\n'+proposal['summary']+'\n\n适配依据：'+proposal['reason']+'\n\n用途：视觉候选参数；生成不代表确认，当前实际选择以原 content.json 中的视觉确认记录为准。\n\n```easy-ppt-style\n'+json.dumps(config,ensure_ascii=False,indent=2)+'\n```\n'
             if md.exists() and md.read_text(encoding='utf-8')!=text:raise ValueError('保留已有候选，请改用新的输出目录')
             md.write_text(text,encoding='utf-8')
-            value=paths(copy.deepcopy(raw));value['outline']=str((source.parent/raw['outline']).resolve());value['style']='style.md';value.pop('approved_sample',None)
+            value=paths(copy.deepcopy(candidate));value['outline']=str((source.parent/raw['outline']).resolve());value['style']='style.md';value.pop('approved_sample',None)
             value['style_selection']={'status':'pending'}
             content=folder/'content.json';write_json(content,value)
             run('build_deck.py',content,'--pages',page,'--output',folder/'sample.pptx','--lock-sample',folder/'sample.lock.json')
@@ -209,6 +215,7 @@ def main(argv=None):
                                'summary':proposal['summary'],'differences':proposal['reason'],
                                'recommended':proposal.get('recommended') is True})
             index.append({'option':chr(65+i),'name':proposal['name'],'summary':proposal['summary'],'reason':proposal['reason'],
+                          'design':copy.deepcopy(target['design']),
                           'sample_sha256':digest((folder/'sample.pptx').read_bytes()),'language':language,'page':page,'style':str(md),'sample':str(folder/'sample.pptx'),'lock':str(folder/'sample.lock.json')})
         manifest={'page':page,'approved_content':'\n'.join(v for k,v in units.items() if k.startswith(page+'.')),'candidates':candidates}
         round_index = {'content_sha256':digest(source.read_bytes()),

@@ -1,6 +1,6 @@
 # style.md 执行规范与样板复用
 
-`style.md` 由智能体根据本稿、参考与用户实际选择整理。只有一个 `easy-ppt-style` 块是执行参数，其他文字解释视觉方向、依据、例外与确认，不让普通用户填写JSON。
+`style.md` 由智能体按本稿、参考与用户实际选择整理。easy-ppt-style 块执行全局视觉参数；具体逐页构图须写在 content.json 的 design 中，不能只在说明文字里承诺。用户不用填写JSON，见[逐页设计](page-design.md)。
 
 ```markdown
 # 本次视觉方案
@@ -17,13 +17,13 @@
 python scripts/plan_deck.py --write-style editorial --output 主题/style.md
 ```
 
-语言 `editorial / blueprint / signal` 分别执行杂志排版、技术图纸和重点海报设计数据。它们复用字体角色、色彩角色、组件外观和版式比例，同样的语义关系保持不变；构图会按文字量和关系选择。更多方向可用 overrides 调整或扩展语言适配器，不承诺任意参考可无损实现。
+语言 `editorial / blueprint / signal` 分别执行杂志排版、技术图纸和重点海报设计数据。它们复用字体角色、色彩角色、组件外观和版式比例，同样的语义关系保持不变；具体构图由页级 design 选择，引擎检查文字量和空间是否可行。更多方向可用 overrides 调整或扩展语言适配器，不承诺任意参考可无损实现。
 
 配置支持：
 
 - `language`：执行语言。
 - `density`：comfortable 或 dense；后者正文默认23px，必须在样板中实际校准，不以临时缩字解决溢出。
-- `process_view` 可选 `outcome`。对于 2–3 步且末步产物值得突出的顺序页，左侧保留前序步骤，右侧放大末步，沿用来源和原生可编辑对象。含产物的步骤可用已有 `visual` 组件。其他页保留原有语义构图。默认 `auto`。
+- `process_view` 保留旧稿的 outcome 默认策略；新稿由页级 design.layout 明确选择 outcome / horizontal / vertical / artifacts，页级选择优先。
 - `ground`：该视觉语言支持的背景变体，见设计库manifest。更换背景也会检查对比度。
 - `overrides`：background、ink、muted、accent、panel、rule、title_px、body_px、label_px、rule_px、font、display_font、series。颜色为六位HEX，字号为96dpi的px；具体字体须已安装。正文和辅助字对比至少4.5，强调色至少3。
 
@@ -49,6 +49,8 @@ python scripts/make_style_samples.py 主题/content.json --page 4 --directions �
 
 实际文件补齐本轮方向，不复制示例占位文字。方案可以使用同一执行语言并调整参数，也可以使用不同语言；以真实视觉差异为准。程序拒绝用“可编辑”命名风格。`--directions` 与 `--languages` 二选一；后者用于明确指定内置方向，不是自动推荐菜单。所有方向都采用可编辑对象。
 
+候选还可包含完整 `design`，覆盖同一代表页的构图。例如真实三步流程可分别声明 `{"message":"从材料到检查的顺序","layout":"horizontal","visual":{"kind":"diagram","refs":[1,2,3]}}` 与相同来源的 vertical 或 outcome。未提供时沿用原页 design。只改变设计，不改变正文、关系或来源；不使用任意坐标。代表页设计必须完整，其他草案页不阻止出样。
+
 各候选有 `style.md`、原生 `sample.pptx`、实际PNG和 `sample.lock.json`；总览与 `sample-index.json` 记录A/B/C。也可 `--languages blueprint` 只出已定方向。默认选一张有代表性的正文，`--page` 可明确指定；不生成三套全稿。外部素材未就绪的其他页不阻止已准备好的样板渲染，已选页本身仍须完整校验。
 
 **让选择在同一页上看得见。** 先从文稿或用户素材找视觉焦点，例如一张产品实图、一条趋势线或流程中的交接点。用 summary 交代第一眼看什么、视线如何移动、哪些细节退到图注，用 reason 简短写出适合的观看场景和取舍。三项都用同一页说明。用户在选配色时可以保留同一版式。没有真实产品截图时，原生对象只能称为产物示意。
@@ -67,7 +69,7 @@ python scripts/make_style_samples.py 主题/content.json --page 4 --directions �
 python scripts/confirm_style.py 主题/content.json --index 主题/candidates/sample-index.json --option B --evidence "实际视觉阶段回复与上下文"
 ```
 
-程序将对应 style、lock 和一条 `style_selection` 写入原 content.json，核对本轮内容与样板。选另一方向可沿用同轮索引；文稿变化则先更新样板。自定义参考已获认可时使用 `--style 主题/style.md --sample 主题/sample.lock.json --evidence "实际确认"`；明确授权视觉代选且免样板选择时使用 `--style 主题/style.md --delegate --evidence "实际视觉授权"`。这些由智能体执行，用户只在对话中回答。记录不能证明引用的对话真实，模型须核对实际授权范围。
+程序将对应 style、代表页 design、lock 和一条 `style_selection` 写入原 content.json，核对本轮内容与样板。选另一方向可沿用同轮索引；文稿变化则先更新样板。自定义参考已获认可时使用 `--style 主题/style.md --sample 主题/sample.lock.json --evidence "实际确认"`；明确授权视觉代选且免样板选择时使用 `--style 主题/style.md --delegate --evidence "实际视觉授权"`。这些由智能体执行，用户只在对话中回答。记录不能证明引用的对话真实，模型须核对实际授权范围。
 
 未确认只允许 `--preflight` 和 `--pages 单页` 样板；全稿生成及 `check_deck.py --require-full` 均检查视觉确认和样板绑定。即使只有一页，也不能把预览文件直接作为已确认交付。
 

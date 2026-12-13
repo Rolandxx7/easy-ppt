@@ -8,7 +8,15 @@
   "pages": [
     {
       "id": "P1",
-      "cover": true
+      "cover": true,
+      "design": {
+        "message": "通用事件处理方案的验证场景",
+        "layout": "cover-left",
+        "visual": {
+          "kind": "text",
+          "basis": "本页以标题、主张或同级说明承载内容，保留必要事实，不添加无依据的关系"
+        }
+      }
     },
     {
       "id": "P2",
@@ -28,7 +36,19 @@
           "left": "恢复困难",
           "right": "检查结果返回处理环节修正"
         }
-      ]
+      ],
+      "design": {
+        "message": "方案对应入口、状态和恢复三个问题",
+        "layout": "rows",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P3",
@@ -61,7 +81,21 @@
           "detail": "核对错误和状态"
         }
       },
-      "return_label": "发现问题 → 修正后复检"
+      "return_label": "发现问题 → 修正后复检",
+      "design": {
+        "message": "多个入口汇入统一服务和检查闭环",
+        "layout": "converge-check",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
     },
     {
       "id": "P4",
@@ -91,7 +125,21 @@
           "label": "第5周",
           "detail": "整理验证证据并评审。"
         }
-      ]
+      ],
+      "design": {
+        "message": "五周里程碑按真实时间推进",
+        "layout": "vertical",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      }
     },
     {
       "id": "P5",
@@ -125,7 +173,19 @@
           "label": "性能边界",
           "detail": "数值仅用于生成器验证，不能承诺生产性能。"
         }
-      ]
+      ],
+      "design": {
+        "message": "给定负载下的延迟值按原数据呈现",
+        "layout": "chart",
+        "visual": {
+          "kind": "chart",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
     },
     {
       "id": "P6",
@@ -152,6 +212,18 @@
             "label": "参考输入：网络与合规要求 → 判断适配性"
           }
         ]
+      },
+      "design": {
+        "message": "根据托管与维护条件选择部署方案",
+        "layout": "options",
+        "visual": {
+          "kind": "diagram",
+          "refs": [
+            1,
+            2,
+            3
+          ]
+        }
       }
     },
     {
@@ -165,6 +237,14 @@
       "feedback": {
         "ref": 5,
         "label": "仍有问题 → 返回登记，保留过程证据"
+      },
+      "design": {
+        "message": "检查后仍有问题时返回登记继续修正",
+        "layout": "vertical",
+        "visual": {
+          "kind": "diagram",
+          "refs": [1, 2, 3, 4, 5]
+        }
       }
     },
     {
@@ -186,6 +266,16 @@
             "detail": "用于说明关系，非产品界面或生产截图。"
           }
         ]
+      },
+      "design": {
+        "message": "架构示意说明服务边界而非生产截图",
+        "layout": "image-left",
+        "visual": {
+          "kind": "image",
+          "refs": [
+            1
+          ]
+        }
       }
     }
   ],

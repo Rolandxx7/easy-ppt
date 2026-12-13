@@ -8,8 +8,11 @@ from .contract import digest, read_json
 
 
 def content_basis(raw, base):
+    # A candidate may change composition while preserving exactly the same
+    # information. The chosen design is separately bound by its sample lock.
+    pages=[{k:v for k,v in page.items() if k!='design'} for page in raw['pages']]
     return digest({'outline_sha256': digest((Path(base)/raw['outline']).read_bytes()),
-                   'pages': raw['pages']})
+                   'pages': pages})
 
 
 def validate_selection(raw, theme, base):

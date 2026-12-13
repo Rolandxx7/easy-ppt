@@ -33,6 +33,8 @@ class StyleSelectionTest(unittest.TestCase):
         self.raw={'version':3,'outline':'outline.md','style':{'language':'editorial'},
                   'style_selection':{'status':'pending'},
                   'pages':[{'id':'P1','cover':True},{'id':'P2','steps':[1,2,3]}]}
+        self.raw['pages'][0]['design']={'message':'项目介绍','layout':'cover-left','visual':{'kind':'text','basis':'封面以标题说明主题'}}
+        self.raw['pages'][1]['design']={'message':'输入、处理、检查按实际顺序发生','layout':'vertical','visual':{'kind':'diagram','refs':[1,2,3]}}
         write_json(self.content,self.raw)
         self.output=self.root/'result.pptx'
 

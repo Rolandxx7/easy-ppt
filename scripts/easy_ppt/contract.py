@@ -70,6 +70,7 @@ def check_coverage(page, units, visible):
     def walk(x):
         if isinstance(x, dict):
             for key, value in x.items():
+                if key=='design':continue  # Intent metadata is not on-screen information.
                 if key == 'source':
                     if not isinstance(value, list):
                         raise ValueError(pid + ': source 必须为数组')

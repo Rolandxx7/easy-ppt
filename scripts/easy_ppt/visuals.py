@@ -21,8 +21,12 @@ def shape(s,ident,x,y,w,h,fill=None,line=None,width=1.2,form='rounded'):
     return s.add('shape',ident,x,y,w,h,fill=fill,line=line,line_width=width,form=form)
 
 
+def icon_catalog():
+    return read_json(ICON_ROOT/'native-paths.json')
+
+
 def icon(s,ident,name,x,y,size=42,color=None):
-    catalog=read_json(ICON_ROOT/'native-paths.json')
+    catalog=icon_catalog()
     if name not in catalog:raise ValueError('未知图标: '+name)
     return s.add('vector',ident,x,y,size,size,paths=catalog[name],icon=name,color=color or s.theme['accent'],width=max(1.8,size*.045))
 

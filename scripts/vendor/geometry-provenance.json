@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/addsumtech/slides_maker",
+  "commit": "c26796053af2d74e9eb8ef1f9ba5d8aefa27a3d6",
+  "license": "MIT",
+  "source": "skills/slide-maker/scripts/deckkit.py",
+  "source_blob_sha": "5abc20f9bc5c96d31c91eeac7ea2a7ca5ffa8fc8",
+  "source_url": "https://github.com/addsumtech/slides_maker/blob/c26796053af2d74e9eb8ef1f9ba5d8aefa27a3d6/skills/slide-maker/scripts/deckkit.py",
+  "local": "slide_maker_geometry.py",
+  "local_sha256": "16a49048c9261653cf62b1b9b7c43906f6ae79778c3bb0fdd08255afbc2b2bbb",
+  "symbols": {
+    "_clip_segment": {
+      "source_symbol_sha256": "29cae1a50b9316e770e9c1a042bf8aac4c36726cef269a4d2fa0ec6fe65d708c",
+      "transformation": "Unmodified function text, verified against fetched upstream."
+    },
+    "columns": {
+      "source_symbol_sha256": "f84f11ddf423b4d6ed1edc3807dd0f5bd1d690b3216416de087c0e8a4a12bf4c",
+      "transformation": "Unmodified function text, verified against fetched upstream."
+    },
+    "edge_point": {
+      "source_symbol_sha256": "7be65ef4fb5285ab73a4c2fe3bda6e9e50ea76e528b692784a22a24dd55e53d9",
+      "transformation": "Unmodified function text, verified against fetched upstream."
+    },
+    "vstack": {
+      "source_symbol_sha256": "0bd5d650b040e73467dc649d4538e928d4032c7da946d878ceb90a48575c3bb8",
+      "transformation": "Unmodified function text, verified against fetched upstream."
+    }
+  },
+  "adaptation": "Pure columns, vstack, edge docking and clipping only. The region adapter converts px/inches and supplies measured content heights; existing Scene/backend/checks remain in use. No upstream bootstrap or drawing runtime imported."
+}

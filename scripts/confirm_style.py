@@ -11,6 +11,7 @@ import sys
 from easy_ppt.contract import digest, read_json, write_json
 from easy_ppt.style_selection import validate_selection, validate_lock, content_basis
 from easy_ppt.themes import runtime_hash
+from easy_ppt.document import read_input,write_input
 
 
 def main(argv=None):
@@ -27,7 +28,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         path = Path(args.content).resolve()
-        raw = read_json(path)
+        raw = read_input(path)
         if raw.get('version') != 3:
             raise ValueError('该确认入口用于 version:3 内容输入')
         if not args.evidence.strip():
@@ -59,6 +60,12 @@ def main(argv=None):
                 # The index selects only an executable design; content fields
                 # remain bound by content_basis and the sample scene lock.
                 target['design']=copy.deepcopy(selected['design'])
+                for key in ('role','page_style'):
+                    if key in selected:target[key]=copy.deepcopy(selected[key])
+                    else:target.pop(key,None)
+                if 'regions' in selected:
+                    if 'compose' not in target:raise ValueError('所选区域候选与当前页面类型不符')
+                    target['compose']['regions']=copy.deepcopy(selected['regions'])
             value['style'] = relative(index_path.parent / selected['style'])
             value['approved_sample'] = relative(index_path.parent / selected['lock'])
             if 'preview_renderer' in selected:
@@ -120,7 +127,7 @@ def main(argv=None):
         if lock_path: choice['sample_lock_sha256'] = digest(lock_path.read_bytes())
         value['style_selection'] = choice
         validate_selection(value, theme, path.parent)
-        write_json(path, value)
+        write_input(path, value)
         print('已记录实际视觉选择；可生成全稿。记录不能代替模型核对真实用户回复。')
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:

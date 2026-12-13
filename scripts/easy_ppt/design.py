@@ -8,10 +8,10 @@ from .contract import read_json
 from .design_style import LIBRARY
 from .visuals import shape,icon,tint
 
-KINDS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline')
+KINDS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose')
 COMPOSITIONS={'auto-'+k: {'cover':'cover','claim':'statement','points':'parallel','pairs':'comparison','steps':'process',
  'cycle':'feedback','alternatives':'choice','merge':'merge','routes':'routes','chart':'chart','table':'table',
- 'evidence':'image_text','metrics':'parallel','timeline':'process'}[k] for k in KINDS}
+ 'evidence':'image_text','metrics':'parallel','timeline':'process','diagram':'diagram','compose':'composition'}[k] for k in KINDS}
 
 
 def height(text,w,size):
@@ -46,32 +46,39 @@ def block(s,ident,item,x,y,w,h,label_color='ink',mark=None,icon_space=None,label
 
 
 def furniture(s,kind):
-    language=s.theme['design']['language'];pid=s.page['id'];ink=s.theme['ink'];rule=s.theme['rule']
+    if not s.theme.get('footer',True):return
+    from .page_style import frame_area
+    top,right,bottom,left=s.theme.get('margins',[44,64,66,64])
+    w=1280-left-right;y=720-s.theme.get('footer_height',40)
+    language=s.theme['design']['language'];size=s.theme.get('footer_px',16)
     if language=='blueprint':
-        # A measured title rail and corner registration, not an all-page panel grid.
-        shape(s,'furniture.rail',36,42,3,616,rule,None,form='rect')
-        for y in (42,658):shape(s,'furniture.register'+str(y),36,y,22,2,rule,None,form='rect')
-        text(s,'furniture.page',pid,1128,676,88,18,'muted',align='right')
-    elif language=='editorial':
-        shape(s,'furniture.footer-rule',64,680,1152,1,rule,None,form='rect')
-        text(s,'furniture.page',pid[1:],1152,688,64,16,'muted',align='right')
+        _,fy,_,fh=frame_area(s.theme);rx=max(0,left-28)
+        shape(s,'furniture.rail',rx,fy,3,fh+4,s.theme['rule'],None,form='rect')
+        for i,ry in enumerate((fy,fy+fh+4)):shape(s,'furniture.register'+str(i),rx,ry,22,2,s.theme['rule'],None,form='rect')
+        text(s,'furniture.page',s.page['id'],1280-right-88,y+8,88,size,'muted',align='right')
+    elif language=='signal':
+        shape(s,'furniture.page-block',1280-right-56,y-10,56,36,s.theme['accent'],None,form='rect')
+        text(s,'furniture.page',s.page['id'][1:],1280-right-52,y-6,48,size,s.theme['on_accent'],True,align='center')
     else:
-        shape(s,'furniture.page-block',1160,670,56,36,s.theme['accent'],None,form='rect')
-        node=text(s,'furniture.page',pid[1:],1164,674,48,19,s.theme['on_accent'],True,align='center')
+        shape(s,'furniture.footer-rule',left,y,w,1,s.theme['rule'],None,form='rect')
+        text(s,'furniture.page',s.page['id'][1:],1280-right-64,y+8,64,size,'muted',align='right')
 
 
 def header(s,title,lead):
-    y=44
+    from .page_style import frame_area
+    x,y,w,h=frame_area(s.theme);bottom=y+h
     if title:
-        size=s.theme['title_px'];th=height(title,1140,size)
-        text(s,'title',title,64,y,1152,size,'ink',s.theme['title_bold'],role='display');y+=th+16
-    if lead:
-        y+=text(s,'lead',lead,66,y,1148,24,'muted')+22
+        size=s.theme['title_px'];th=height(title,w-12,size)
+        text(s,'title',title,x,y,w,size,'ink',s.theme['title_bold'],role='display')
+        y+=th+s.theme.get('title_gap',16)
+    if lead:y+=text(s,'lead',lead,x+2,y,w-4,s.theme.get('lead_px',24),'muted')+s.theme.get('lead_gap',22)
     else:y+=18
-    if s.theme['design']['language']=='blueprint':
-        shape(s,'header-rule',64,y,1152,1,s.theme['rule'],None,form='rect');y+=26
-    if 654-y<260:raise ValueError(s.page['id']+': 标题/导语占用过多，主体不足260px；请精简标题或保留说明到正文')
-    return y,654-y
+    if s.theme.get('header_rule',False):
+        shape(s,'header-rule',x,y,w,1,s.theme['rule'],None,form='rect');y+=26
+    if bottom-y<32:raise ValueError(s.page['id']+': 标题与边距未给正文留下有效空间')
+    from .page_style import body_area
+    expected=body_area(s.theme,title,lead)
+    return expected[1],expected[3]
 
 
 def object_illustration(s,ident,kind,x,y,w,h):
@@ -112,17 +119,11 @@ def points(s,content,area):
         return 'actual-object-gallery'
     x,y,w,h=area;n=len(content);lang=s.theme['design']['language'];gap=36
     icon_space=48 if any(item.get('icon') for item in content) else 0
-    # Full-size text first; choose row, grid or stack from actual content measurements.
-    explicit={'columns':[n],'grid':[min(2,n)],'stack':[1]}
-    orders=explicit.get(selected,([n,2,1] if lang=='editorial' else [1,2,n] if lang=='blueprint' else [2,n,1]))
-    chosen=None
-    for cols in dict.fromkeys(min(c,n) for c in orders):
-        rows=math.ceil(n/cols);cw=(w-gap*(cols-1))/cols;ch=(h-26*(rows-1))/rows
-        line_limit=8 if s.theme['design']['density']=='dense' else 6
-        if all(need(s,i,cw-(52 if cols==1 and icon_space else 0),0 if cols==1 else icon_space)<=ch-18 and (cols==1 or height(i.get('detail',''),cw,s.theme['body_px'])<=line_limit*s.theme['body_px']*1.22+6) for i in content):
-            chosen=(cols,rows,cw,ch);break
-    if chosen is None:raise ValueError(s.page['id']+': '+('指定的 '+selected+' 构图无法容纳内容，不会静默改选；' if selected else '并列内容在行/网格/堆叠构图中均溢出；')+'请提炼重复表达，保留事实或按授权调整页数')
-    cols,rows,cw,ch=chosen
+    from .design_risks import choose_points
+    chosen,comparison=choose_points(content,area,s.theme,lambda item,width,space:need(s,item,width,space),selected)
+    s.design_decision.setdefault('comparisons',[]).append(comparison)
+    if chosen is None:raise ValueError(s.page['id']+': '+('指定的 '+selected+' 构图无法容纳内容，不会静默改选；' if selected else '并列内容的所有候选均无法容纳；')+'请提炼重复表达，保留事实或按授权调整页数')
+    cols,rows,cw,ch=(chosen[k] for k in ('columns','rows','width','height'))
     actual_h=max(need(s,item,cw-(52 if cols==1 and icon_space else 0),0 if cols==1 else icon_space)+18 for item in content)
     # Upstream _points_led places the measured ink block 40% into spare room.
     y+=max(0,h-(rows*actual_h+26*(rows-1)))*.4
@@ -265,6 +266,7 @@ def steps(s,content,area,cycle=False,timeline=False):
     if horizontal and not all(need(s,i,cw)+86<=hh for i in content):
         if selected=='horizontal':raise ValueError(s.page['id']+': 指定 horizontal 无法容纳步骤，不会静默改成纵向')
         horizontal=False
+    if cycle and not horizontal:x+=20;w-=20
     if horizontal:
         for i,item in enumerate(content):
             xx=x+i*(cw+gap)
@@ -299,7 +301,7 @@ def steps(s,content,area,cycle=False,timeline=False):
             s.line('return-across',last[0]+8,last[1],xx,last[1])
             s.line('return-up',xx,last[1],xx,first[1])
             s.edge('step%d'%(n-1),'step0',xx,first[1],first[0]+8,first[1],'return-entry')
-        text(s,'feedback-label',s.page.get('return_label','修正后复检'),x+80,y+h-28,w-160,21,'muted',align='center')
+        text(s,'feedback-label',s.page.get('return_label','修正后复检'),x+80,y+h-height(s.page.get('return_label','修正后复检'),w-160,21),w-160,21,'muted',align='center')
     return 'horizontal' if horizontal else 'vertical'
 
 
@@ -315,28 +317,21 @@ def balanced_cover_width(value,width,size,max_width):
 
 
 def cover(s,title,lead,page):
-    lang=s.theme['design']['language'];notes=page.get('items',[])
-    if lang=='editorial':
-        layout=read_json(LIBRARY/'image-layouts.json')['editorial']['cover']['land']['col_noimg']
-        x,y,w,h=[v*d for v,d in zip(layout,(1280,720,1280,720))]
-        title_size=58;ty=y
-        shape(s,'cover.rule',x,y-36,124,3,s.theme['accent'],None,form='rect')
-    elif lang=='blueprint':
-        x,y,w,h=88,142,1020,450;title_size=58;ty=y
-        shape(s,'cover.rule',x,y-36,w,1.5,s.theme['rule'],None,form='rect')
-    else:
-        x,y,w,h=64,118,1120,488;title_size=76;ty=y
-        shape(s,'cover.field',906,60,310,50,s.theme['accent'],None,form='rect')
-    centered=page.get('design',{}).get('layout')=='cover-center'
-    if centered:x,w=64,1152
-    else:w=balanced_cover_width(title,w,title_size,1216-x)
-    th=text(s,'title',title,x,ty,w,title_size,'ink',s.theme['title_bold'],role='display',align='center' if centered else None);ty+=th+28
-    if lead:ty+=text(s,'lead',lead,x,ty,w,29,'muted',align='center' if centered else None)+20
-    for i,item in enumerate(notes):
+    from .page_style import frame_area
+    x,y,w,h=frame_area(s.theme);bottom=y+h
+    size=s.theme['title_px'];centered=page.get('design',{}).get('layout')=='cover-center'
+    lang=s.theme['design']['language']
+    if y>=40:
+        if lang=='signal':shape(s,'cover.field',x+w-310,y-58 if y>=58 else 0,310,50,s.theme['accent'],None,form='rect')
+        else:shape(s,'cover.rule',x,y-36,w if lang=='blueprint' else min(124,w),1.5 if lang=='blueprint' else 3,s.theme['rule'] if lang=='blueprint' else s.theme['accent'],None,form='rect')
+    if not centered:w=balanced_cover_width(title,w,size,w)
+    th=text(s,'title',title,x,y,w,size,'ink',s.theme['title_bold'],role='display',align='center' if centered else None);y+=th+28
+    if lead:y+=text(s,'lead',lead,x,y,w,s.theme.get('lead_px',29),'muted',align='center' if centered else None)+20
+    for i,item in enumerate(page.get('items',[])):
         used=need(s,item,w)
-        if ty+used>654:raise ValueError(s.page['id']+': 封面已有信息过多；请按内容改为正文页或精简重复表达')
-        block(s,'cover-note%d'%i,item,x,ty,w,used+2);ty+=used+18
-    return 'cover-'+lang
+        if y+used>bottom:raise ValueError(s.page['id']+': 封面内容超过页面区域')
+        block(s,'cover-note%d'%i,item,x,y,w,used+1);y+=used+18
+    return 'cover-'+s.theme['design']['language']
 
 
 def chart_node(s,chart,box):
@@ -350,112 +345,136 @@ def chart_node(s,chart,box):
 
 
 def draw(s,page,title,lead,base):
-    kind=page['composition'][5:];s.design_decision={'language':s.theme['design']['language'],'content':kind}
-    selected=page.get('design',{}).get('layout')
-    if selected:s.design_decision['requested_layout']=selected
+    from .page_style import frame_area
+    kind=page['composition'][5:]
+    s.design_decision={'language':s.theme['design']['language'],'content':kind}
     furniture(s,kind)
-    if kind=='cover':s.design_decision['layout']=cover(s,title,lead,page);return
-    if kind=='evidence':
-        # Execute the upstream image/column proportions, retaining the entire image.
+    if kind=='cover':
+        s.design_decision['layout']=cover(s,title,lead,page);return
+    y,h=header(s,title,lead)
+    x,_,w,_=frame_area(s.theme)
+    draw_body(s,page,(x,y,w,h),base,title,lead)
+
+
+def draw_body(s,page,area,base,title='',lead=''):
+    kind=page['composition'][5:];selected=page.get('design',{}).get('layout')
+    if not hasattr(s,'design_decision'):s.design_decision={}
+    s.design_decision.update(language=s.theme['design']['language'],content=kind)
+    if selected:s.design_decision['requested_layout']=selected
+    x,y,w,h=area
+    content=page.get('items',[])
+    if kind=='compose':
+        from .regions import draw_compose
+        s.design_decision['layout']=draw_compose(s,page['compose'],area,base)
+    elif kind=='evidence':
+        from .composition import split_regions
         lang=s.theme['design']['language'];source='soft' if lang=='blueprint' else 'editorial'
         lay=read_json(LIBRARY/'image-layouts.json')[source]['image_text']['land']
-        ix,iy,iw,ih=[v*d for v,d in zip(lay['image'],(1280,720,1280,720))]
-        tx,ty,tw,th=[v*d for v,d in zip(lay['col'],(1280,720,1280,720))]
-        if selected=='image-right':ix,tx=1280-ix-iw,1280-tx-tw
-        # Keep the footer free even when upstream uses a full-bleed slot.
-        ih=min(ih,654-iy)
-        s.add('image','evidence',ix,iy,iw,ih,path=str((base/page['image']['path']).resolve()))
-        if title:ty+=text(s,'title',title,tx,ty,tw,s.theme['title_px'],'ink',s.theme['title_bold'],role='display')+20
-        if lead:ty+=text(s,'lead',lead,tx,ty,tw,24,'muted')+18
-        for i,item in enumerate(page['items']):
+        weights=[lay['image'][2],lay['col'][2]]
+        if selected=='image-right':weights.reverse()
+        areas=split_regions(area,2,weights=weights,gap=32)
+        picture,copy=(areas[1],areas[0]) if selected=='image-right' else areas
+        s.add('image','evidence',*picture,path=str((base/page['image']['path']).resolve()))
+        tx,ty,tw,th=copy
+        for i,item in enumerate(content):
             hh=need(s,item,tw)
-            if ty+hh>650:raise ValueError(s.page['id']+': 证据页的说明超出独立文本栏；保留必要信息并提炼，或使用开放正文布局')
+            if ty+hh>copy[1]+th:raise ValueError(s.page['id']+': 图文组件解释超过分配区域')
             block(s,'evidence-note%d'%i,item,tx,ty,tw,hh+1);ty+=hh+20
-        s.design_decision['layout']='upstream-'+source+'-image_text.land';return
-    y,h=header(s,title,lead);area=(64,y,1152,h)
-    content=page.get('items',[])
-    if kind=='points':s.design_decision['layout']=points_with_notes(s,content,page.get('notes',[]),area)
+        s.design_decision['layout']='image-right' if selected=='image-right' else 'image-left'
+    elif kind=='diagram':
+        from .composition import draw_diagram
+        s.design_decision['layout']=draw_diagram(s,page['graph'],area)
+    elif kind=='points':s.design_decision['layout']=points_with_notes(s,content,page.get('notes',[]),area)
     elif kind in ('steps','cycle','timeline'):s.design_decision['layout']=steps(s,content,area,kind=='cycle',kind=='timeline')
     elif kind=='claim':
         first=content[0];size=52 if s.theme['design']['language']=='signal' else 43
         if first.get('icon'):
-            icon(s,'statement.icon',first['icon'],64,y+26,32);y+=48
-        hh=height(first.get('label',''),1080,size)
-        text(s,'statement',first.get('label',''),64,y+26,1080,size,'accent',True,role='display')
+            icon(s,'statement.icon',first['icon'],x,y+26,32);y+=48
+        hh=height(first.get('label',''),w-72,size)
+        text(s,'statement',first.get('label',''),x,y+26,w-72,size,'accent',True,role='display')
         yy=y+26+hh+26
-        if first.get('detail'):yy+=text(s,'statement.detail',first['detail'],68,yy,1060,27,'muted')+26
-        if content[1:]:points(s,content[1:],(68,yy,1148,654-yy))
+        if first.get('detail'):yy+=text(s,'statement.detail',first['detail'],x+4,yy,w-92,27,'muted')+26
+        if content[1:]:points(s,content[1:],(x+4,yy,w-4,y+h-yy))
         s.design_decision['layout']='claim-with-support'
     elif kind=='pairs':
         rh=h/len(content)
         for i,item in enumerate(content):
             yy=y+i*rh;left,right=item['left'],item['right'];iw=48 if item.get('icon') else 0
-            if max(height(left,466-iw,26),height(right,508,27))>rh-20:raise ValueError(s.page['id']+': 对比条目过密，请保留成对信息并提炼')
-            if iw:icon(s,'pair%d.icon'%i,item['icon'],72,yy+14,32)
-            text(s,'pair%d.left'%i,left,72+iw,yy+14,466-iw,26,'muted')
-            s.edge('left%d'%i,'right%d'%i,564,yy+rh/2,620,yy+rh/2)
-            text(s,'pair%d.right'%i,right,676,yy+14,532,27,'ink',True)
-            if i:shape(s,'pair%d.rule'%i,72,yy,1136,1,s.theme['rule'],None,form='rect')
+            if max(height(left,w*466/1152-iw,26),height(right,w*508/1152,27))>rh-20:raise ValueError(s.page['id']+': 对比条目过密，请保留成对信息并提炼')
+            if iw:icon(s,'pair%d.icon'%i,item['icon'],x+8,yy+14,32)
+            text(s,'pair%d.left'%i,left,x+8+iw,yy+14,w*466/1152-iw,26,'muted')
+            s.edge('left%d'%i,'right%d'%i,x+w*500/1152,yy+rh/2,x+w*556/1152,yy+rh/2)
+            text(s,'pair%d.right'%i,right,x+w*612/1152,yy+14,w*532/1152,27,'ink',True)
+            if i:shape(s,'pair%d.rule'%i,x+8,yy,w-16,1,s.theme['rule'],None,form='rect')
         s.design_decision['layout']='paired-open-rows'
     elif kind=='metrics':
-        n=len(content);gap=40;cw=(1152-gap*(n-1))/n
+        n=len(content);gap=40;cw=(w-gap*(n-1))/n
         for i,item in enumerate(content):
-            x=64+i*(cw+gap);value=item['value']+item.get('unit','');size=72 if n<=3 else 58
+            xx=x+i*(cw+gap);value=item['value']+item.get('unit','');size=72 if n<=3 else 58
             if height(value,cw,size)>size*1.3+6:raise ValueError(s.page['id']+': 指标数值过长，不自动截断或改变单位')
-            text(s,'metric%d.value'%i,value,x,y+38,cw,size,'accent',True,role='display')
-            block(s,'metric%d'%i,item,x,y+164,cw,h-164)
+            text(s,'metric%d.value'%i,value,xx,y+38,cw,size,'accent',True,role='display')
+            block(s,'metric%d'%i,item,xx,y+164,cw,h-164)
         s.design_decision['layout']='value-led-band'
     elif kind=='chart':
-        notes=page.get('items',[]);cw=804 if notes else 1152
+        notes=page.get('items',[]);cw=w*804/1152 if notes else w
         unit=page['chart'].get('unit','')
         show_unit=bool(unit and unit not in title+' '+lead)
         extra=34 if show_unit else 0
-        chart_node(s,page['chart'],(64,y+12+extra,cw,h-42-extra))
-        if show_unit:text(s,'chart-unit','单位：'+unit,68,y,480,19,'muted')
-        if notes:points(s,notes,(920,y+20,296,h-26))
+        chart_node(s,page['chart'],(x,y+12+extra,cw,h-42-extra))
+        if show_unit:text(s,'chart-unit','单位：'+unit,x+4,y,min(w-4,480),19,'muted')
+        if notes:points(s,notes,(x+w*856/1152,y+20,w*296/1152,h-26))
         s.design_decision['layout']='native-chart-and-evidence' if notes else 'native-chart'
     elif kind=='table':
         rows=page['table'].get('rows');notes=page.get('items',[])
         if not isinstance(rows,list) or not rows or not rows[0] or any(not isinstance(r,list) or len(r)!=len(rows[0]) for r in rows) or len(rows)>12:raise ValueError(s.page['id']+': 表格需要等长行，最多12行')
         if len(notes)>1:raise ValueError(s.page['id']+': 表格页最多一条合并说明')
-        caption_h=need(s,notes[0],1140) if notes else 0
-        reserved=caption_h+22 if notes else 0;th=h-reserved;cw=1152/len(rows[0]);rh=th/len(rows)
+        caption_h=need(s,notes[0],w-12) if notes else 0
+        reserved=caption_h+22 if notes else 0;th=h-reserved;cw=w/len(rows[0]);rh=th/len(rows)
         if any(height(str(v),cw-20,s.theme['body_px'])+12>rh for row in rows for v in row):raise ValueError(s.page['id']+': 表格单元格溢出，不能通过缩小字号容纳')
-        s.add('table','table',64,y,1152,th,rows=rows,font=s.theme['font'],size=s.theme['body_px'],color=s.theme['ink'],fill=s.theme['panel'],header_color=s.theme['surface_ink'])
+        s.add('table','table',x,y,w,th,rows=rows,font=s.theme['font'],size=s.theme['body_px'],color=s.theme['ink'],fill=s.theme['panel'],header_color=s.theme['surface_ink'],background=s.theme['background'])
         for i,item in enumerate(notes):
             if i:raise ValueError(s.page['id']+': 表格页最多一条合并说明')
-            block(s,'table-note',item,68,y+th+16,1140,caption_h+1)
+            block(s,'table-note',item,x+4,y+th+16,w-12,caption_h+1)
         s.design_decision['layout']='native-table-with-caption'
     elif kind in ('merge','routes'):
         if kind=='merge' and selected=='converge-down':
-            inputs=page['inputs'];n=len(inputs);gap=40;cw=(1152-gap*(n-1))/n
-            output=page['output'];oy=y+h*.62;ow=640;ox=320
+            inputs=page['inputs'];n=len(inputs);gap=40;cw=(w-gap*(n-1))/n
+            output=page['output'];oy=y+h*.62;ow=w*640/1152;ox=x+(w-ow)/2
             for i,item in enumerate(inputs):
-                xx=64+i*(cw+gap)
+                xx=x+i*(cw+gap)
                 block(s,'input%d'%i,item,xx,y,cw,h*.42)
                 s.edge('input%d'%i,'output',xx+cw/2,y+h*.45,ox+ow/2,oy-18)
-            block(s,'output',output,ox,oy,ow,654-oy,label_color='accent')
+            block(s,'output',output,ox,oy,ow,y+h-oy,label_color='accent')
             s.design_decision['layout']='converge-down';return
         inputs=page['inputs'] if kind=='merge' else page['paths'];output=page['output'] if kind=='merge' else page['artifact']
-        right=page.get('check');ih=(h-(64 if right else 0))/len(inputs);middle_x=684 if not right else 542;outw=500 if not right else 284
+        right=page.get('check');ih=(h-(64 if right else 0))/len(inputs);middle_x=x+w*(620 if not right else 478)/1152;outw=w*(500 if not right else 284)/1152
         for i,item in enumerate(inputs):
             yy=y+i*ih
-            block(s,'input%d'%i,item,68,yy+14,354,ih-22)
-            s.edge('input%d'%i,'output',446,yy+ih/2,middle_x-28,y+h/2-24)
+            block(s,'input%d'%i,item,x+4,yy+14,w*354/1152,ih-22)
+            s.edge('input%d'%i,'output',x+w*382/1152,yy+ih/2,middle_x-28,y+h/2-24)
         output_h=need(s,output,outw,48 if output.get('icon') else 0)
         block(s,'output',output,middle_x,y+h/2-60,outw,max(output_h,150),label_color='accent',mark=output.get('icon'))
         if right:
-            s.edge('output','check',middle_x+outw+6,y+h/2-24,894,y+h/2-24)
-            block(s,'check',right,928,y+h/2-60,276,180,mark=right.get('icon'))
+            s.edge('output','check',middle_x+outw+6,y+h/2-24,x+w*830/1152,y+h/2-24)
+            block(s,'check',right,x+w*864/1152,y+h/2-60,w*276/1152,180,mark=right.get('icon'))
             by=y+h-24
-            s.line('return-down',1060,y+h/2+142,1060,by);s.line('return-across',1060,by,650,by)
-            s.edge('check','output',650,by,650,y+h/2+142,'return-up')
-            text(s,'return-label',page.get('return_label','修正后复检'),704,by-30,414,21,'muted',align='center')
+            s.line('return-down',x+w*996/1152,y+h/2+142,x+w*996/1152,by);s.line('return-across',x+w*996/1152,by,x+w*586/1152,by)
+            s.edge('check','output',x+w*586/1152,by,x+w*586/1152,y+h/2+142,'return-up')
+            text(s,'return-label',page.get('return_label','修正后复检'),x+w*640/1152,by-30,w*414/1152,21,'muted',align='center')
         s.design_decision['layout']='converge-and-check' if right else 'converge-to-output'
     elif kind=='alternatives':
-        options=page['options'];n=len(options);gap=40;cw=(1152-gap*(n-1))/n;decision_y=554 if page.get('inputs') else 576
+        if selected=='focus-previews':
+            from .composition import draw_focus_previews
+            s.design_decision['layout']=draw_focus_previews(s,page,area,base);return
+        options=page['options'];n=len(options);gap=40;cw=(w-gap*(n-1))/n
+        caption_w=w*900/1152
+        decision_h=need(s,page['decision'],caption_w,label_size=28)
+        result_h=need(s,page['result'],caption_w,label_size=23) if page.get('result') else 0
+        reference_text=[' '.join(item.get(k,'') for k in ('label','detail')).strip() for item in page.get('inputs',[])]
+        reference_h=sum(height(value,w-62,19)+10 for value in reference_text)
+        decision_y=y+h-decision_h-(result_h+12 if result_h else 0)-reference_h-6
         for i,item in enumerate(options):
-            xx=64+i*(cw+gap);yy=y
+            xx=x+i*(cw+gap);yy=y
             if item.get('image'):
                 available=decision_y-y-44-20-26-need(s,item,cw,48 if item.get('icon') else 0)
                 ph=min(190,cw*9/16,available)
@@ -463,9 +482,17 @@ def draw(s,page,title,lead,base):
                 s.add('image','option%d.preview'%i,xx,yy,cw,ph,path=str((base/item['image']).resolve()));yy+=ph+20
             text(s,'option%d.mark'%i,chr(65+i),xx,yy,42,27,'accent',True);yy+=44
             block(s,'option%d'%i,item,xx,yy,cw,decision_y-yy-26,mark=item.get('icon'))
-            s.edge('option%d'%i,'decision',xx+cw/2,decision_y-26,640,decision_y-2,'option%d.edge'%i)
-        text(s,'decision',page['decision']['label'],190,decision_y+6,900,28,'accent',True,align='center')
-        if page.get('result'):text(s,'result',page['result']['label'],190,decision_y+48,900,23,'muted',align='center')
-        for item in page.get('inputs',[]):text(s,'reference-input',item.get('label',''),68,646,1090,19,'muted')
+            s.edge('option%d'%i,'decision',xx+cw/2,decision_y-26,x+w/2,decision_y-2,'option%d.edge'%i)
+        text(s,'decision',page['decision']['label'],x+w*126/1152,decision_y+6,w*900/1152,28,'accent',True,align='center')
+        label_h=height(page['decision']['label'],caption_w,28)
+        if page['decision'].get('detail'):text(s,'decision.detail',page['decision']['detail'],x+w*126/1152,decision_y+6+label_h+12,caption_w,color='muted',align='center')
+        yy=decision_y+6+decision_h
+        if page.get('result'):
+            result=page['result'];yy+=12
+            lh=text(s,'result',result.get('label',''),x+w*126/1152,yy,caption_w,23,'muted',align='center')
+            if result.get('detail'):text(s,'result.detail',result['detail'],x+w*126/1152,yy+lh+12,caption_w,color='muted',align='center')
+            yy+=result_h
+        for i,value in enumerate(reference_text):
+            yy+=10;yy+=text(s,'reference-input'+(str(i) if i else ''),value,x+4,yy,w-62,19,'muted')
         s.design_decision['layout']='actual-options-with-decision'
     else:raise ValueError('未知设计构图: '+kind)

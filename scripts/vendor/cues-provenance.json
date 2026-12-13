@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/addsumtech/slides_maker",
+  "commit": "c26796053af2d74e9eb8ef1f9ba5d8aefa27a3d6",
+  "license": "MIT",
+  "source": "skills/slide-maker/scripts/composition_cues.py",
+  "source_blob_sha": "57a1b69e587a8062aed84830bc44e0e9b8bf14ae",
+  "local": "slide_maker_cues.py",
+  "local_sha256": "638620552692134f0e69eeda32214a032e7e970957600770f1d351b342c479e9",
+  "symbols": {
+    "_load": {
+      "source_symbol_sha256": "1dd1411319f6911173222b1cb3fdf9774d7ed25159d1913a2c496367b5773130",
+      "transformation": "Unmodified function text. SIDE=480 retained; CLI/deck scanning not imported."
+    },
+    "cues": {
+      "source_symbol_sha256": "fccafc4ff71498af3aa5cb8c1e17ebacf4eb6405e74d02557aa55703647c73dd",
+      "transformation": "Unmodified function text. SIDE=480 retained; CLI/deck scanning not imported."
+    }
+  },
+  "scope": "Optional rendered-page cues require NumPy; reported values are never an aesthetic acceptance threshold."
+}

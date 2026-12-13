@@ -152,7 +152,7 @@ def draw(s,page,title,lead,base):
                 s.text('choice-name%d'%i,item['label'],x+44,y+col*9/16+17,col-44,42,27,'ink',True)
                 if item.get('detail'):s.text('choice-detail%d'%i,item['detail'],x,y+col*9/16+64,col,38,22,'muted')
                 s.edge('option%d'%i,'decision',x+col/2,560,640,590,'choice-edge%d'%i)
-            s.text('decision',page['decision']['label'],250,600,780,42,28,'accent',True,align='center')
+            s.text('decision',page['decision']['label'],390 if page.get('result') else 250,600,500 if page.get('result') else 780,42,28,'accent',True,align='center')
             if page.get('result'):s.text('result',page['result']['label'],916,602,290,38,24,'ink',True)
             for item in items(page,'inputs',0,1,'input'):s.text('reference-input',item['label'],68,656,1100,34,20,'muted')
         elif mode=='illustrated-routes':

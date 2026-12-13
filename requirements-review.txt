@@ -1,0 +1,3 @@
+-r requirements.txt
+# Optional upstream rendered-page cues. Native generation does not need NumPy.
+numpy>=1.24,<3

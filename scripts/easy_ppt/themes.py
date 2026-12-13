@@ -37,8 +37,8 @@ def load_theme(spec):
         raise ValueError('未知主题: ' + name)
     result = read_json(ROOT / 'assets/themes' / (name + '.json'))
     overrides = spec.get('overrides', {})
-    if set(overrides) - set(result):
-        raise ValueError('未知主题 token: ' + ', '.join(set(overrides) - set(result)))
+    if set(overrides) - (set(result) | {'font'}):
+        raise ValueError('未知主题 token: ' + ', '.join(set(overrides) - (set(result) | {'font'})))
     result.update(overrides)
     for key in ('background', 'ink', 'muted', 'accent', 'panel', 'rule'):
         if not isinstance(result[key], str) or len(result[key]) != 6 or any(c not in '0123456789abcdefABCDEF' for c in result[key]):

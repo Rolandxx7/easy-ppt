@@ -101,30 +101,142 @@
     },
     "pageDesign": {
       "oneOf": [
-        {"type":"object","required":["status"],"properties":{"status":{"const":"pending"}},"additionalProperties":false},
         {
-          "type":"object",
-          "required":["message","layout","visual"],
-          "properties":{
-            "message":{"type":"string","minLength":1},
-            "layout":{"enum":["cover-left","cover-center","claim","columns","grid","stack","focus-left","focus-right","artifacts","rows","horizontal","vertical","outcome","options","previews","converge-right","converge-down","converge-check","metrics","chart","table","image-left","image-right"]},
-            "focus":{"type":"integer","minimum":1,"maximum":6},
-            "visual":{
-              "type":"object","required":["kind"],
-              "properties":{
-                "kind":{"enum":["text","diagram","artifacts","previews","chart","table","image"]},
-                "ref":{"$ref":"#/$defs/item/properties/ref"},
-                "refs":{"$ref":"#/$defs/item/properties/refs"},
-                "basis":{"type":"string","minLength":1}
-              },
-              "allOf":[
-                {"not":{"required":["ref","refs"]}},
-                {"if":{"properties":{"kind":{"const":"text"}}},"then":{"required":["basis"]},"else":{"anyOf":[{"required":["ref"]},{"required":["refs"]}],"not":{"required":["basis"]}}}
-              ],
-              "additionalProperties":false
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "const": "pending"
             }
           },
-          "additionalProperties":false
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "message",
+            "layout",
+            "visual"
+          ],
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "layout": {
+              "enum": [
+                "cover-left",
+                "cover-center",
+                "claim",
+                "columns",
+                "grid",
+                "stack",
+                "focus-left",
+                "focus-right",
+                "artifacts",
+                "rows",
+                "horizontal",
+                "vertical",
+                "outcome",
+                "options",
+                "previews",
+                "converge-right",
+                "converge-down",
+                "converge-check",
+                "metrics",
+                "chart",
+                "table",
+                "image-left",
+                "image-right",
+                "layered-down",
+                "layered-right",
+                "focus-previews",
+                "regions"
+              ]
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "visual": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "text",
+                    "diagram",
+                    "artifacts",
+                    "previews",
+                    "chart",
+                    "table",
+                    "image",
+                    "composite"
+                  ]
+                },
+                "ref": {
+                  "$ref": "#/$defs/item/properties/ref"
+                },
+                "refs": {
+                  "$ref": "#/$defs/item/properties/refs"
+                },
+                "basis": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "ref",
+                      "refs"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "text"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "basis"
+                    ]
+                  },
+                  "else": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "ref"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "refs"
+                        ]
+                      }
+                    ],
+                    "not": {
+                      "required": [
+                        "basis"
+                      ]
+                    }
+                  }
+                }
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -138,7 +250,9 @@
           "type": "string",
           "pattern": "^P[1-9][0-9]*$"
         },
-        "design":{"$ref":"#/$defs/pageDesign"},
+        "design": {
+          "$ref": "#/$defs/pageDesign"
+        },
         "title": {
           "type": "string"
         },
@@ -904,6 +1018,90 @@
           "required": [
             "rows"
           ]
+        },
+        "diagram": {
+          "type": "object",
+          "required": [
+            "nodes",
+            "edges"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/diagramNode"
+              }
+            },
+            "edges": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "caption": {
+              "$ref": "#/$defs/diagramCaption"
+            },
+            "annotations": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/graphAnnotation"
+              }
+            }
+          }
+        },
+        "role": {
+          "enum": [
+            "cover",
+            "content",
+            "section",
+            "ending"
+          ]
+        },
+        "page_style": {
+          "$ref": "#/$defs/pageStyle"
+        },
+        "compose": {
+          "type": "object",
+          "required": [
+            "components",
+            "regions"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "components": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 24,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/component"
+              }
+            },
+            "regions": {
+              "$ref": "#/$defs/region"
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -977,6 +1175,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1052,6 +1260,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1125,6 +1343,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1200,6 +1428,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1273,6 +1511,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1348,6 +1596,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1421,6 +1679,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1496,6 +1764,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1569,6 +1847,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1644,6 +1932,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1717,6 +2015,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1792,6 +2100,16 @@
                 "required": [
                   "timeline"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
               }
             ]
           }
@@ -1865,6 +2183,16 @@
               {
                 "required": [
                   "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
                 ]
               }
             ]
@@ -1940,6 +2268,184 @@
                 "required": [
                   "metrics"
                 ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "diagram"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "compose"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
               }
             ]
           }
@@ -1967,6 +2473,1401 @@
         "workflow"
       ],
       "description": "由模型按语义显式选择；省略表示不用。同组同级条目全部指定或全部省略。"
+    },
+    "diagramNode": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+            }
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            ]
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "ref"
+              ],
+              "not": {
+                "required": [
+                  "refs"
+                ]
+              }
+            },
+            {
+              "required": [
+                "refs"
+              ],
+              "not": {
+                "required": [
+                  "ref"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ]
+    },
+    "diagramCaption": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+            }
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            ]
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "ref"
+              ],
+              "not": {
+                "required": [
+                  "refs"
+                ]
+              }
+            },
+            {
+              "required": [
+                "refs"
+              ],
+              "not": {
+                "required": [
+                  "ref"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "pageStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "panel": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "rule": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "title_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 160
+        },
+        "body_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 48
+        },
+        "label_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 80
+        },
+        "lead_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 48
+        },
+        "footer_px": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 28
+        },
+        "footer_height": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 120
+        },
+        "title_gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "lead_gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "display_font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "footer": {
+          "type": "boolean"
+        },
+        "header_rule": {
+          "type": "boolean"
+        },
+        "title_bold": {
+          "type": "boolean"
+        },
+        "margins": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 320
+          }
+        }
+      }
+    },
+    "componentStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "panel": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "rule": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{6}$"
+        },
+        "title_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 160
+        },
+        "body_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 48
+        },
+        "label_px": {
+          "type": "number",
+          "minimum": 18,
+          "maximum": 80
+        },
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "display_font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title_bold": {
+          "type": "boolean"
+        }
+      }
+    },
+    "graphAnnotation": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+            }
+          ]
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+              }
+            ]
+          }
+        },
+        "label": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "node"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "node": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "edge"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "edge": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "required": [
+                "ref"
+              ],
+              "not": {
+                "required": [
+                  "refs"
+                ]
+              }
+            },
+            {
+              "required": [
+                "refs"
+              ],
+              "not": {
+                "required": [
+                  "ref"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "additionalProperties": false,
+      "required": [
+        "target"
+      ]
+    },
+    "region": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "component"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "component"
+            },
+            "component": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "children"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "row"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/region"
+              }
+            },
+            "weights": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "sizing": {
+              "enum": [
+                "weighted"
+              ]
+            },
+            "fit": {
+              "enum": [
+                "strict",
+                "min-content"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "children"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "column"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/region"
+              }
+            },
+            "weights": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "sizing": {
+              "enum": [
+                "weighted",
+                "content"
+              ]
+            },
+            "fit": {
+              "enum": [
+                "strict",
+                "min-content"
+              ]
+            },
+            "align": {
+              "enum": [
+                "top",
+                "center",
+                "justify"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "sizing": {
+                    "const": "content"
+                  }
+                },
+                "required": [
+                  "sizing"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "weights"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fit"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "align"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "text"
+            },
+            "content": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/item"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/item"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "image"
+            },
+            "content": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/item"
+                },
+                {
+                  "required": [
+                    "path"
+                  ]
+                }
+              ]
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "claim"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/claim"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "points"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/points"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "pairs"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/pairs"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "steps"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/steps"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cycle"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/cycle"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            },
+            "feedback": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "alternatives"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/alternatives"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "merge"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/merge"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "routes"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/routes"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            },
+            "feedback": {
+              "oneOf": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/item"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "chart"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/chart"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "table"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/table"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "evidence"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/evidence"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "metrics"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/metrics"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "timeline"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/timeline"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "diagram"
+            },
+            "content": {
+              "$ref": "#/$defs/page/properties/diagram"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            },
+            "layout": {
+              "type": "string"
+            },
+            "focus": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "notes": {
+              "type": "array",
+              "description": "主张、并列、图表或表格页的必要补充说明。并列页以较小字号和辅助色呈现，仍须绑定来源。",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "oneOf": [
+                  {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  {
+                    "$ref": "#/$defs/item"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "type": "object",
@@ -2007,13 +3908,37 @@
               ]
             },
             "process_view": {
-              "enum": ["auto", "outcome"]
+              "enum": [
+                "auto",
+                "outcome"
+              ]
             },
             "ground": {
               "type": "string"
             },
             "overrides": {
               "type": "object"
+            },
+            "page_defaults": {
+              "$ref": "#/$defs/pageStyle"
+            },
+            "roles": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cover": {
+                  "$ref": "#/$defs/pageStyle"
+                },
+                "content": {
+                  "$ref": "#/$defs/pageStyle"
+                },
+                "section": {
+                  "$ref": "#/$defs/pageStyle"
+                },
+                "ending": {
+                  "$ref": "#/$defs/pageStyle"
+                }
+              }
             }
           },
           "additionalProperties": false
@@ -2074,20 +3999,42 @@
             },
             "preview_page": {
               "type": "object",
-              "required": ["number", "pixels"],
+              "required": [
+                "number",
+                "pixels"
+              ],
               "properties": {
-                "number": {"type": "integer", "minimum": 1},
-                "pixels": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pixels": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
               },
               "additionalProperties": false
             },
             "preview_renderer": {
               "type": "object",
-              "required": ["backend", "environment"],
+              "required": [
+                "backend",
+                "environment"
+              ],
               "properties": {
-                "backend": {"enum": ["host", "libreoffice"]},
-                "environment": {"type": "string", "minLength": 1},
-                "signature": {"type": "string"}
+                "backend": {
+                  "enum": [
+                    "host",
+                    "libreoffice"
+                  ]
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signature": {
+                  "type": "string"
+                }
               },
               "additionalProperties": false
             },

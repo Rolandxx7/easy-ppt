@@ -1,0 +1,3 @@
+-r requirements.txt
+# JSON Schema contract tests; not required for native PPTX generation.
+jsonschema>=4.18,<5

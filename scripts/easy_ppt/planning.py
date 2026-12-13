@@ -4,12 +4,12 @@ import re
 from .contract import source_units, numbers
 from .visuals import icon_catalog
 
-PAYLOADS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline')
+PAYLOADS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose')
 RECIPES={'cover':('cover','statement'),'claim':('statement','statement'),'points':('parallel','parallel'),
  'pairs':('comparison','comparison'),'steps':('process','sequence'),'cycle':('feedback','cycle'),
  'alternatives':('choice','choice'),'merge':('merge','convergence'),'routes':('routes','routes'),
  'chart':('chart','quantitative'),'table':('table','matrix'),'evidence':('image_text','illustration'),
- 'metrics':('parallel','parallel'),'timeline':('process','sequence')}
+ 'metrics':('parallel','parallel'),'timeline':('process','sequence'),'diagram':('diagram','directed-graph'),'compose':('composition','composite')}
 
 def check_icon_group(values,pid,context):
     if any(value.get('icon') for value in values) and not all(value.get('icon') for value in values):
@@ -30,7 +30,7 @@ def source_refs(item,pid,units):
     return refs
 
 
-def bind(raw,pid,units,extra=()):
+def bind(raw,pid,units,extra=(),*,verify_numbers=True):
     if isinstance(raw,(str,int)):raw={'ref':raw}
     if not isinstance(raw,dict):raise ValueError(pid+': 内容项须为来源序号或对象')
     allowed={'ref','refs','label','detail','text','image','icon','visual'}|set(extra)
@@ -58,7 +58,7 @@ def bind(raw,pid,units,extra=()):
         if isinstance(x,list):return ' '.join(visible(v) for v in x)
         return str(x)
     missing=numbers(' '.join(units[r] for r in refs))-numbers(visible(result))
-    if missing:raise ValueError(pid+': 该内容项缺少其来源中的数值 '+', '.join(sorted(missing)))
+    if verify_numbers and missing:raise ValueError(pid+': 该内容项缺少其来源中的数值 '+', '.join(sorted(missing)))
     return result
 
 
@@ -72,11 +72,11 @@ def resolve_content(raw,units):
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):raise ValueError('内容页需要有效 id，例如 P1')
         pid=page['id'];types=[key for key in PAYLOADS if key in page]
         if len(types)!=1:raise ValueError(pid+': 每页只选一种内容关系字段 '+', '.join(PAYLOADS))
-        if set(page)-({'id','title','lead','protected','notes','return_label','feedback','design'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；内容写入关系字段，逐页设计写入 design')
+        if set(page)-({'id','title','lead','protected','notes','return_label','feedback','design','role','page_style'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；内容写入关系字段，逐页设计写入 design')
         for field in ('title','lead'):
             if field in page and not isinstance(page[field],str):raise ValueError(pid+': '+field+' 省略时直接不填，不用 null')
         kind=types[0];recipe,relation=RECIPES[kind]
-        p={k:copy.deepcopy(page[k]) for k in ('id','title','lead','protected','return_label') if k in page}
+        p={k:copy.deepcopy(page[k]) for k in ('id','title','lead','protected','return_label','role','page_style') if k in page}
         p.update(recipe=recipe,relation=relation,composition='auto-'+kind)
         content=page[kind]
         def only_fields(value,allowed,context):
@@ -105,7 +105,10 @@ def resolve_content(raw,units):
             return result
         notes=many(page['notes'],1,3) if page.get('notes') else []
         if notes and kind not in ('claim','points','chart','table'):raise ValueError(pid+': notes 仅用于主张/并列/图表/表格页，其余说明放入对应 detail')
-        if kind=='cover':
+        if kind=='compose':
+            from .regions import normalize_compose
+            p['compose']=normalize_compose(content,pid,units)
+        elif kind=='cover':
             if content is True:
                 p['items']=[one({'refs':[k for k in units if k.startswith(pid+'.body.')],
                                   'text':'\n'.join(v for k,v in units.items() if k.startswith(pid+'.body.'))})] if any(k.startswith(pid+'.body.') for k in units) else []
@@ -148,6 +151,43 @@ def resolve_content(raw,units):
             image=one(content['image'],('path',))
             if not isinstance(image.get('path'),str):raise ValueError(pid+': evidence.image.path 需要实际文件路径')
             p['image']=image;p['items']=many(content.get('points'),1,4)
+        elif kind=='diagram':
+            if not isinstance(content,dict) or set(content)-{'nodes','edges','caption','annotations'}:
+                raise ValueError(pid+': diagram 需要 nodes/edges，可选 caption/annotations')
+            from .composition import graph_layers
+            graph_layers(content)
+            for node in content['nodes']:
+                only_fields(node,('id','ref','refs','text','label','detail'),'diagram 节点')
+            # One source sentence may become several graph nodes. Preserve its
+            # values across the nodes bound to THAT source, without demanding
+            # that every node repeat the full sentence's numbers.
+            nodes=[bind(node,pid,units,('id',),verify_numbers=False) for node in content['nodes']]
+            annotations=[]
+            raw_annotations=content.get('annotations',[])
+            if not isinstance(raw_annotations,list) or len(raw_annotations)>4:raise ValueError(pid+': diagram.annotations 最多4项')
+            node_ids={n['id'] for n in nodes};edge_ids={(e['from'],e['to']) for e in content['edges']}
+            for note in raw_annotations:
+                only_fields(note,('ref','refs','text','label','detail','target'),'diagram.annotations')
+                target=note.get('target') if isinstance(note,dict) else None
+                if not isinstance(target,dict) or len(target)!=1:raise ValueError(pid+': 注释需要一个 node 或 edge 目标')
+                if 'node' in target:
+                    if not isinstance(target['node'],str) or target['node'] not in node_ids:raise ValueError(pid+': 注释目标节点不存在')
+                elif 'edge' in target:
+                    edge=target['edge']
+                    if not isinstance(edge,list) or len(edge)!=2 or any(not isinstance(v,str) for v in edge) or tuple(edge) not in edge_ids:raise ValueError(pid+': 注释目标关系不存在')
+                else:raise ValueError(pid+': 注释仅可绑定本图节点或关系')
+                annotation=bind({k:v for k,v in note.items() if k!='target'},pid,units,verify_numbers=False)
+                annotation['target']=copy.deepcopy(target);annotations.append(annotation)
+            represented={ref for node in nodes+annotations for ref in node['source']}
+            for ref in represented:
+                visible=' '.join(node.get('label','')+' '+node.get('detail','') for node in nodes+annotations if ref in node['source'])
+                missing=numbers(units[ref])-numbers(visible)
+                if missing:raise ValueError(pid+': diagram 节点及绑定注释未保留来源 '+ref+' 的数值 '+', '.join(sorted(missing)))
+            p['graph']={'nodes':nodes,'edges':copy.deepcopy(content['edges'])}
+            if annotations:p['graph']['annotations']=annotations
+            if content.get('caption'):
+                only_fields(content['caption'],('ref','refs','text','label','detail'),'diagram.caption')
+                p['graph']['caption']=one(content['caption'])
         if kind in ('points','pairs','steps','cycle','timeline','metrics','evidence'):
             check_icon_group(p['items'],pid,kind)
             if kind=='points':check_icon_group(notes,pid,'notes')

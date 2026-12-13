@@ -72,8 +72,9 @@ def build(scenes, theme, output):
     prs=Presentation()
     prs.slide_width=emu(1280); prs.slide_height=emu(720)
     for scene in scenes:
+        page_theme=scene.get('page_style',theme)
         slide=prs.slides.add_slide(prs.slide_layouts[6])
-        slide.background.fill.solid(); slide.background.fill.fore_color.rgb=RGBColor.from_string(theme['background'])
+        slide.background.fill.solid(); slide.background.fill.fore_color.rgb=RGBColor.from_string(page_theme['background'])
         for node in scene['nodes']:
             x,y,w,h=node['box']; kind=node['kind']
             if kind=='line':
@@ -114,7 +115,7 @@ def build(scenes, theme, output):
                 for r,row in enumerate(rows):
                     for c,value in enumerate(row):
                         cell=shape.table.cell(r,c)
-                        cell.fill.solid(); cell.fill.fore_color.rgb=RGBColor.from_string(node['fill'] if r==0 else theme['background'])
+                        cell.fill.solid(); cell.fill.fore_color.rgb=RGBColor.from_string(node['fill'] if r==0 else node.get('background',page_theme['background']))
                         frame(cell.text_frame,value,dict(node,bold=r==0,color=node.get('header_color',node['color']) if r==0 else node['color']),8)
             elif kind=='chart':
                 data=node['data']; chart_data=CategoryChartData()

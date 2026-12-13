@@ -70,3 +70,37 @@ installers, CJK text rewriting and complete upstream Skill are not executed.
 Chinese sizing, relation semantics, content contract and native adapter are
 implemented for easy-ppt; this is a scoped data/code reuse, not the entire upstream
 layout engine or proof of arbitrary design fidelity.
+
+## Weighted regions and graph geometry
+
+`scripts/vendor/slide_maker_geometry.py` retains the unmodified `columns`, `vstack`,
+`edge_point` and `_clip_segment` functions from
+[slide-maker / deckkit.py](https://github.com/addsumtech/slides_maker/blob/c26796053af2d74e9eb8ef1f9ba5d8aefa27a3d6/skills/slide-maker/scripts/deckkit.py),
+Copyright (c) 2026 Leo-Lyu, MIT. The upstream `GUTTER` default is retained.
+[License](scripts/vendor/LICENSE-slide-maker.txt) and
+[symbol hashes / adaptation scope](scripts/vendor/geometry-provenance.json).
+
+The easy-ppt adapter converts pixel regions to/from the upstream geometry units,
+assembles explicitly declared directed acyclic graphs with native editable nodes
+and connectors, and arranges measured components and actual preview images in nested weighted or content-height regions. It uses
+the existing Scene, backend and actual-file checks. The upstream bootstrap,
+automatic installers, font/text rewriting, complete deckkit and full Skill are
+not imported. Reading other upstream design guidance is distinct from copying
+their implementation.
+
+## Optional rendered composition cues
+
+`scripts/vendor/slide_maker_cues.py` retains the unmodified `_load` and `cues`
+functions and `SIDE=480` from
+[composition_cues.py](https://github.com/addsumtech/slides_maker/blob/c26796053af2d74e9eb8ef1f9ba5d8aefa27a3d6/skills/slide-maker/scripts/composition_cues.py),
+Copyright (c) 2026 Leo-Lyu, MIT. See
+[license](scripts/vendor/LICENSE-slide-maker.txt) and
+[extraction hashes](scripts/vendor/cues-provenance.json). NumPy is optional.
+The adapter reads already rendered pages and reports cues; it does not import
+upstream bootstrap, CLI or acceptance policies, and does not use these values
+as an aesthetic gate.
+
+The review controller invokes the installed macOS Seatbelt or Linux bubblewrap
+OS sandbox tools; their implementation is not copied. The namespace/read-only
+mount approach was checked against
+[bubblewrap v0.11.0](https://github.com/containers/bubblewrap/tree/v0.11.0).

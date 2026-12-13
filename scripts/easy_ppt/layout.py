@@ -11,7 +11,7 @@ from .contract import check_coverage, digest
 RECIPES = {'cover': 'statement', 'statement': 'statement', 'parallel': 'parallel',
            'comparison': 'comparison', 'process': 'sequence', 'choice': 'choice',
            'merge': 'convergence', 'feedback': 'cycle', 'routes': 'routes',
-           'chart': 'quantitative', 'table': 'matrix', 'image_text': 'illustration'}
+           'chart': 'quantitative', 'table': 'matrix', 'image_text': 'illustration', 'diagram':'directed-graph','composition':'composite'}
 
 
 def estimated_lines(text, width, size):
@@ -21,12 +21,14 @@ def estimated_lines(text, width, size):
 
 
 class Scene:
-    def __init__(self, page, theme):
+    def __init__(self, page, theme, bounds=None):
         self.page, self.theme, self.nodes, self.edges = page, theme, [], []
+        self.bounds=bounds or (0,0,1280,720)
 
     def add(self, kind, ident, x, y, w, h, **kw):
         node = dict(kind=kind, id=self.page['id'] + '.' + ident, box=[round(v, 3) for v in (x, y, w, h)], **kw)
-        if kind != 'line' and (w <= 0 or h <= 0 or x < 0 or y < 0 or x+w > 1280.01 or y+h > 720.01):
+        bx,by,bw,bh=self.bounds
+        if kind != 'line' and (w <= 0 or h <= 0 or x < bx-.01 or y < by-.01 or x+w > bx+bw+.01 or y+h > by+bh+.01):
             raise ValueError(node['id'] + ': 对象越界')
         if kind == 'text':
             if not isinstance(node['text'], str):
@@ -80,6 +82,9 @@ def items(page, key='items', low=2, high=4, role=None):
 
 
 def compile_page(page, theme, units, base):
+    from .page_style import resolve_page_style
+    global_theme=theme
+    theme=page.get('_page_style') or resolve_page_style(theme,page)
     pid, recipe = page['id'], page['recipe']
     if recipe not in RECIPES or page.get('relation') != RECIPES[recipe]:
         raise ValueError(pid + ': recipe 与 relation 不匹配')
@@ -249,28 +254,33 @@ def compile_page(page, theme, units, base):
     from .page_design import geometry_issues,complete,graphic_contract
     design_errors=geometry_issues(page,s.nodes)
     if design_errors:raise ValueError('\n'.join(design_errors))
-    scene={'id':pid,'design_decision':getattr(s,'design_decision',None),'theme_sha256':digest(theme),'recipe':recipe,'relation':page['relation'],'nodes':s.nodes,'edges':s.edges,
+    scene={'id':pid,'design_decision':getattr(s,'design_decision',None),'theme_sha256':digest(global_theme),'page_style':theme,'recipe':recipe,'relation':page['relation'],'nodes':s.nodes,'edges':s.edges,
            'source_sha256':digest({k:v for k,v in units.items() if k.split('.')[0]==pid})}
+    if hasattr(s,'regions'):scene['regions']=s.regions
     if 'design' in page:
         scene['design']=page['design']
         if complete(page['design']):scene['design_bindings']=graphic_contract(page,1)
+    from .page_style import body_area,frame_area
+    scene['body_area']=list(frame_area(theme) if recipe=='cover' else body_area(theme,title,lead))
+    from .design_risks import scene_risks
+    scene['design_risks']=scene_risks(scene)
     scene['sha256']=digest(scene)
     return scene
 
 
 
 def validate_spec(spec):
-    allowed = {'version', 'outline', 'theme', 'pages', 'approved_sample', 'design'}
+    allowed = {'version', 'outline', 'theme', 'pages', 'approved_sample', 'design','base_dir'}
     if not isinstance(spec, dict) or set(spec)-allowed:
         raise ValueError('deck.json 含未知顶层字段')
     if not isinstance(spec.get('outline'), str) or not isinstance(spec.get('pages'), list) or not spec['pages']:
         raise ValueError('outline 须为路径，pages 须为非空数组')
-    common = {'id','recipe','relation','title','lead','protected','source','composition','design'}
+    common = {'id','recipe','relation','title','lead','protected','source','composition','design','role','page_style','_page_style','_base_dir','_body_area'}
     keys = {'cover': {'items'}, 'statement': {'items'}, 'parallel': {'items'}, 'comparison': {'items'},
             'process': {'items'}, 'feedback': {'items','return_label'},
             'choice': {'options','decision','result','inputs'}, 'merge': {'inputs','output'},
             'routes': {'paths','artifact','check','return_label'}, 'chart': {'chart','items'}, 'table': {'table','items'},
-            'image_text': {'image','items'}}
+            'image_text': {'image','items'}, 'diagram': {'graph'}, 'composition': {'compose'}}
     for page in spec['pages']:
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):
             raise ValueError('无效页面 id')
@@ -314,10 +324,7 @@ def compile_deck(spec,theme,units,base,selection=None):
         chosen=[p for p in pages if p['id'] in ids]
     scenes=[compile_page(p,theme,units,base) for p in chosen]
     warnings=[]
-    # Check the executed composition, rather than treating every parallel or
-    # process page as identical regardless of its chosen geometry.
-    for i in range(len(scenes)-2):
-        group=scenes[i:i+3]
-        if len({(s['recipe'],(s.get('design_decision') or {}).get('layout')) for s in group})==1:
-            warnings.append('%s–%s 连续相同构图，人工检查是否符合信息关系，不为变化强加图表'%(group[0]['id'],group[-1]['id']))
+    from .design_risks import repetition_risks
+    risks=[r for scene in scenes for r in scene['design_risks']]+repetition_risks(scenes)
+    warnings=[r['page']+': '+r['message'] for r in risks]
     return scenes,warnings

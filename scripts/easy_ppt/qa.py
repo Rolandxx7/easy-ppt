@@ -30,12 +30,30 @@ def inspect_pptx(pptx,scenes,theme):
     if (prs.slide_width,prs.slide_height)!=(emu(1280),emu(720)): errors.append('画幅变化')
     if len(prs.slides)!=len(scenes): errors.append('PPTX 页数变化')
     for slide,scene in zip(prs.slides,scenes):
-        pid=scene['id']
+        pid=scene['id']; page_theme=scene.get('page_style',theme)
         try:
-            if str(slide.background.fill.fore_color.rgb)!=theme['background']: errors.append(pid+': 背景变化')
+            if str(slide.background.fill.fore_color.rgb)!=page_theme['background']: errors.append(pid+': 背景变化')
         except (AttributeError,TypeError): errors.append(pid+': 背景未显式指定')
         shapes={s.name:s for s in slide.shapes}
         if len(shapes)!=len(slide.shapes) or set(shapes)!={n['id'] for n in scene['nodes']}: errors.append(pid+': 对象缺失、重复或额外对象')
+        if scene.get('regions'):
+            from .regions import region_issues
+            for region in scene['regions']:
+                actual=[];prefix=pid+'.components.'+region['component']+'.'
+                for name,shape in shapes.items():
+                    if not name.startswith(prefix):continue
+                    line=int(shape.shape_type)==9
+                    box=([shape.begin_x,shape.begin_y,shape.end_x-shape.begin_x,shape.end_y-shape.begin_y] if line else [shape.left,shape.top,shape.width,shape.height])
+                    actual.append({'id':name,'kind':'line' if line else 'object','box':[v/emu(1) for v in box]})
+                if not actual:errors.append(region['path']+': 区域组件缺失')
+                errors.extend(region['path']+': '+e for e in region_issues(region['box'],actual))
+        from .design_risks import overlap_issues
+        actual_nodes=[]
+        for node in scene['nodes']:
+            actual=shapes.get(node['id'])
+            if actual is not None:
+                actual_nodes.append(dict(node,box=[actual.left/emu(1),actual.top/emu(1),actual.width/emu(1),actual.height/emu(1)]))
+        errors.extend(overlap_issues(actual_nodes))
         for node in scene['nodes']:
             ident=node['id']; shape=shapes.get(ident)
             if shape is None: continue
@@ -88,7 +106,7 @@ def inspect_pptx(pptx,scenes,theme):
                         cell=table.cell(r,c)
                         check_frames(cell.text_frame,value,dict(node,bold=r==0,color=node.get('header_color',node['color']) if r==0 else node['color']),errors,ident)
                         try:
-                            if str(cell.fill.fore_color.rgb)!=(node['fill'] if r==0 else theme['background']): errors.append(ident+': 表格填充变化')
+                            if str(cell.fill.fore_color.rgb)!=(node['fill'] if r==0 else node.get('background',page_theme['background'])): errors.append(ident+': 表格填充变化')
                         except (AttributeError,TypeError): errors.append(ident+': 表格填充未显式指定')
                 if any(abs(r.height-emu(h/len(node['rows'])))>len(node['rows']) for r in table.rows): errors.append(ident+': 表格行高变化')
                 if any(abs(c.width-emu(w/len(node['rows'][0])))>len(node['rows'][0]) for c in table.columns): errors.append(ident+': 表格列宽变化')

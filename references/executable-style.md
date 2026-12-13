@@ -1,6 +1,6 @@
 # style.md 执行规范与样板复用
 
-`style.md` 由智能体按本稿、参考与用户实际选择整理。easy-ppt-style 块执行全局视觉参数；具体逐页构图须写在 content.json 的 design 中，不能只在说明文字里承诺。用户不用填写JSON，见[逐页设计](page-design.md)。
+`style.md` 由智能体按本稿、参考与用户实际选择整理。easy-ppt-style 块执行全局视觉参数；新任务在同一 style.md 的逐页执行块中写 design，见[单一设计文档](design-document.md)；以下全局参数示例单独不能作为完整新稿。旧 content.json 仍兼容。用户不用填写JSON，见[逐页设计](page-design.md)。
 
 ```markdown
 # 本次视觉方案
@@ -11,7 +11,7 @@
 ~~~
 ```
 
-实际文件用三个反引号代替示例中的 `~~~`。可用命令生成：
+实际文件用三个反引号代替示例中的 `~~~`。新稿用 plan_deck.py --init 生成完整文档；以下命令只为旧 JSON 项目生成轻量全局参数文件：
 
 ```bash
 python scripts/plan_deck.py --write-style editorial --output 主题/style.md
@@ -27,12 +27,12 @@ python scripts/plan_deck.py --write-style editorial --output 主题/style.md
 - `ground`：该视觉语言支持的背景变体，见设计库manifest。更换背景也会检查对比度。
 - `overrides`：background、ink、muted、accent、panel、rule、title_px、body_px、label_px、rule_px、font、display_font、series。颜色为六位HEX，字号为96dpi的px；具体字体须已安装。正文和辅助字对比至少4.5，强调色至少3。
 
-最小输入在 content.json 中引用 `"style":"style.md"`；也可临时内联配置用于草拟。复制文件或改变说明文字不改变执行基准；修改执行块会改变场景哈希。
+新稿全局参数与逐页数据均在 style.md；旧 JSON 输入仍可引用 `"style":"style.md"` 或内联全局参数。复制文件或改变说明文字不改变执行基准；修改执行块会改变场景哈希。
 
 ## 从候选到全稿
 
 ```bash
-python scripts/make_style_samples.py 主题/content.json --page 4 --directions 主题/directions.json --output-dir 主题/candidates
+python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
 ```
 
 普通推荐先由模型根据本稿写 directions.json，通常三个方向：
@@ -66,10 +66,10 @@ python scripts/make_style_samples.py 主题/content.json --page 4 --directions �
 收到真实回复后，智能体记录所选项：
 
 ```bash
-python scripts/confirm_style.py 主题/content.json --index 主题/candidates/sample-index.json --option B --evidence "实际视觉阶段回复与上下文"
+python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "实际视觉阶段回复与上下文"
 ```
 
-程序将对应 style、代表页 design、lock 和一条 `style_selection` 写入原 content.json，核对本轮内容与样板。选另一方向可沿用同轮索引；文稿变化则先更新样板。自定义参考已获认可时使用 `--style 主题/style.md --sample 主题/sample.lock.json --evidence "实际确认"`；明确授权视觉代选且免样板选择时使用 `--style 主题/style.md --delegate --evidence "实际视觉授权"`。这些由智能体执行，用户只在对话中回答。记录不能证明引用的对话真实，模型须核对实际授权范围。
+程序将对应 style、代表页 design、lock 和一条 `style_selection` 写入原设计输入，核对本轮内容与样板。选另一方向可沿用同轮索引；文稿变化则先更新样板。自定义参考已获认可时使用 `--style 主题/style.md --sample 主题/sample.lock.json --evidence "实际确认"`；明确授权视觉代选且免样板选择时使用 `--style 主题/style.md --delegate --evidence "实际视觉授权"`。这些由智能体执行，用户只在对话中回答。记录不能证明引用的对话真实，模型须核对实际授权范围。
 
 未确认只允许 `--preflight` 和 `--pages 单页` 样板；全稿生成及 `check_deck.py --require-full` 均检查视觉确认和样板绑定。即使只有一页，也不能把预览文件直接作为已确认交付。
 

@@ -2,7 +2,7 @@
 
 本页用于设计参数落地和实际样板制作，执行时以已确认文稿或相应免确认授权为依据。前期可参考本页判断信息主次、真实关系和图形表达；设计思考贯穿文稿组织。收集资料或文稿待确认时继续完成文稿，读取本页不表示要求用户选择风格。
 
-模型负责每页的表达目标、主次、构图和视觉载体；共享引擎负责测量、坐标和可编辑对象。先读[审美基准](aesthetic-baseline.md)，再把判断写入页级 `design`，不要只写在 style.md 的说明里。用户只看文稿、实际样板和成品，不填写这些字段。
+模型负责每页的表达目标、主次、构图和视觉载体；共享引擎负责测量、坐标和可编辑对象。先读[审美基准](aesthetic-baseline.md)，再把判断写入 style.md 的逐页执行块 `design`；说明文字与执行选择须一致。旧 content.json 的同名字段继续兼容。用户只看文稿、实际样板和成品，不填写这些字段。
 
 `design` 由模型依据已确认内容拟定，不以用户先选定风格名称为前提。需要用户选择视觉方向时，按[实际样板流程](executable-style.md)展示同一正文的真实候选；已有视觉选择或代选授权沿用，不增加询问。
 
@@ -28,8 +28,8 @@
 
 - `message` 是本页要讲清的内容，不是“高级、简洁”等形容词。
 - `layout` 是对应内容类型已实现的构图；`plan_deck.py --catalog` 返回可用项。
-- `focus` 从1开始，指本页内容数组中的第几项；仅用于 points 的 focus-left/focus-right，或 steps 的 outcome。outcome 的焦点为末步。
-- `visual.kind` 为 text / diagram / artifacts / previews / chart / table / image。
+- `focus` 从1开始，指本页内容数组中的第几项；用于 points 的 focus-left/focus-right、steps 的 outcome、diagram 的节点，或 alternatives 的 focus-previews。outcome 的焦点为末步；diagram 的焦点可省略。
+- `visual.kind` 为 text / diagram / artifacts / previews / chart / table / image / composite。
 - 非文字载体须提供 `ref` 或 `refs`，绑定实际承载的本页来源。来源必须属于实际主体，不能把隐藏的设计说明当作信息保留。
 - 文字表达须提供具体 `basis`。不适合图形化时保留文字；不能为了配图发明流程，也不能将明确要求图形表达的页一律改成文字例外。
 
@@ -47,15 +47,19 @@
 | pairs | rows |
 | merge | converge-right / converge-down |
 | routes | converge-check |
-| alternatives | options / previews |
+| alternatives | options / previews / focus-previews（放大真实选项，其余上下排列） |
 | metrics / chart / table | metrics / chart / table |
 | evidence | image-left / image-right |
+| compose | regions（[嵌套区域与组件](region-composition.md)） |
+| diagram | layered-down / layered-right（显式节点与边，可同时汇聚和分支） |
 
 `artifacts` 需要2–3项实际对象，每项指定已有 `visual` 组件；不是给所有内容套纸张容器。重点构图也支持这些对象。`previews` 要求每个候选的真实图片；`image` 对应 evidence 的实际图片；图表与表格保持原生对象。未支持的领域图形先扩展共享组件并测试，不用不相干组件冒充。
 
+diagram 的信息关系由 nodes/edges 声明；分层顺序仅依据这些边计算，不推断业务关系。focus-previews 同样需要真实图片，focus 必填。两项复用 slide-maker 的加权区域和边界几何，经现有后端生成与回读；代码来源见[上游复用](upstream-reuse.md)。
+
 ## 样板与全稿
 
-directions.json 每个方向可以附 `design`，只覆盖同一代表页，例如同一真实 steps 比较 horizontal 与 outcome。不能只改 summary 承诺不同布局。
+directions.json 每个方向可以附 `regions`、`role`、`page_style`（见[组合契约](region-composition.md)），也可以附 `design`，只覆盖同一代表页，例如同一真实 steps 比较 horizontal 与 outcome。不能只改 summary 承诺不同布局。
 
 make_style_samples 将实际页级设计与样板锁一起记录；confirm_style 选定后把该页 design 带回原输入，重新编译核对锁。比较候选时内容基准不因 design 改变，但来源、正文和关系仍须一致；生成文件的完整输入和设计另行锁定。其他页面逐页适配同一风格，不复制代表页构图。
 

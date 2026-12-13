@@ -13,10 +13,11 @@ from easy_ppt.backend import build
 from easy_ppt.qa import inspect_pptx
 from easy_ppt.style_selection import validate_selection, validate_lock
 from easy_ppt.page_design import require_designs,inspect_design
+from easy_ppt.document import read_input
 
 
 def prepare(path, selection=None, value=None):
-    path=Path(path).resolve(); spec=read_json(path) if value is None else value
+    path=Path(path).resolve(); spec=read_input(path) if value is None else value
     outline=(path.parent/spec['outline']).resolve()
     units=source_units(outline)
     if spec.get('version')==3:
@@ -25,6 +26,15 @@ def prepare(path, selection=None, value=None):
         theme=load_style(spec.get('style',{'language':'editorial'}),path.parent)
         spec=resolve_content(spec,units)
     else:theme=load_theme(spec.get('theme','journal'))
+    from easy_ppt.page_style import resolve_page_style
+    spec['base_dir']=str(path.parent)
+    for page in spec['pages']:
+        page['_page_style']=resolve_page_style(theme,page)
+        page['_base_dir']=str(path.parent)
+        if page.get('composition')=='auto-compose':
+            from easy_ppt.page_style import body_area
+            pid=page['id']
+            page['_body_area']=body_area(page['_page_style'],page.get('title',units.get(pid+'.title','')),page.get('lead',units.get(pid+'.lead','')))
     scenes,warnings=compile_deck(spec,theme,units,path.parent,selection)
     return spec,outline,theme,scenes,warnings
 
@@ -51,13 +61,13 @@ def main(argv=None):
         if args.source_units:
             import json
             print(json.dumps(source_units(args.source_units),ensure_ascii=False,indent=2)); return 0
-        if not args.deck: p.error('需要 deck.json')
+        if not args.deck: p.error('需要 style.md（兼容 content.json / deck.json）')
         deck=Path(args.deck).resolve()
         spec,outline,theme,scenes,warnings=prepare(deck,args.pages)
         runtime=runtime_hash()
         validate_lock(spec,theme,scenes,deck.parent,runtime)
         chosen=selected_pages(args.pages,scenes)
-        raw=read_json(deck)
+        raw=read_input(deck)
         if raw.get('version')==3 and not args.preflight:
             if args.pages and len(chosen)==1:
                 pass  # A single-page candidate remains a preview, even for a one-page deck.

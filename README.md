@@ -72,22 +72,31 @@ npx skills add Rolandxx7/easy-ppt
 `--init` 生成带来源与待完成设计的草案。智能体须补齐各页的表达目标、受支持构图及视觉载体，正式全稿会检查设计是否落实到实际对象；字段与旧 v3 草案迁移见[逐页设计契约](references/page-design.md)。
 
 ```bash
-python scripts/plan_deck.py --init 主题/outline.md --output 主题/content.json
-python scripts/make_style_samples.py 主题/content.json --page 4 --directions 主题/directions.json --output-dir 主题/candidates
-python scripts/confirm_style.py 主题/content.json --index 主题/candidates/sample-index.json --option B --evidence "实际视觉选择回复"
-python scripts/build_deck.py 主题/content.json --output 主题/演示标题.pptx
+python scripts/plan_deck.py --init 主题/outline.md --output 主题/style.md
+python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
+python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "实际视觉选择回复"
+python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx
 python scripts/check_deck.py 主题/演示标题.pptx --require-full
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 ```
 
 制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
 
+开发状态与验证：[3.5.0 完成范围](references/optimization-status.md)。
+
+质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
+
+区域组合：[接口](references/region-composition.md) · [单一 style.md 示例](examples/nested-regions/style.md)。
+
 示例：[产品介绍](examples/cases/product-intro/content.json) · [经营复盘](examples/cases/operating-review/content.json) · [技术方案](examples/cases/technical-proposal/content.json) · [较高密度内容](examples/cases/dense-manuscript/content.json)。示例数值为演示用途。
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests
 node tests/test_style_gallery_client.js
 python tests/validate_design_pipeline.py --output /tmp/easy-ppt-validation
+# Optional: supported OS sandbox + LibreOffice/Poppler
+python tests/validate_review_pipeline.py --output /tmp/easy-ppt-review-validation
 ```
 
 </details>

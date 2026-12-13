@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from .contract import read_json, digest
 from .themes import ROOT, load_theme, available_fonts
+from .document import style_config
 from vendor.slide_maker_contrast import _contrast
 
 LIBRARY=ROOT/'assets/design-library/slide-maker'
@@ -12,15 +13,9 @@ LANGUAGES={'editorial':('editorial','journal','杂志排版：衬线焦点、开
 
 
 def load_style(value,base):
-    if isinstance(value,str):
-        path=(base/value).resolve()
-        text=path.read_text(encoding='utf-8')
-        blocks=re.findall(r'```easy-ppt-style\s*\n(.*?)\n```',text,re.S)
-        if len(blocks)!=1:raise ValueError('style.md 必须含且仅含一个 easy-ppt-style JSON 块；先用 plan_deck.py --write-style 创建')
-        import json
-        value=json.loads(blocks[0])
-    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides','process_view'}:
-        raise ValueError('style 仅接受 language/density/ground/overrides/process_view')
+    value=style_config(value,base)
+    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides','process_view','page_defaults','roles'}:
+        raise ValueError('style 仅接受 language/density/ground/overrides/process_view/page_defaults/roles')
     language=value.get('language','editorial')
     if language not in LANGUAGES:raise ValueError('未知视觉语言: '+str(language))
     if value.get('density','comfortable') not in ('comfortable','dense'):raise ValueError('density 仅为 comfortable/dense')
@@ -36,7 +31,7 @@ def load_style(value,base):
             'accent':palette['text_accents'][0],'panel':palette['panel'],'rule':source['roles']['rule'],
             'title_px':min(48,max(38,typ['title'][0]*.8)),
             'body_px':25 if value.get('density')!='dense' else 23,
-            'label_px':29 if language!='signal' else 33,'header_rule':False,'title_bold':bool(typ['title'][2])}
+            'label_px':29 if language!='signal' else 33,'header_rule':language=='blueprint','title_bold':bool(typ['title'][2])}
     tokens.update({k:v for k,v in overrides.items() if k not in ('display_font','series')})
     theme=load_theme({'id':base_theme,'overrides':tokens})
     names=available_fonts()
@@ -64,6 +59,12 @@ def load_style(value,base):
             design['process_view'] = 'outcome'
             design['style_sha256'] = digest([design['style_sha256'], 'outcome'])
     theme['design']=design
+    from .page_style import validate_tokens,ROLES
+    defaults=validate_tokens(value.get('page_defaults',{}),'page_defaults')
+    roles=value.get('roles',{})
+    if not isinstance(roles,dict) or set(roles)-ROLES:raise ValueError('roles 仅接受 cover/content/section/ending')
+    theme['page_style_config']={'defaults':defaults,'roles':{k:validate_tokens(v,'roles.'+k) for k,v in roles.items()}}
+    design['style_sha256']=digest([design['style_sha256'],theme['page_style_config']])
     return theme
 
 

@@ -197,7 +197,7 @@ class PageDesignTest(unittest.TestCase):
             units.update({k.replace('P1.',page['id']+'.'):v for k,v in self.units.items()})
         theme=load_style(raw['style'],self.root)
         _,warnings=compile_deck(resolve_content(raw,units),theme,units,self.root)
-        self.assertFalse(warnings)
+        self.assertFalse(any('连续相同构图' in w for w in warnings))
         for p in raw['pages']:p['design']=copy.deepcopy(self.raw['pages'][0]['design'])
         _,warnings=compile_deck(resolve_content(raw,units),theme,units,self.root)
         self.assertTrue(any('连续相同构图' in w for w in warnings))

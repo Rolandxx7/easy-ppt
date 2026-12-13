@@ -10,7 +10,15 @@ from .contract import digest, read_json
 def content_basis(raw, base):
     # A candidate may change composition while preserving exactly the same
     # information. The chosen design is separately bound by its sample lock.
-    pages=[{k:v for k,v in page.items() if k!='design'} for page in raw['pages']]
+    import copy
+    pages=[]
+    for page in raw['pages']:
+        value=copy.deepcopy({k:v for k,v in page.items() if k not in ('design','role','page_style')})
+        if 'compose' in value:
+            value['compose'].pop('regions',None)
+            for component in value['compose']['components'].values():
+                for key in ('layout','focus','style'):component.pop(key,None)
+        pages.append(value)
     return digest({'outline_sha256': digest((Path(base)/raw['outline']).read_bytes()),
                    'pages': pages})
 

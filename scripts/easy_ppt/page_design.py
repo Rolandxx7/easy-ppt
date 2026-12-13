@@ -11,11 +11,11 @@ LAYOUTS={
     'points':('columns','grid','stack','focus-left','focus-right','artifacts'),
     'pairs':('rows',), 'steps':('horizontal','vertical','outcome','artifacts'),
     'cycle':('horizontal','vertical','artifacts'), 'timeline':('horizontal','vertical','artifacts'),
-    'alternatives':('options','previews'), 'merge':('converge-right','converge-down'),
+    'alternatives':('options','previews','focus-previews'), 'merge':('converge-right','converge-down'),
     'routes':('converge-check',), 'metrics':('metrics',), 'chart':('chart',),
-    'table':('table',), 'evidence':('image-left','image-right'),
+    'table':('table',), 'evidence':('image-left','image-right'), 'diagram':('layered-down','layered-right'), 'compose':('regions',),
 }
-VISUALS={'text','diagram','artifacts','previews','chart','table','image'}
+VISUALS={'text','diagram','artifacts','previews','chart','table','image','composite'}
 
 
 def complete(design):
@@ -45,6 +45,12 @@ def normalize_design(value,page,units):
         if not 2<=len(items)<=3:raise ValueError(pid+': outcome 需要2–3个实际步骤')
         if 'focus' in value and value['focus']!=len(items):raise ValueError(pid+': outcome 的焦点须为末步产物')
         result['focus']=len(items)
+    elif layout=='focus-previews':
+        if type(value.get('focus')) is not int or not 1<=value['focus']<=len(page.get('options',[])):
+            raise ValueError(pid+': focus-previews 用 focus 指定要放大的真实选项')
+    elif kind=='diagram':
+        if 'focus' in value and (type(value['focus']) is not int or not 1<=value['focus']<=len(page['graph']['nodes'])):
+            raise ValueError(pid+': diagram.focus 须指向实际节点序号')
     elif 'focus' in value:raise ValueError(pid+': 当前构图不消费 focus，请选择 focus-left/focus-right/outcome')
     illustrated=any(i.get('visual') for i in items)
     if layout=='artifacts' and (not 2<=len(items)<=3 or not all(i.get('visual') for i in items)):
@@ -55,20 +61,20 @@ def normalize_design(value,page,units):
     if not isinstance(visual,dict) or set(visual)-{'kind','ref','refs','basis'} or visual.get('kind') not in VISUALS:
         raise ValueError(pid+': design.visual 需要有效 kind，以及 ref/refs 或文字表达的 basis')
     vk=visual['kind']
-    compatible={'diagram':{'steps','cycle','timeline','pairs','merge','routes','alternatives'},
+    compatible={'diagram':{'steps','cycle','timeline','pairs','merge','routes','alternatives','diagram'},
                 'artifacts':{'points','steps','cycle','timeline'},'previews':{'alternatives'},
-                'chart':{'chart'},'table':{'table'},'image':{'evidence'}}
+                'chart':{'chart'},'table':{'table'},'image':{'evidence'},'composite':{'compose'}}
     if vk!='text' and kind not in compatible[vk]:
         raise ValueError(pid+': '+kind+' 不能兑现 '+vk+' 主视觉；请选择真实内容关系或文字依据')
     if vk=='text':
-        if kind in ('chart','table','evidence') or layout in ('artifacts','previews') or illustrated:
+        if kind in ('chart','table','evidence','diagram','compose') or layout in ('artifacts','previews','focus-previews') or illustrated:
             raise ValueError(pid+': 当前内容已有明确视觉载体，不能用 text 绕过对象检查')
         if not isinstance(visual.get('basis'),str) or not visual['basis'].strip():
             raise ValueError(pid+': 文字表达须提供 design.visual.basis，说明本页为何以文字承载')
     elif 'basis' in visual:raise ValueError(pid+': basis 只用于文字表达；图形须绑定实际来源')
     if vk=='artifacts' and not (illustrated and all(i.get('visual') for i in items)):
         raise ValueError(pid+': artifacts 主视觉没有实际对象示意')
-    if vk=='previews' or layout=='previews':
+    if vk=='previews' or layout in ('previews','focus-previews'):
         if vk!='previews' or not all(i.get('image') for i in page.get('options',[])):
             raise ValueError(pid+': previews 需要每个真实选项的实际图片，不能用文字占位')
     if vk=='diagram' and (layout=='previews' or (illustrated and layout=='artifacts')):
@@ -109,12 +115,15 @@ def main_prefixes(page):
     if kind=='merge':return ['input'+str(i) for i in range(len(page['inputs']))]+['output']
     if kind=='routes':return ['input'+str(i) for i in range(len(page['paths']))]+['output','check']
     if kind=='alternatives':return ['option'+str(i) for i in range(len(page['options']))]+['decision']
+    if kind=='diagram':return ['graph.node.'+n['id'] for n in page['graph']['nodes']]
     return []
 
 
 def graphic_contract(page,number):
     """Bindings are derived from chosen components, never from observed output."""
     d=page['design'];kind=page_kind(page);vk=d['visual']['kind'];pid=page['id']
+    if vk=='composite':
+        return {'page':number,'components':{ident:graphic_contract(dict(c['page'],id=pid+'.components.'+ident),number) for ident,c in page['compose']['components'].items()}}
     if vk=='text':return {'page':number,'visual':{'exception':{'type':'no-supported-relation','basis':d['visual']['basis']}}}
     names=[];relations=[];types={}
     def add(name,typ=None):
@@ -124,7 +133,22 @@ def graphic_contract(page,number):
     def rel(mode,members):relations.append({'type':mode,'members':members})
     prefixes=main_prefixes(page)
     if vk=='diagram':
-        if kind=='pairs':
+        if kind=='diagram':
+            for node in page['graph']['nodes']:
+                add('graph.node.'+node['id']+'.box','shape')
+                add('graph.node.'+node['id']+'.label','text')
+                if node.get('detail'):add('graph.node.'+node['id']+'.detail','text')
+            for edge in page['graph']['edges']:
+                add('graph.edge.'+edge['from']+'.'+edge['to'],'line')
+                rel('top-to-bottom' if d['layout']=='layered-down' else 'left-to-right',
+                    ['name:'+pid+'.graph.node.'+i+'.label' for i in (edge['from'],edge['to'])])
+            for i,note in enumerate(page['graph'].get('annotations',[])):
+                for suffix,typ in (('marker','shape'),('number','text'),('note.label','text')):add('graph.annotation.'+str(i)+'.'+suffix,typ)
+                if note.get('detail'):add('graph.annotation.'+str(i)+'.note.detail','text')
+            if page['graph'].get('caption'):
+                for key in ('label','detail'):
+                    if page['graph']['caption'].get(key):add('graph.caption.'+key,'text')
+        elif kind=='pairs':
             for i in range(len(page['items'])):
                 left=add('pair%d.left'%i,'text');right=add('pair%d.right'%i,'text')
                 add('edge-left%d-right%d'%(i,i),'line');rel('left-to-right',[left,right])
@@ -162,7 +186,12 @@ def graphic_contract(page,number):
     elif vk=='image':add('evidence','image')
     elif vk=='previews':
         for i in range(len(page['options'])):add('option%d.preview'%i,'image')
-        rel('left-to-right',['name:'+pid+'.option%d.preview'%i for i in range(len(page['options']))])
+        if d['layout']=='focus-previews':
+            focus=d['focus']-1
+            others=[i for i in range(len(page['options'])) if i!=focus]
+            for i in others:rel('left-to-right',['name:'+pid+'.option%d.preview'%n for n in (focus,i)])
+            if len(others)>1:rel('top-to-bottom',['name:'+pid+'.option%d.preview'%i for i in others])
+        else:rel('left-to-right',['name:'+pid+'.option%d.preview'%i for i in range(len(page['options']))])
     visual={'object_id':'main','message':d['message'],'form':d['layout'],
             'replaces':d['visual']['source'],'bindings':['name:'+pid+'.'+n for n in names],'relations':relations}
     return {'page':number,'objects':[{'id':'main','kind':'chart' if vk=='chart' else 'diagram','source_ids':d['visual']['source']}],
@@ -173,6 +202,9 @@ def geometry_issues(page,nodes):
     """Check intent using observable bounds/types, without calling any renderer."""
     d=page.get('design')
     if not complete(d):return []
+    if page_kind(page)=='compose':
+        from .regions import compose_issues
+        return compose_issues(page,nodes)
     pid=page['id'];layout=d['layout'];issues=[];by_name={n['id']:n for n in nodes}
     expected=graphic_contract(page,1)
     for name,kind in expected.get('required_types',{}).items():
@@ -189,6 +221,43 @@ def geometry_issues(page,nodes):
         elif mode=='separate':
             good=all(min(a[0]+a[2],b[0]+b[2])-max(a[0],b[0])<=2 or min(a[1]+a[3],b[1]+b[3])-max(a[1],b[1])<=2 for i,a in enumerate(boxes) for b in boxes[i+1:])
         if not good:issues.append(pid+': 实际主体未实现空间关系 '+mode)
+    if page_kind(page)=='diagram':
+        from vendor.slide_maker_geometry import edge_point,_clip_segment
+        for edge in page['graph']['edges']:
+            a=by_name.get(pid+'.graph.node.'+edge['from']+'.box')
+            b=by_name.get(pid+'.graph.node.'+edge['to']+'.box')
+            line=by_name.get(pid+'.graph.edge.'+edge['from']+'.'+edge['to'])
+            if not a or not b or not line:continue
+            ra,rb=a['box'],b['box'];ca=(ra[0]+ra[2]/2,ra[1]+ra[3]/2);cb=(rb[0]+rb[2]/2,rb[1]+rb[3]/2)
+            p0,p1=edge_point(ra,cb,inset=-6),edge_point(rb,ca,inset=-6)
+            x,y,w,h=line['box']
+            if any(abs(actual-target)>3 for actual,target in zip((x,y,x+w,y+h),(*p0,*p1))):
+                issues.append(pid+': 实际连线未连接声明的节点边界 '+edge['from']+'→'+edge['to'])
+            for node in page['graph']['nodes']:
+                if node['id'] in (edge['from'],edge['to']):continue
+                other=by_name.get(pid+'.graph.node.'+node['id']+'.box')
+                if not other:continue
+                ox,oy,ow,oh=other['box'];ox+=4;oy+=4;ow-=8;oh-=8
+                if ow>0 and oh>0 and _clip_segment((x-ox,y-oy),(x+w-ox,y+h-oy),ow,oh):
+                    issues.append(pid+': 连线穿过无关节点 '+node['id']+'；请调整构图，不会隐藏关系')
+        for i,note in enumerate(page['graph'].get('annotations',[])):
+            target=note['target'];ident='graph.node.'+target['node']+'.box' if 'node' in target else 'graph.edge.'+'.'.join(target['edge'])
+            actual=by_name.get(pid+'.'+ident);mark=by_name.get(pid+'.graph.annotation.'+str(i)+'.marker')
+            if actual and mark:
+                tx,ty,tw,th=actual['box'];expected_xy=(tx+tw-24,ty+th+4) if 'node' in target else (tx+tw/2+4,ty+th/2+4)
+                if any(abs(a-b)>3 for a,b in zip(mark['box'][:2],expected_xy)):issues.append(pid+': 注释标记未绑定声明的节点或关系 '+str(i+1))
+        declared={pid+'.graph.edge.'+e['from']+'.'+e['to'] for e in page['graph']['edges']}
+        if any(n['kind']=='line' and n['id'] not in declared for n in nodes if n['id'].startswith(pid+'.graph.')):issues.append(pid+': 关系图出现未声明的连线')
+        if 'focus' in d:
+            graph_nodes=page['graph']['nodes'];index=d['focus']-1
+            focus=by_name.get(pid+'.graph.node.'+graph_nodes[index]['id']+'.label')
+            sizes=[by_name.get(pid+'.graph.node.'+n['id']+'.label',{}).get('size',0) for i,n in enumerate(graph_nodes) if i!=index]
+            if not focus or focus.get('size',0)<1.25*max(sizes or [0]):issues.append(pid+': 图中焦点没有实际字号优势')
+    if layout=='focus-previews':
+        pictures=[by_name.get(pid+'.option%d.preview'%i) for i in range(len(page['options']))]
+        if all(pictures):
+            focus=pictures[d['focus']-1]['box'];others=[n['box'] for i,n in enumerate(pictures) if i!=d['focus']-1]
+            if focus[2]*focus[3]<1.5*max(b[2]*b[3] for b in others):issues.append(pid+': 主预览没有实际面积优势')
     def group(prefix):
         found=[n for n in nodes if (n['id']==pid+'.'+prefix or n['id'].startswith(pid+'.'+prefix+'.')) and n['kind'] in ('text','image','chart','table','vector')]
         # Artifact drawings belong to the corresponding semantic content item.
@@ -227,7 +296,7 @@ def geometry_issues(page,nodes):
             if (layout=='image-left' and ix+iw>tx+4) or (layout=='image-right' and ix<tr-4):issues.append(pid+': 图文位置未实现 '+layout)
     if layout=='cover-center':
         title=by_name.get(pid+'.title')
-        if title and (abs(title['box'][0]+title['box'][2]/2-640)>4 or title.get('align')!='center'):
+        if title and (abs(title['box'][0]+title['box'][2]/2-(page.get('_page_style',{}).get('margins',[44,64,66,64])[3]+1280-page.get('_page_style',{}).get('margins',[44,64,66,64])[1])/2)>4 or title.get('align')!='center'):
             issues.append(pid+': 封面标题未实现居中构图')
     if layout=='cover-left':
         title=by_name.get(pid+'.title')
@@ -261,7 +330,12 @@ def inspect_design(pptx,spec,ids,units):
                 kind='chart' if shape.has_chart else 'table' if shape.has_table else 'image' if int(shape.shape_type)==13 else 'line' if int(shape.shape_type)==9 else 'text' if int(shape.shape_type)==17 else 'vector' if shape._element.xpath('.//a:custGeom') else 'shape'
                 sizes=[r.font.size.pt/.75 for p in shape.text_frame.paragraphs for r in p.runs if r.font.size] if shape.has_text_frame else []
                 align='center' if shape.has_text_frame and any(p.alignment==2 for p in shape.text_frame.paragraphs) else 'left'
-                nodes.append({'id':shape.name,'kind':kind,'box':row['bbox'],'size':max(sizes or [0]),'align':align})
+                box=row['bbox']
+                if kind=='line':
+                    sw,sh=prs.slide_width,prs.slide_height
+                    box=[shape.begin_x/sw*1280,shape.begin_y/sh*720,
+                         (shape.end_x-shape.begin_x)/sw*1280,(shape.end_y-shape.begin_y)/sh*720]
+                nodes.append({'id':shape.name,'kind':kind,'box':box,'size':max(sizes or [0]),'align':align})
                 if row['unverified']:errors.append(pid+': 设计对象几何未验证：'+shape.name)
                 if int(shape.shape_type)==6:collect(shape.shapes)
         collect(prs.slides[number-1].shapes)
@@ -273,6 +347,13 @@ def inspect_design(pptx,spec,ids,units):
             # An open two-step relation legitimately has two labels and one
             # connector. Required native edges/types are checked above.
             errors.extend(check_graphics(pptx,plan,min_graphics=1))
+        if vk=='composite':
+            for ident,component in page['compose']['components'].items():
+                cp=copy.deepcopy(component['page']);cp['id']=pid+'.components.'+ident
+                if cp['design']['visual']['kind'] in ('diagram','artifacts','chart'):
+                    plan={'mode':'visual','pages':[graphic_contract(cp,number)]}
+                    errors.extend(visual_plan_issues(plan,{number:{k:v for k,v in units.items() if k.startswith(pid+'.')}}))
+                    errors.extend(check_graphics(pptx,plan,min_graphics=1))
         checked.append(pid)
     return {'status':'checked' if not missing else 'partial' if checked else 'missing','checked_pages':checked,
             'missing_pages':missing,'errors':sorted(set(errors)),

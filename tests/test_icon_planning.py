@@ -82,7 +82,9 @@ class IconPlanningTest(unittest.TestCase):
         theme=load_style({'language':'editorial'},ROOT)
         scene=compile_deck(spec,theme,self.units,ROOT)[0][0]
         tops=[n['box'][1] for n in scene['nodes'] if n['id'].endswith('.label')]
-        self.assertEqual(len(tops),4);self.assertEqual(len(set(tops)),1)
+        self.assertEqual(len(tops),4)
+        columns=int(scene['design_decision']['layout'].rsplit('-',1)[1])
+        for row in range(0,len(tops),columns):self.assertEqual(len(set(tops[row:row+columns])),1)
 
     def test_step_icons_survive_horizontal_vertical_and_outcome_layouts(self):
         raw=self.raw(self.items[:3],'steps')

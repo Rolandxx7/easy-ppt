@@ -13,6 +13,7 @@ from easy_ppt.contract import read_json,write_json,source_units,digest
 from easy_ppt.design_style import LANGUAGES,LIBRARY,load_style
 from easy_ppt.style_selection import content_basis
 from easy_ppt.page_design import require_designs
+from easy_ppt.document import read_input,style_config,render_document
 
 
 def directions(value):
@@ -62,7 +63,7 @@ def similar_composition(first, second):
 
 
 def publish(out, source, index, manifest, backend):
-    current = read_json(source)
+    current = read_input(source)
     if index['content_basis_sha256'] != content_basis(current, source.parent):
         raise ValueError('文稿已变化，请在新目录制作样板')
     env = os.environ.copy()
@@ -127,7 +128,7 @@ def main(argv=None):
     p.add_argument('--output-dir',required=True)
     args=p.parse_args(argv)
     try:
-        source=Path(args.content).resolve();raw=read_json(source)
+        source=Path(args.content).resolve();raw=read_input(source)
         if raw.get('version')!=3:raise ValueError('自动样板需要 version:3 内容输入；旧格式仍可用 build_deck.py --pages')
         out=Path(args.output_dir).resolve();out.mkdir(parents=True,exist_ok=True)
         host = os.environ.get('EASY_PPT_HOST_RENDERER', '').strip()
@@ -142,11 +143,7 @@ def main(argv=None):
             page=min(candidates)[2]
         if page not in {v['id'] for v in raw['pages']}:raise ValueError('未知样板页: '+page)
         if not args.directions:require_designs(raw,[page])
-        style=raw.get('style',{'language':'editorial'})
-        if isinstance(style,str):
-            blocks=re.findall(r'```easy-ppt-style\s*\n(.*?)\n```',(source.parent/style).read_text(encoding='utf-8'),re.S)
-            if len(blocks)!=1:raise ValueError('style.md 需要一个执行块')
-            style=json.loads(blocks[0])
+        style=style_config(raw.get('style',{'language':'editorial'}),source.parent)
         load_style(style,source.parent)
         if args.directions:
             proposals=directions(read_json(args.directions))
@@ -155,7 +152,7 @@ def main(argv=None):
                         'summary':LANGUAGES[language][2],
                         'reason':'按已明确指定的方向制作；适配说明由智能体结合本稿补充。',
                         'style':{'language':language,'density':style.get('density','comfortable'),
-                                 **({'overrides':copy.deepcopy(style['overrides'])} if style.get('overrides') else {})}}
+                                 **{k:copy.deepcopy(style[k]) for k in ('overrides','page_defaults','roles') if k in style}}}
                        for language in args.languages]
         requested_dark=None
         if 'ground' in style:
@@ -175,6 +172,11 @@ def main(argv=None):
             candidate=copy.deepcopy(raw)
             target=next(p for p in candidate['pages'] if p['id']==page)
             if 'design' in proposal:target['design']=copy.deepcopy(proposal['design'])
+            for key in ('role','page_style'):
+                if key in proposal:target[key]=copy.deepcopy(proposal[key])
+            if 'regions' in proposal:
+                if 'compose' not in target:raise ValueError('regions 候选只用于 compose 页面')
+                target['compose']['regions']=copy.deepcopy(proposal['regions'])
             require_designs(candidate,[page])
             language=proposal['style']['language']
             config=copy.deepcopy(proposal['style'])
@@ -204,18 +206,27 @@ def main(argv=None):
             folder = out / chr(65+i)
             folder.mkdir(exist_ok=True)
             md=folder/'style.md'
-            text='# '+proposal['name']+'\n\n'+proposal['summary']+'\n\n适配依据：'+proposal['reason']+'\n\n用途：视觉候选参数；生成不代表确认，当前实际选择以原 content.json 中的视觉确认记录为准。\n\n```easy-ppt-style\n'+json.dumps(config,ensure_ascii=False,indent=2)+'\n```\n'
-            if md.exists() and md.read_text(encoding='utf-8')!=text:raise ValueError('保留已有候选，请改用新的输出目录')
-            md.write_text(text,encoding='utf-8')
-            value=paths(copy.deepcopy(candidate));value['outline']=str((source.parent/raw['outline']).resolve());value['style']='style.md';value.pop('approved_sample',None)
+            introduction='# '+proposal['name']+'\n\n'+proposal['summary']+'\n\n适配依据：'+proposal['reason']+'\n\n用途：视觉候选参数；生成不代表确认，实际选择以原设计输入中的视觉确认记录为准。'
+            value=paths(copy.deepcopy(candidate));value['outline']=str((source.parent/raw['outline']).resolve());value.pop('approved_sample',None)
             value['style_selection']={'status':'pending'}
-            content=folder/'content.json';write_json(content,value)
+            if source.suffix.lower() in ('.md','.markdown'):
+                value['style']=config;content=md
+                text=render_document(value,folder,introduction)
+                if md.exists() and md.read_text(encoding='utf-8')!=text:raise ValueError('保留已有候选，请改用新的输出目录')
+                md.write_text(text,encoding='utf-8')
+            else:
+                text=introduction+'\n\n```easy-ppt-style\n'+json.dumps(config,ensure_ascii=False,indent=2)+'\n```\n'
+                if md.exists() and md.read_text(encoding='utf-8')!=text:raise ValueError('保留已有候选，请改用新的输出目录')
+                md.write_text(text,encoding='utf-8')
+                value['style']='style.md';content=folder/'content.json';write_json(content,value)
             run('build_deck.py',content,'--pages',page,'--output',folder/'sample.pptx','--lock-sample',folder/'sample.lock.json')
             candidates.append({'name':proposal['name'],'image':str(folder/'preview/page-1.png'),'render_kind':'pptx-render',
                                'summary':proposal['summary'],'differences':proposal['reason'],
                                'recommended':proposal.get('recommended') is True})
             index.append({'option':chr(65+i),'name':proposal['name'],'summary':proposal['summary'],'reason':proposal['reason'],
                           'design':copy.deepcopy(target['design']),
+                          **{k:copy.deepcopy(target[k]) for k in ('role','page_style') if k in target},
+                          **({'regions':copy.deepcopy(target['compose']['regions'])} if 'compose' in target else {}),
                           'sample_sha256':digest((folder/'sample.pptx').read_bytes()),'language':language,'page':page,'style':str(md),'sample':str(folder/'sample.pptx'),'lock':str(folder/'sample.lock.json')})
         manifest={'page':page,'approved_content':'\n'.join(v for k,v in units.items() if k.startswith(page+'.')),'candidates':candidates}
         round_index = {'content_sha256':digest(source.read_bytes()),

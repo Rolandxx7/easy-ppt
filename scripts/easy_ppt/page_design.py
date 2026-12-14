@@ -29,8 +29,13 @@ def page_kind(page):
 def normalize_design(value,page,units):
     pid=page['id'];kind=page_kind(page)
     if value=={'status':'pending'}:return copy.deepcopy(value)
-    if not isinstance(value,dict) or set(value)-{'message','layout','focus','visual'}:
-        raise ValueError(pid+': design 仅接受 message/layout/focus/visual；用 --catalog 查看可执行构图')
+    allowed={'message','layout','focus','visual','carrier','anchor'}
+    if not isinstance(value,dict) or set(value)-allowed:
+        raise ValueError(pid+': design 仅接受 '+'/'.join(sorted(allowed))+'；用 --catalog 查看可执行构图')
+    if 'carrier' in value and value['carrier'] not in ('graphic','text'):
+        raise ValueError(pid+': design.carrier 仅接受 graphic/text；声明本页由图形还是文字承担表达')
+    if 'anchor' in value and not (isinstance(value['anchor'],str) and value['anchor'].strip()):
+        raise ValueError(pid+': design.anchor 须为画面中承担视觉重心的对象 id')
     if not isinstance(value.get('message'),str) or not value['message'].strip():
         raise ValueError(pid+': design.message 需要说明本页要传达什么')
     layout=value.get('layout')
@@ -97,6 +102,8 @@ def normalize_design(value,page,units):
     bound=represented(carrier)
     if vk=='text' and page.get('title',units.get(pid+'.title')):bound.add(pid+'.title')
     if not set(source)<=bound:raise ValueError(pid+': 主视觉来源不属于实际绑定的主体对象；不能用设计说明代替信息上屏')
+    if value.get('carrier')=='graphic' and vk=='text':
+        raise ValueError(pid+': carrier=graphic 与 visual.kind=text 冲突；图形承载须绑定真实 path/icon/chart/table/image')
     result['visual']={k:v for k,v in visual.items() if k not in ('ref','refs')}
     result['visual']['source']=source
     return result

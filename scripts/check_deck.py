@@ -25,7 +25,7 @@ def relocated_scene(scene,base):
     return value
 
 
-def check(pptx,deck=None,contract_path=None,require_full=False,original_base=None):
+def check(pptx,deck=None,contract_path=None,require_full=False,original_base=None,strict=False):
     pptx=Path(pptx).resolve()
     contract_path=Path(contract_path) if contract_path else pptx.with_suffix('.contract.json')
     c=read_json(contract_path)
@@ -71,6 +71,10 @@ def check(pptx,deck=None,contract_path=None,require_full=False,original_base=Non
     # Use the source design, not the compiler's scene/geometry, as the request.
     design_report=inspect_design(pptx,spec,[s['id'] for s in c['scenes']],source_units(outline))
     errors+=design_report['errors']
+    if strict:
+        from easy_ppt.visual_discipline import gate_errors,normalize_motif
+        motif=normalize_motif((raw.get('style') or {}).get('motif')) if isinstance(raw.get('style'),dict) else None
+        errors+=gate_errors(chosen,motif)
     from easy_ppt.design_risks import actual_risks
     risks=actual_risks(pptx,chosen)
     warnings=sorted(set(warnings+[r['page']+': '+r['message'] for r in risks]))
@@ -82,9 +86,10 @@ def check(pptx,deck=None,contract_path=None,require_full=False,original_base=Non
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('pptx'); p.add_argument('--deck'); p.add_argument('--contract'); p.add_argument('--report'); p.add_argument('--require-full',action='store_true')
+    p.add_argument('--strict',action='store_true',help='enforce visual discipline contracts as blocking errors')
     args=p.parse_args(argv)
     try:
-        report=check(args.pptx,args.deck,args.contract,args.require_full)
+        report=check(args.pptx,args.deck,args.contract,args.require_full,strict=args.strict)
         if args.report: write_json(args.report,report)
         print(('PASS' if report['ok'] else 'FAIL')+': native objects; page design='+report['design_check']['status']+'; aesthetic review pending')
         if report['design_check']['missing_pages']:print('DESIGN PENDING: '+', '.join(report['design_check']['missing_pages']))

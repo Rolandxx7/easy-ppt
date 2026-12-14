@@ -14,8 +14,12 @@ LANGUAGES={'editorial':('editorial','journal','杂志排版：衬线焦点、开
 
 def load_style(value,base):
     value=style_config(value,base)
-    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides','process_view','page_defaults','roles'}:
-        raise ValueError('style 仅接受 language/density/ground/overrides/process_view/page_defaults/roles')
+    if not isinstance(value,dict) or set(value)-{'language','density','ground','overrides','process_view','page_defaults','roles','motif'}:
+        raise ValueError('style 仅接受 language/density/ground/overrides/process_view/page_defaults/roles/motif')
+    if 'motif' in value:
+        from .visual_discipline import normalize_motif
+        try: normalize_motif(value['motif'])
+        except ValueError as exc: raise ValueError('style.motif: '+str(exc))
     language=value.get('language','editorial')
     if language not in LANGUAGES:raise ValueError('未知视觉语言: '+str(language))
     if value.get('density','comfortable') not in ('comfortable','dense'):raise ValueError('density 仅为 comfortable/dense')

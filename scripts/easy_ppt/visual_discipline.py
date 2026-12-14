@@ -1,0 +1,315 @@
+"""Opt-in visual discipline: turn the four visual root causes into enforced structure.
+
+This module is deliberately separate from ``design_risks``. Risk items stay as
+review cues (never an aesthetic verdict); discipline checks are *structural
+contracts* that only apply when a caller opts in with ``--strict``. They read
+declared design and compiled native objects, never the finished PPTX, so a
+failed check blocks generation *before* a file is written.
+
+The four checks correspond to the four observed root causes:
+
+1. carrier plan -- require graphic-bearing objects (path/icon/chart/table/image)
+   on content pages instead of letting every substantive object fall back to
+   ``text``. Decoration and structural text never count as graphic carriers.
+2. motif grid -- one reusable page frame (header/title/body/footer bands, a
+   single origin and a fixed type scale) declared once per deck, so pages do
+   not reinvent coordinates. All content pages must use it; cover/ending may
+   opt out.
+3. strict gate -- callers promote these contracts from review to blocking at
+   generation time, not post-hoc at delivery.
+4. anchor -- each content page must declare and actually place one display-level
+   object (real number, key word or main graphic) as its visual centre.
+"""
+import math
+import re
+
+# The default motif: reusable frame + type scale, expressed as fractions of the
+# 1280x720 logical page and as px sizes. A deck may declare its own motif in
+# style.md; these are the seeded defaults, not an aesthetic claim.
+DEFAULT_MOTIF = {
+    'frame': [1280, 720],
+    'origin': [64, 60],
+    'bands': {
+        'header': [0, 0, 1280, 84],
+        'title': [0, 84, 1280, 165],
+        'body': [64, 189, 1152, 457],
+        'footer': [0, 670, 1280, 50],
+    },
+    'type_scale': {
+        'display': 88, 'title': 36, 'body': 20, 'caption': 14,
+    },
+    'page_number': True,
+    'header_rule': True,
+}
+BAND_KEYS = ('header', 'title', 'body', 'footer')
+GRAPHIC_KINDS = ('chart', 'image', 'table', 'vector', 'shape')  # icon/path compile to vector; shape = native diagram node boxes
+SEMANTIC_LINE_KINDS = ('line',)
+STRUCTURAL_TEXT = ('title', 'lead', 'footer', 'kicker', 'page-number')
+DISPLAY_ROLES = ('display',)
+
+
+def _local(node_id):
+    return str(node_id).split('.')[-1]
+
+
+def page_role(scene):
+    """Resolve the page role from compiled scene metadata."""
+    style = scene.get('page_style') or {}
+    if isinstance(style, dict) and style.get('page_role'):
+        return style['page_role']
+    design = scene.get('design') or {}
+    if isinstance(design, dict) and design.get('role'):
+        return design['role']
+    return scene.get('role') or 'content'
+
+
+def _substantive(nodes):
+    """Content carriers only: no decoration, furniture, structural text or lines."""
+    out = []
+    for n in nodes:
+        if n.get('decorative') or n.get('text_role') in STRUCTURAL_TEXT:
+            continue
+        if _local(n['id']) in ('title', 'lead', 'subtitle', 'footer', 'page-number',
+                              'header-rule', 'marker', 'kicker'):
+            continue
+        if any(t in n['id'] for t in ('.furniture.', '.header-rule', '.page-number')):
+            continue
+        if n['kind'] in ('line',) and not n.get('arrow'):
+            continue  # decorative rules
+        out.append(n)
+    return out
+
+
+def carrier_mix(nodes):
+    """Count real graphic carriers vs text on one page (root cause 1)."""
+    items = _substantive(nodes)
+    graphic = [n for n in items if n['kind'] in GRAPHIC_KINDS and 'furniture' not in n['id']]
+    text = [n for n in items if n['kind'] == 'text' and n.get('text')]
+    # A semantic diagram may be drawn from native node boxes + connector lines
+    # rather than a single vector. Count connectors as graphic evidence when a
+    # node-box diagram exists, so legitimate diagrams are not read as text walls.
+    connectors = [n for n in items if n['kind'] in SEMANTIC_LINE_KINDS and
+                  ('edge' in n['id'] or 'connector' in n['id'] or n.get('arrow'))]
+    graphic_total = len(graphic) + (len(connectors) if len(graphic) >= 2 else 0)
+    carriers = len(text) + len(graphic) + len(connectors)
+    return {
+        'total': len(items),
+        'graphic': graphic_total,
+        'graphic_ids': [n['id'] for n in graphic] + [n['id'] for n in connectors],
+        'text': len(text),
+        'text_ids': [n['id'] for n in text],
+        'connectors': len(connectors),
+        'text_ratio': round(len(text) / max(1, carriers), 3),
+    }
+
+
+def anchor_profile(nodes, motif=None):
+    """Find one display-level visual centre on a page (root cause 4).
+
+    A valid anchor is either an authored ``display``-role text whose size leads
+    the body scale, or a graphic carrier occupying a large share of the body
+    band. Structural numbering (marker/01/02) never qualifies.
+    """
+    motif = motif or DEFAULT_MOTIF
+    scale = motif.get('type_scale', DEFAULT_MOTIF['type_scale'])
+    display_min = scale.get('display', 88) * 0.8
+    body = _substantive(nodes)
+    anchors = []
+    for n in body:
+        if n['kind'] == 'text' and (n.get('text_role') in DISPLAY_ROLES or
+                                    (n.get('size', 0) >= display_min and not n.get('bold_decorative'))):
+            anchors.append({'id': n['id'], 'type': 'display', 'size': n.get('size', 0)})
+        elif n['kind'] in GRAPHIC_KINDS and 'furniture' not in n['id']:
+            x, y, w, h = n.get('box', [0, 0, 0, 0])
+            band = motif.get('bands', DEFAULT_MOTIF['bands']).get('body', [64, 189, 1152, 457])
+            share = (w * h) / max(1.0, band[2] * band[3])
+            if share >= 0.18:
+                anchors.append({'id': n['id'], 'type': 'graphic', 'share': round(share, 3)})
+    # A native diagram (3+ node boxes wired by connectors) is itself the visual
+    # centre even when no single node owns 18% of the body band.
+    boxes = [n for n in body if n['kind'] == 'shape' and 'furniture' not in n['id']]
+    edges = [n for n in body if n['kind'] in SEMANTIC_LINE_KINDS and
+             ('edge' in n['id'] or 'connector' in n['id'] or n.get('arrow'))]
+    if len(boxes) >= 3 and edges:
+        anchors.append({'id': boxes[0]['id'], 'type': 'diagram',
+                        'nodes': len(boxes), 'connectors': len(edges)})
+    return anchors
+
+
+def _declared_carrier(page):
+    d = page.get('design') or {}
+    return d.get('carrier') if isinstance(d, dict) else None
+
+
+def _declared_anchor(page):
+    d = page.get('design') or {}
+    return d.get('anchor') if isinstance(d, dict) else None
+
+
+def normalize_motif(value):
+    """Validate a deck-level motif token; returns a normalized copy."""
+    if value is None:
+        return None
+    if not isinstance(value, dict) or set(value) - set(DEFAULT_MOTIF):
+        raise ValueError('motif 含未知字段；允许 ' + ', '.join(sorted(DEFAULT_MOTIF)))
+    out = {k: (v if k in ('type_scale', 'bands') else v) for k, v in value.items()}
+    if 'frame' in out and (not isinstance(out['frame'], list) or len(out['frame']) != 2 or
+                           any(type(v) not in (int, float) or v <= 0 for v in out['frame'])):
+        raise ValueError('motif.frame 须为 [宽, 高] 正数')
+    if 'origin' in out and (not isinstance(out['origin'], list) or len(out['origin']) != 2 or
+                            any(type(v) not in (int, float) for v in out['origin'])):
+        raise ValueError('motif.origin 须为 [x, y]')
+    if 'bands' in out:
+        bands = out['bands']
+        if not isinstance(bands, dict) or set(bands) != set(BAND_KEYS):
+            raise ValueError('motif.bands 须含 ' + ', '.join(BAND_KEYS))
+        for key, box in bands.items():
+            if not isinstance(box, list) or len(box) != 4 or any(type(v) not in (int, float) for v in box):
+                raise ValueError('motif.bands.' + key + ' 须为 [x, y, w, h]')
+    if 'type_scale' in out:
+        sc = out['type_scale']
+        if not isinstance(sc, dict) or set(sc) - set(DEFAULT_MOTIF['type_scale']):
+            raise ValueError('motif.type_scale 含未知角色')
+        for key, size in sc.items():
+            if type(size) not in (int, float) or not 10 <= size <= 160:
+                raise ValueError('motif.type_scale.' + key + ' 须为 10–160')
+    for key in ('page_number', 'header_rule'):
+        if key in out and type(out[key]) is not bool:
+            raise ValueError('motif.' + key + ' 须为布尔值')
+    # merge with defaults so callers can specify a partial motif
+    merged = dict(DEFAULT_MOTIF)
+    merged.update(out)
+    merged['bands'] = dict(DEFAULT_MOTIF['bands'], **out.get('bands', {}))
+    merged['type_scale'] = dict(DEFAULT_MOTIF['type_scale'], **out.get('type_scale', {}))
+    return merged
+
+
+def _bbox(nodes, kinds=None):
+    pts = [n['box'] for n in nodes if kinds is None or n['kind'] in kinds]
+    if not pts:
+        return None
+    x = min(p[0] for p in pts); y = min(p[1] for p in pts)
+    r = max(p[0] + p[2] for p in pts); b = max(p[1] + p[3] for p in pts)
+    return [round(x, 1), round(y, 1), round(r - x, 1), round(b - y, 1)]
+
+
+def motif_issues(scene, motif=None):
+    """Check one content page actually uses the declared motif (root cause 2)."""
+    motif = motif or DEFAULT_MOTIF
+    role = page_role(scene)
+    if role in ('cover', 'ending', 'section'):
+        return []  # these may intentionally break the grid
+    nodes = scene['nodes']
+    origin = motif.get('origin', DEFAULT_MOTIF['origin'])
+    band = motif.get('bands', DEFAULT_MOTIF['bands'])['body']
+    issues = []
+    # Bounding box of substantive content should live inside the body band with
+    # a tolerant margin. This catches pages that invent their own coordinates.
+    all_boxes = [n['box'] for n in _body_for_grid(nodes)]
+    if all_boxes:
+        left = min(b[0] for b in all_boxes); top = min(b[1] for b in all_boxes)
+        if abs(left - origin[0]) > 28 and left < band[0] - 60:
+            issues.append({'code': 'motif-origin-drift', 'severity': 'blocking',
+                           'message': scene['id'] + ' 正文起点偏离母题网格，须复用统一版式骨架',
+                           'evidence': {'declared_origin': origin, 'actual_left': round(left, 1)}})
+        body_bottom = band[1] + band[3]
+        if top < band[1] - 96:
+            issues.append({'code': 'motif-band-drift', 'severity': 'blocking',
+                           'message': scene['id'] + ' 主体落在标题带内，未使用母题正文带',
+                           'evidence': {'body_band': band, 'actual_top': round(top, 1)}})
+    if motif.get('header_rule') and not any('header-rule' in n['id'] for n in nodes):
+        issues.append({'code': 'motif-header-missing', 'severity': 'review',
+                       'message': scene['id'] + ' 缺少母题页眉细线', 'evidence': {}})
+    if motif.get('page_number') and not any('page-number' in n['id'] for n in nodes):
+        issues.append({'code': 'motif-page-number-missing', 'severity': 'review',
+                       'message': scene['id'] + ' 缺少母题页码', 'evidence': {}})
+    return issues
+
+
+def _body_for_grid(nodes):
+    out = []
+    for n in nodes:
+        if n.get('decorative') or n['kind'] in ('line', 'vector'):
+            continue
+        name = _local(n['id'])
+        if name in STRUCTURAL_TEXT or name in ('header-rule', 'page-number', 'footer'):
+            continue
+        out.append(n)
+    return out
+
+
+def scene_discipline(scene, motif=None):
+    """All opt-in discipline checks for one compiled scene.
+
+    ``severity='blocking'`` items are only produced by structural contracts;
+    aesthetic judgements remain in ``design_risks`` as review cues.
+    """
+    motif = motif or DEFAULT_MOTIF
+    role = page_role(scene)
+    issues = []
+    if role in ('cover', 'ending', 'section'):
+        return issues
+    mix = carrier_mix(scene['nodes'])
+    declared = _declared_carrier(scene)
+    # Contract 1: a declared graphic carrier must be actually present, and a
+    # text-only content page without a graphic is only allowed when its visual
+    # kind is an explicit, justified text exception.
+    if declared == 'graphic' and mix['graphic'] == 0:
+        issues.append({'code': 'carrier-unfulfilled', 'severity': 'blocking',
+                       'message': scene['id'] + ' 声明图形载体但画面无 path/icon/chart/table/image 对象',
+                       'evidence': mix})
+    elif declared is None and mix['total'] >= 4 and mix['graphic'] == 0:
+        vk = ((scene.get('design') or {}).get('visual') or {}).get('kind')
+        basis = ((scene.get('design') or {}).get('visual') or {}).get('basis')
+        if vk != 'text' or not isinstance(basis, str) or not basis.strip():
+            issues.append({'code': 'carrier-text-default', 'severity': 'blocking',
+                           'message': scene['id'] + ' 正文页全部由文字承载，须声明 visual.kind=text 的具体 basis，或补入真实图形载体',
+                           'evidence': mix})
+    # Contract 4: every content page needs one real display anchor.
+    anchors = anchor_profile(scene['nodes'], motif)
+    declared_anchor = _declared_anchor(scene)
+    if declared_anchor and declared_anchor not in [a['id'] for a in anchors]:
+        issues.append({'code': 'anchor-unfulfilled', 'severity': 'blocking',
+                       'message': scene['id'] + ' 声明的视觉锚点未在画面形成 display 级对象',
+                       'evidence': {'declared': declared_anchor, 'found': anchors}})
+    elif not declared_anchor and not anchors:
+        issues.append({'code': 'anchor-missing', 'severity': 'blocking',
+                       'message': scene['id'] + ' 缺少 display 级视觉锚点（真实数值/关键词/主图），编号标签不计入',
+                       'evidence': {'graphic': mix['graphic_ids'], 'text_count': mix['text']}})
+    issues += motif_issues(scene, motif)
+    return issues
+
+
+def deck_discipline(scenes, motif=None, strict=False):
+    """Aggregate discipline findings with severity chosen by ``strict``.
+
+    Default (``strict=False``): nothing is blocking -- all findings are review
+    cues, preserving the project's 'risks never sign off aesthetics' contract.
+    With ``strict=True`` the structural codes above become blocking errors.
+    """
+    motif = normalize_motif(motif) if motif else DEFAULT_MOTIF
+    found = []
+    for scene in scenes:
+        for issue in scene_discipline(scene, motif):
+            found.append(dict(issue, page=scene['id']))
+    # Consecutive text-only pages: title/number changes do not excuse a flat
+    # rhythm. Reuse carrier composition, not geometry fingerprints.
+    mixes = [carrier_mix(s['nodes']) for s in scenes]
+    for i in range(len(scenes) - 2):
+        group = scenes[i:i + 3]
+        if any(page_role(s) in ('cover', 'ending', 'section') for s in group):
+            continue
+        gm = mixes[i:i + 3]
+        if all(m['total'] >= 4 and m['graphic'] == 0 and m['text_ratio'] >= 0.8 for m in gm):
+            found.append({'code': 'carrier-flat-sequence', 'severity': 'blocking',
+                          'message': group[0]['id'] + '–' + group[-1]['id'] + ' 连续三页无图形载体，须重选至少一页的真实表达载体',
+                          'page': group[0]['id'], 'evidence': {'pages': [s['id'] for s in group]}})
+    if strict:
+        return [f for f in found if f['severity'] == 'blocking']
+    return []
+
+
+def gate_errors(scenes, motif=None):
+    """Hard errors for ``--strict``. Kept separate from review warnings."""
+    issues = deck_discipline(scenes, motif=motif, strict=True)
+    return [i['page'] + ': ' + i['code'] + ' — ' + i['message'] for i in issues]

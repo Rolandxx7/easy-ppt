@@ -5,7 +5,7 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.7.3"
+  version: "3.8.0"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 
@@ -53,6 +53,8 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 新页默认从完整画面构建。读[原生画面来源](references/authored-pages.md)，用 canvas 定义实际可见的文字、轮廓、图形、命令、注释、素材和原生图表；模型可以改变完整画面的安排，共享后端仍统一生成与检查。已有关系图、图表或其他组件适合当前表达时可直接复用；混合安排查[区域组合](references/region-composition.md)。组件目录是能力索引，不是先验的整页菜单。
 
 设计只维护一份 **style.md**：全局视觉参数、逐页内容来源、构思依据和实际画面都在其中；已确认内容留在 outline.md。[单一文档](references/design-document.md)说明执行块格式。普通 Markdown 描述不能替代实际对象；改 message/basis 本身不会改变画面。
+
+需要把「用图形、版式一致、突出重点」从说明变成可核对的决策时，按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif，并用 `build_deck.py --strict` / `check_deck.py --strict` 在写文件前阻断未落实的页。默认流程保持不强制。
 
 ```bash
 python scripts/plan_deck.py --native-catalog

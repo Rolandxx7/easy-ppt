@@ -16,6 +16,15 @@ from easy_ppt.page_design import require_designs,inspect_design
 from easy_ppt.document import read_input
 
 
+def discipline_gate(scenes, raw, strict=False):
+    """Opt-in structural gate. No effect unless --strict is passed."""
+    if not strict:
+        return []
+    from easy_ppt.visual_discipline import gate_errors,normalize_motif
+    motif = normalize_motif((raw.get('style') or {}).get('motif')) if isinstance(raw.get('style'), dict) else None
+    return gate_errors(scenes, motif)
+
+
 def prepare(path, selection=None, value=None):
     path=Path(path).resolve(); spec=read_input(path) if value is None else value
     outline=(path.parent/spec['outline']).resolve()
@@ -57,6 +66,7 @@ def main(argv=None):
     p.add_argument('--source-units',metavar='OUTLINE'); p.add_argument('--list-themes',action='store_true')
     p.add_argument('--lock-sample',help='save a lock for the single selected native sample')
     p.add_argument('--preflight',action='store_true',help='check complete source and compile scenes without writing PPTX')
+    p.add_argument('--strict',action='store_true',help='enforce visual discipline (carrier/motif/anchor) as blocking before writing')
     args=p.parse_args(argv)
     try:
         if args.list_themes:
@@ -73,6 +83,11 @@ def main(argv=None):
         validate_lock(spec,theme,scenes,deck.parent,runtime)
         chosen=selected_pages(args.pages,scenes)
         raw=read_input(deck)
+        # Visual discipline gate runs before any file is written. A one-page
+        # candidate preview is exempt so authoring a single sample is possible.
+        gate=discipline_gate(chosen,raw,args.strict)
+        if gate and not (args.pages and len(chosen)==1):
+            raise ValueError('视觉纪律未通过（--strict）：\n'+'\n'.join(gate))
         if raw.get('version')==3 and not args.preflight:
             if args.pages and len(chosen)==1:
                 pass  # A single-page candidate remains a preview, even for a one-page deck.

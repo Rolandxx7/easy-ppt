@@ -23,7 +23,10 @@ def text(s,ident,value,x,y,w,size=None,color='ink',bold=False,role='body',h=None
     size=size or s.theme['body_px'];h=h or height(value,w,size)
     if not value:return 0
     node=s.text(ident,str(value),x,y,w,h,size,color,bold,**({'align':align} if align else {}))
-    if role=='display':node['font']=s.theme['display_font']
+    if role=='display':
+        from .themes import ea_font_for
+        node['font']=s.theme['display_font']
+        node['ea_font']=ea_font_for(node['font'],value,s.theme['font'])
     return h
 
 

@@ -17,7 +17,7 @@ def emu(px):
     return round(px*914400/96)
 
 
-def font(run, name, size, color, bold=False):
+def font(run, name, size, color, bold=False, ea=None):
     run.font.name=name
     run.font.size=Pt(size*.75)
     run.font.bold=bold
@@ -27,7 +27,9 @@ def font(run, name, size, color, bold=False):
         if child is None:
             child=OxmlElement(tag)
             run._r.get_or_add_rPr().append(child)
-        child.set('typeface',name)
+        # A Latin-only display face leaves the Chinese half of a run to a system
+        # default; node['ea_font'] keeps that half on the deck's Chinese face.
+        child.set('typeface',ea if tag=='a:ea' and ea else name)
 
 
 def frame(tf,text,node,margin=2):
@@ -43,7 +45,7 @@ def frame(tf,text,node,margin=2):
         p.line_spacing=1.22
         p.space_before=p.space_after=Pt(0)
         run=p.add_run(); run.text=line
-        font(run,node['font'],node['size'],node['color'],node.get('bold',False))
+        font(run,node['font'],node['size'],node['color'],node.get('bold',False),node.get('ea_font'))
 
 
 def vector_geometry(paths):

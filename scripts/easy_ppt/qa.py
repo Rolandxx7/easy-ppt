@@ -19,7 +19,7 @@ def check_frames(tf,text,node,errors,ident):
             except (AttributeError,TypeError): errors.append(ident+': 文字颜色未显式指定')
             if bool(f.bold)!=bool(node.get('bold',False)): errors.append(ident+': 字重变化')
             ea=run._r.get_or_add_rPr().find(qn('a:ea'))
-            if ea is None or ea.get('typeface')!=node['font']: errors.append(ident+': 中文字体缺失')
+            if ea is None or ea.get('typeface')!=(node.get('ea_font') or node['font']): errors.append(ident+': 中文字体缺失')
         if p.line_spacing is None or abs(p.line_spacing-1.22)>.001: errors.append(ident+': 行距变化')
     if not tf.word_wrap or tf.auto_size is None or int(tf.auto_size)!=0: errors.append(ident+': 文本换行/自动缩字设置变化')
 

@@ -37,7 +37,7 @@
 | shape | form、fill、line、width | 原生 Office 轮廓；rect/rounded/ellipse 为常用别名，chevron/right-arrow/hexagon 等也可用 |
 | icon | name、color、width | 已有 Lucide 原生路径；不是截图 |
 | path | paths、fill、line、width | 原生 M/L/C/Z 路径，坐标相对自身 box，取值0–100；适合自定义轮廓与示意 |
-| image | path | 实际素材，按比例放入 box；不是文字占位 |
+| image | path | 实际素材，按比例放入 box；不是文字占位。素材由宿主用可用的生图或图片检索能力取得，存入主题的 `style-assets/` 后在此引用；引擎本身不找图 |
 | chart | data | 原生 type/categories/series，可选 unit；单位必须实际画在文字中 |
 | table | rows | 原生等长单元格；字号来自本页正文角色 |
 | line | points、color、width | 装饰细线，无 box；points 是两组百分比坐标，必须声明 decorative |
@@ -45,7 +45,7 @@
 
 fill/line/color 可用本页 palette 角色（ink、accent、muted、panel、rule、background、on_accent）或不带 `#` 的六位 HEX。不填 fill/line 表示无填充/无轮廓；path 的线条缺省为 accent。文本 align 为 left/center/right。
 
-text 的 role 决定默认字号与字重，显式 size 可覆盖；display/title 缺省用 display_font，其余用 font。font 可覆盖成已安装字体的真实名称。装饰文字只能是 kicker/footer/marker；正文、数字和条件必须绑定来源。
+text 的 role 决定默认字号与字重，显式 size 可覆盖；display/title 缺省用 display_font，其余用 font。font 可覆盖成已安装字体的真实名称，用 `python scripts/plan_deck.py --fonts` 查看本机可用的字体。装饰文字只能是 kicker/footer/marker；正文、数字和条件必须绑定来源。
 
 ```bash
 python scripts/plan_deck.py --native-catalog

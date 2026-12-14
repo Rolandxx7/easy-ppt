@@ -156,6 +156,8 @@ def draw_canvas(scene,canvas,area,base):
             if item.get('font'):
                 if item['font'] not in available_fonts():raise ValueError(context+': font not installed')
                 node['font']=item['font']
+            from .themes import ea_font_for
+            node['ea_font']=ea_font_for(node['font'],node['text'],style['font'])
             node['text_role']=item['role']
         elif typ=='shape':shape(scene,ident,*box,color(item.get('fill'),style,context),color(item.get('line'),style,context),item.get('width',1.2),form=item.get('form','rect'))
         elif typ=='icon':

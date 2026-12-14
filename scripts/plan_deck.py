@@ -20,8 +20,15 @@ def main(argv=None):
     p.add_argument('--no-cover',action='store_true');p.add_argument('--catalog',action='store_true')
     p.add_argument('--write-style',choices=list(LANGUAGES));p.add_argument('--pages')
     p.add_argument('--merge',metavar='CONTENT_JSON',help='将旧内容输入与其风格参数合入新的 style.md')
+    p.add_argument('--fonts',action='store_true',help='list installed fonts the deck may use')
     args=p.parse_args(argv)
     try:
+        if args.fonts:
+            from easy_ppt.themes import available_fonts,covers_cjk
+            names=sorted(available_fonts())
+            print(json.dumps({'count':len(names),'chinese':sorted(n for n in names if covers_cjk(n)),
+                              'display_latin':[n for n in names if not covers_cjk(n)],
+                              'usage':'style.overrides.display_font or a text object\'s font; a Latin-only face keeps Chinese glyphs on the deck font'},ensure_ascii=False,indent=2));return 0
         if args.native_catalog:
             from pptx.enum.shapes import MSO_SHAPE
             from easy_ppt.canvas import TYPES,ROLES
@@ -38,7 +45,7 @@ def main(argv=None):
                                 'visual':{'kind':'text','basis':'重点与必要说明，以文字表达，不添加无依据关系'},
                                 'carrier':'graphic','anchor':'<画面中承担视觉重心的对象 id>'},
                  'visual_discipline':{'status':'delivery default via --strict',
-                                'carrier':'正文页声明 graphic 时须有达到正文尺度的真实 path/icon/chart/table/image 或原生节点图（低于正文带 2% 的小图标、只承载文字的卡片背景不算）；否则声明 text 并写明 basis',
+                                'carrier':'正文页声明 graphic 时须有达到正文尺度的真实 path/chart/table/image、宿主提供的配图，或原生节点连线图；图标不论大小只作标识，没有连线的面板须承载至少 16 字的内容才算载体，否则声明 text 并写明 basis',
                                 'anchor':'每页声明并落一个 display 级对象（真实数值/关键词/主图）；编号标签不计入',
                                 'motif':'style 可声明 motif（origin/bands/type_scale/page_number/header_rule），全稿复用统一网格；frame:page 内容页自动带页脚与页码',
                                 'type_floor':'对象 size 不低于本稿该角色字阶的 85%',

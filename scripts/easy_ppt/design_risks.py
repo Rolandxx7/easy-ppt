@@ -126,7 +126,11 @@ def scene_risks(scene):
         chars=sum(len(n['text']) for n in group);rw,rh=region['box'][2:]
         fill=sum(n['box'][2]*n['box'][3] for n in group)/max(1,rw*rh)
         if chars>=120 and fill>.68:add('dense-region','局部文字占用较高，核对投屏识读与留白',[n['id'] for n in group],{'region':region['path'],'characters':chars,'text_box_fraction':round(fill,3)})
-    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector')]+boxes
+    # Same carrier rule as the strict gate: icons are symbols, unwired panels count only
+    # when they hold content. Otherwise an icon+text list is a graphic page here and a
+    # text page to the gate.
+    from easy_ppt.visual_discipline import content_panels
+    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector') and not n.get('icon')]+boxes+content_panels(scene['nodes'])
     sizes=sorted(n.get('size',25) for n in texts)
     median=sizes[len(sizes)//2] if sizes else 25
     # A display anchor must clearly lead the typical body size. Comparing to
@@ -146,6 +150,14 @@ def scene_risks(scene):
         if text_ratio>=0.8:
             add('text-wall','正文几乎全部由文字对象承载，核对是否有真实关系/数据适合用图形承担',[n['id'] for n in texts],
                 {'body_text_carriers':len(texts),'body_carriers':len(nodes),'text_ratio':round(text_ratio,3),'graphic_carriers':0})
+    # A container nobody can see is not structure. Panels whose fill is nearly the page
+    # colour and that have no outline read as floating text however many of them there are.
+    from vendor.slide_maker_contrast import _contrast
+    ground=(scene.get('page_style') or {}).get('background')
+    faint=[n['id'] for n in scene['nodes'] if n['kind']=='shape' and not n.get('decorative',False)
+           and '.furniture.' not in n['id'] and ground and n.get('fill')
+           and _contrast(n['fill'].lstrip('#'),ground.lstrip('#'))<1.15 and not n.get('line')]
+    if len(faint)>=2:add('faint-container','容器底色与页面背景几乎相同且无轮廓，分组在画面上看不出来；加深底色或加 line 轮廓',faint,{'containers':len(faint)})
     return risks
 
 

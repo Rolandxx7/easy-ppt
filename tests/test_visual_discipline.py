@@ -186,6 +186,47 @@ class VisualDisciplineTests(unittest.TestCase):
         self.assertNotIn('text-wall', codes)
         self.assertNotIn('flat-hierarchy', codes)
 
+    def scaled_icon_page(self, pid='P1'):
+        # The 3.9.0 deck passed strict by scaling one icon per page just past the 2% floor.
+        nodes = [title(), {'id': pid + '.canvas.hero', 'kind': 'vector', 'icon': 'workflow', 'box': [77, 360, 154, 94]}]
+        nodes += [{'id': pid + '.canvas.x%d' % i, 'kind': 'text', 'text': '要点说明%d' % i,
+                   'box': [300, 190 + i * 90, 800, 70], 'size': 20} for i in range(4)]
+        return nodes
+
+    def test_icon_never_counts_as_a_carrier_whatever_its_size(self):
+        mix = carrier_mix(self.scaled_icon_page())
+        self.assertEqual(mix['graphic'], 0)
+        self.assertEqual(mix['icons'], ['P1.canvas.hero'])
+        design = {'carrier': 'graphic', 'anchor': 'P1.canvas.x0'}
+        codes = {i['code'] for i in scene_discipline(content_page(nodes=self.scaled_icon_page(), design=design))}
+        self.assertIn('carrier-unfulfilled', codes)
+        # The review cues agree with the gate instead of calling the page graphic-rich.
+        from easy_ppt.design_risks import scene_risks
+        self.assertIn('text-wall', {r['code'] for r in scene_risks(content_page(nodes=self.scaled_icon_page()))})
+
+    def test_panel_counts_only_when_it_holds_content(self):
+        def page(text):
+            nodes = [title(), {'id': 'P1.canvas.card', 'kind': 'shape', 'box': [512, 202, 320, 101], 'fill': 'E8EDF7'},
+                     {'id': 'P1.canvas.card-label', 'kind': 'text', 'text': text, 'box': [522, 230, 300, 40], 'size': 24}]
+            return nodes
+        self.assertEqual(carrier_mix(page('产品介绍'))['graphic'], 0)
+        self.assertEqual(carrier_mix(page('产品介绍'))['label_panels'], ['P1.canvas.card'])
+        self.assertEqual(carrier_mix(page('向首次接触的用户介绍产品能解决什么问题'))['graphic'], 1)
+        design = {'carrier': 'graphic', 'anchor': 'P1.canvas.card-label'}
+        issues = scene_discipline(content_page(nodes=page('产品介绍'), design=design))
+        self.assertTrue(any(i['code'] == 'carrier-unfulfilled' and '只放了名称的面板' in i['message'] for i in issues))
+
+    def test_containers_nearly_the_page_colour_are_flagged_as_invisible(self):
+        from easy_ppt.design_risks import scene_risks
+        nodes = [title()]
+        for i in range(2):
+            nodes.append({'id': 'P1.canvas.col%d' % i, 'kind': 'shape', 'box': [64 + i * 580, 194, 512, 302], 'fill': 'E8EDF7'})
+            nodes.append({'id': 'P1.canvas.col-text%d' % i, 'kind': 'text', 'text': '这里是一段足够长的说明文字，用来填满面板', 'box': [84 + i * 580, 214, 470, 200], 'size': 20})
+        scene = content_page(nodes=nodes); scene['page_style']['background'] = 'F7F9FC'
+        self.assertIn('faint-container', {r['code'] for r in scene_risks(scene)})
+        nodes[1]['line'] = 'CCD5E3'
+        self.assertNotIn('faint-container', {r['code'] for r in scene_risks(scene)})
+
 
 if __name__ == '__main__':
     unittest.main()

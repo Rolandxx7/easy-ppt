@@ -49,6 +49,9 @@ DISPLAY_ROLES = ('display',)
 # A graphic carrier must cover at least this share of the body band (2% of 1152x457 is
 # roughly 100x100px); smaller icons are list bullets, not carriers.
 MIN_CARRIER_SHARE = 0.02
+# An unwired panel is a carrier only when it holds real content. A tile whose whole text is a
+# name ("产品介绍") is a label, not information: the page then reads as a list in boxes.
+MIN_PANEL_CHARS = 16
 # Authored text under this fraction of its role's deck scale is undersized.
 TYPE_FLOOR = 0.85
 
@@ -88,11 +91,13 @@ def _substantive(nodes):
 def carrier_mix(nodes, motif=None):
     """Count real graphic carriers vs text on one page (root cause 1).
 
-    A graphic carrier has to be readable at body-band scale. Two loopholes let text pages
-    pass as graphic pages: bullet-sized icons in front of each text row (the icon+text list),
-    and card panels that only sit behind text. Graphics below ``MIN_CARRIER_SHARE`` of the
-    body band do not count; on a page without semantic connectors a shape that hosts text is
-    a container, not a carrier. Wired node boxes keep counting so native diagrams still pass.
+    A graphic carrier has to be readable at body-band scale and has to carry information.
+    Three loopholes let text pages pass as graphic pages: bullet-sized icons in front of each
+    text row (the icon+text list), one icon scaled just past the area floor, and card panels
+    that only sit behind a name. Icons are symbols and never count, whatever their size.
+    Graphics below ``MIN_CARRIER_SHARE`` of the body band do not count. On a page without
+    semantic connectors a shape counts only when it hosts at least ``MIN_PANEL_CHARS`` of
+    text; wired node boxes always count so native diagrams still pass.
     """
     motif = motif or DEFAULT_MOTIF
     items = _substantive(nodes)
@@ -105,15 +110,23 @@ def carrier_mix(nodes, motif=None):
     connectors = [n for n in items if n['kind'] in SEMANTIC_LINE_KINDS and
                   ('edge' in n['id'] or 'connector' in n['id'] or n.get('arrow'))]
     wired = bool(connectors)
+    icons, label_panels = [], []
 
     def is_carrier(n):
         if n['kind'] not in GRAPHIC_KINDS or 'furniture' in n['id']:
             return False
+        if n['kind'] == 'vector' and n.get('icon'):
+            return False  # an icon names a thing; it does not carry the page's information
         x, y, w, h = n.get('box', [0, 0, 0, 0])
         if w * h < floor:
             return False
-        # Without connectors a shape that only hosts text is a card background.
-        return wired or n['kind'] != 'shape' or not _hosts(n, texts)
+        if n['kind'] == 'shape' and not wired:
+            # Without connectors a shape is a container; it earns carrier status
+            # only by holding content, not by holding a label.
+            if sum(len(t['text']) for t in hosted_text(n, texts)) < MIN_PANEL_CHARS:
+                label_panels.append(n['id'])
+                return False
+        return True
 
     graphic = [n for n in items if is_carrier(n)]
     graphic_total = len(graphic) + (len(connectors) if len(graphic) >= 2 else 0)
@@ -125,6 +138,8 @@ def carrier_mix(nodes, motif=None):
         'text': len(texts),
         'text_ids': [n['id'] for n in texts],
         'connectors': len(connectors),
+        'icons': [n['id'] for n in items if n['kind'] == 'vector' and n.get('icon')],
+        'label_panels': label_panels,
         'text_ratio': round(len(texts) / max(1, carriers), 3),
         'below_scale': [n['id'] for n in items if n['kind'] in GRAPHIC_KINDS and n not in graphic and
                         n['kind'] != 'shape' and 'furniture' not in n['id']],
@@ -136,14 +151,37 @@ def _body_band(motif=None):
     return motif.get('bands', DEFAULT_MOTIF['bands'])['body']
 
 
-def _hosts(shape, texts):
-    """True when a text object's centre lies inside the shape (card background)."""
+def hosted_text(shape, texts):
+    """Text objects whose centre lies inside the shape (text hosted by a card/panel)."""
+    out = []
     x, y, w, h = shape['box']
     for t in texts:
         tx, ty, tw, th = t['box']
         if x <= tx + tw / 2 <= x + w and y <= ty + th / 2 <= y + h:
-            return True
-    return False
+            out.append(t)
+    return out
+
+
+def content_panels(nodes):
+    """Unwired shapes that hold at least ``MIN_PANEL_CHARS`` of text.
+
+    ``design_risks`` and the strict gate share this so a page cannot be a text wall
+    to one check and a graphic page to the other.
+    """
+    texts = [n for n in _substantive(nodes) if n['kind'] == 'text' and n.get('text')]
+    wired = any(n['kind'] in SEMANTIC_LINE_KINDS and ('edge' in n['id'] or 'connector' in n['id'] or n.get('arrow'))
+                for n in _substantive(nodes))
+    if wired:
+        return []
+    out = []
+    for n in _substantive(nodes):
+        if n['kind'] != 'shape' or 'furniture' in n['id']:
+            continue
+        x, y, w, h = n.get('box', [0, 0, 0, 0])
+        if w * h >= MIN_CARRIER_SHARE * _body_band()[2] * _body_band()[3] and \
+                sum(len(t['text']) for t in hosted_text(n, texts)) >= MIN_PANEL_CHARS:
+            out.append(n)
+    return out
 
 
 def type_floor_issues(scene):
@@ -324,9 +362,13 @@ def scene_discipline(scene, motif=None):
     # text-only content page without a graphic is only allowed when its visual
     # kind is an explicit, justified text exception.
     if declared == 'graphic' and mix['graphic'] == 0:
-        detail = '；小图标或文字卡片背景不计为图形载体' if mix['below_scale'] else ''
+        detail = '；图标只作标识，' if mix['icons'] else '；'
+        if mix['label_panels']:
+            detail += '只放了名称的面板'
+        else:
+            detail += '小图标或文字卡片背景'
         issues.append({'code': 'carrier-unfulfilled', 'severity': 'blocking',
-                       'message': scene['id'] + ' 声明图形载体但画面无达到正文尺度的 path/icon/chart/table/image 对象' + detail,
+                       'message': scene['id'] + ' 声明图形载体但画面无达到正文尺度的 path/chart/table/image 对象或节点连线图' + detail + '不计为图形载体',
                        'evidence': mix})
     elif declared is None and mix['total'] >= 4 and mix['graphic'] == 0:
         vk = ((scene.get('design') or {}).get('visual') or {}).get('kind')

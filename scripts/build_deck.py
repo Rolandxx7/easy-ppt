@@ -31,6 +31,10 @@ def prepare(path, selection=None, value=None):
     for page in spec['pages']:
         page['_page_style']=resolve_page_style(theme,page)
         page['_base_dir']=str(path.parent)
+        if page.get('composition')=='auto-canvas':
+            from easy_ppt.page_style import body_area
+            pid=page['id']
+            page['_canvas_area']=(0,0,1280,720) if page['canvas']['frame']=='page' else body_area(page['_page_style'],page.get('title',units.get(pid+'.title','')),page.get('lead',units.get(pid+'.lead','')))
         if page.get('composition')=='auto-compose':
             from easy_ppt.page_style import body_area
             pid=page['id']

@@ -63,6 +63,9 @@ def main(argv=None):
                 for key in ('role','page_style'):
                     if key in selected:target[key]=copy.deepcopy(selected[key])
                     else:target.pop(key,None)
+                if 'canvas' in selected:
+                    if 'canvas' not in target:raise ValueError('authored candidate does not match this page')
+                    target['canvas']=copy.deepcopy(selected['canvas'])
                 if 'regions' in selected:
                     if 'compose' not in target:raise ValueError('所选区域候选与当前页面类型不符')
                     target['compose']['regions']=copy.deepcopy(selected['regions'])

@@ -69,10 +69,11 @@ npx skills add Rolandxx7/easy-ppt
 
 以下供智能体和开发者使用，普通用户无需手动执行：
 
-`--init` 生成带来源与待完成设计的草案。智能体须补齐各页的表达目标、受支持构图及视觉载体，正式全稿会检查设计是否落实到实际对象；字段与旧 v3 草案迁移见[逐页设计契约](references/page-design.md)。
+`--init` 默认只列来源，不预选要点或整页布局；完成设计后才能生成。新页先按[设计流程](references/design-process.md)确定实际证据与表达，再用 [canvas](references/authored-pages.md)构建完整原生画面，或复用区域内组件。正式全稿检查设计是否落实到实际对象；旧 v3 输入继续兼容。
 
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/style.md
+python scripts/plan_deck.py --native-catalog
 python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
 python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "实际视觉选择回复"
 python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx
@@ -82,7 +83,7 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
 
-开发状态与验证：[3.5.0 完成范围](references/optimization-status.md)。
+开发状态与验证：[3.6.0 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

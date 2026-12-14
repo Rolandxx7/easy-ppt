@@ -12,7 +12,7 @@ from .composition import split_regions
 from .page_style import component_style,validate_tokens
 from vendor.slide_maker_geometry import vstack
 
-KINDS={'text','image','claim','points','pairs','steps','cycle','timeline','diagram','chart','table','metrics','merge','routes','alternatives','evidence'}
+KINDS={'text','image','claim','points','pairs','steps','cycle','timeline','diagram','chart','table','metrics','merge','routes','alternatives','evidence','canvas'}
 DEFAULTS={'claim':'claim','points':'stack','pairs':'rows','steps':'vertical','cycle':'horizontal',
           'timeline':'vertical','diagram':'layered-down','chart':'chart','table':'table','metrics':'metrics',
           'merge':'converge-right','routes':'converge-check','alternatives':'options','evidence':'image-left'}
@@ -32,7 +32,13 @@ def normalize_compose(value,pid,units):
         if 'feedback' in item and kind not in ('cycle','routes'):raise ValueError(context+': feedback 仅用于真实闭环')
         style=validate_tokens(item.get('style',{}),context+'.style',component=True)
         if kind in ('text','image') and set(item)&{'layout','focus','notes'}:raise ValueError(context+': text/image 不接受布局或流程参数')
-        if kind=='text':
+        if kind=='canvas':
+            from .canvas import normalize_canvas
+            if set(item)&{'layout','focus','notes','feedback'}:raise ValueError(context+': authored canvas owns its objects, no template parameters')
+            canvas=normalize_canvas(data,pid,units,component=True)
+            refs=list(dict.fromkeys(ref for v in canvas['objects'] for ref in v['source']))
+            page={'id':pid,'composition':'auto-canvas','canvas':canvas,'design':{'message':'Authored regional picture','layout':'authored','visual':{'kind':'authored','source':refs}}}
+        elif kind=='text':
             values=data if isinstance(data,list) else [data]
             if not 1<=len(values)<=8:raise ValueError(context+': 文字组件需要1–8项')
             content=[]
@@ -269,6 +275,7 @@ def compose_issues(page,nodes):
         if not actual:issues.append(row['path']+' ['+ident+']: 组件实际对象缺失');continue
         issues.extend(row['path']+' ['+ident+']: '+issue for issue in region_issues(row['box'],actual))
         child=page['compose']['components'][ident];cp=copy.deepcopy(child['page']);cp['id']=prefix[:-1]
+        if child['kind']=='canvas':cp['_canvas_area']=row['box']
         if child['kind'] not in ('text','image'):issues.extend(geometry_issues(cp,actual))
         if child['kind']=='text':
             by_name={n['id']:n for n in actual}

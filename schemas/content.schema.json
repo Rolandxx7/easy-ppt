@@ -153,7 +153,8 @@
                 "layered-down",
                 "layered-right",
                 "focus-previews",
-                "regions"
+                "regions",
+                "authored"
               ]
             },
             "focus": {
@@ -176,7 +177,8 @@
                     "chart",
                     "table",
                     "image",
-                    "composite"
+                    "composite",
+                    "authored"
                   ]
                 },
                 "ref": {
@@ -1102,6 +1104,46 @@
               "$ref": "#/$defs/region"
             }
           }
+        },
+        "canvas": {
+          "$ref": "#/$defs/authoredCanvas"
+        },
+        "draft": {
+          "type": "object",
+          "required": [
+            "sources"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "ref",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "ref": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -1185,6 +1227,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -1270,6 +1322,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -1353,6 +1415,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -1438,6 +1510,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -1521,6 +1603,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -1606,6 +1698,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -1689,6 +1791,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -1774,6 +1886,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -1857,6 +1979,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -1942,6 +2074,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -2025,6 +2167,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -2110,6 +2262,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -2193,6 +2355,16 @@
               {
                 "required": [
                   "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
                 ]
               }
             ]
@@ -2278,6 +2450,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -2362,6 +2544,16 @@
                 "required": [
                   "compose"
                 ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
               }
             ]
           }
@@ -2445,6 +2637,204 @@
               {
                 "required": [
                   "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "canvas"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
+              },
+              {
+                "required": [
+                  "draft"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "draft"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "cover"
+                ]
+              },
+              {
+                "required": [
+                  "claim"
+                ]
+              },
+              {
+                "required": [
+                  "points"
+                ]
+              },
+              {
+                "required": [
+                  "pairs"
+                ]
+              },
+              {
+                "required": [
+                  "steps"
+                ]
+              },
+              {
+                "required": [
+                  "cycle"
+                ]
+              },
+              {
+                "required": [
+                  "alternatives"
+                ]
+              },
+              {
+                "required": [
+                  "merge"
+                ]
+              },
+              {
+                "required": [
+                  "routes"
+                ]
+              },
+              {
+                "required": [
+                  "chart"
+                ]
+              },
+              {
+                "required": [
+                  "table"
+                ]
+              },
+              {
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "timeline"
+                ]
+              },
+              {
+                "required": [
+                  "diagram"
+                ]
+              },
+              {
+                "required": [
+                  "compose"
+                ]
+              },
+              {
+                "required": [
+                  "canvas"
                 ]
               }
             ]
@@ -3866,8 +4256,1078 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "content"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "canvas"
+            },
+            "content": {
+              "$ref": "#/$defs/regionalCanvas"
+            },
+            "style": {
+              "$ref": "#/$defs/componentStyle"
+            }
+          }
         }
       ]
+    },
+    "nativeObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "text"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "role": {
+              "enum": [
+                "display",
+                "title",
+                "lead",
+                "label",
+                "body",
+                "caption",
+                "code",
+                "kicker",
+                "footer",
+                "marker"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "minimum": 12,
+              "maximum": 180
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "align": {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            },
+            "font": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "text",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "shape"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "form": {
+              "type": "string"
+            },
+            "fill": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "line": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "icon"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/icon"
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "name",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "path"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "paths": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 300,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 7
+              }
+            },
+            "fill": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "line": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "paths",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "image"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "path",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "chart"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "data": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "icon": {
+                  "$ref": "#/$defs/icon"
+                },
+                "visual": {
+                  "type": "string"
+                },
+                "left": {
+                  "type": "string"
+                },
+                "right": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                },
+                "type": {
+                  "enum": [
+                    "bar",
+                    "column",
+                    "line"
+                  ]
+                },
+                "categories": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "series": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "values"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "categories",
+                "series"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "data",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "table"
+            },
+            "box": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "rows",
+            "box"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "line"
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "points"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            },
+            "type": {
+              "const": "connector"
+            },
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                }
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^P[1-9]\\d*\\.(title|lead|body\\.[1-9]\\d*)$"
+                  }
+                ]
+              }
+            },
+            "decorative": {
+              "type": "boolean"
+            },
+            "overlay_on": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "arrow": {
+              "type": "boolean"
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.25,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "from",
+            "to"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "ref"
+              ]
+            },
+            {
+              "required": [
+                "refs"
+              ]
+            },
+            {
+              "properties": {
+                "decorative": {
+                  "const": true
+                }
+              },
+              "required": [
+                "decorative"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "authoredCanvas": {
+      "type": "object",
+      "required": [
+        "objects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "frame": {
+          "enum": [
+            "page",
+            "body"
+          ]
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 240,
+          "items": {
+            "$ref": "#/$defs/nativeObject"
+          }
+        }
+      }
+    },
+    "regionalCanvas": {
+      "type": "object",
+      "required": [
+        "objects"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "frame": {
+          "const": "region"
+        },
+        "objects": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 240,
+          "items": {
+            "$ref": "#/$defs/nativeObject"
+          }
+        }
+      }
     }
   },
   "type": "object",

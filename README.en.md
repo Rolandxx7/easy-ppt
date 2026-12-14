@@ -65,7 +65,7 @@ If the environment cannot render PowerPoint files, the agent identifies what rem
 <details>
 <summary>Development and runtime</summary>
 
-`plan_deck.py --init` creates a draft with pending page designs. Before a full v3 build, the agent completes each page's message, supported layout, focus where applicable, and visual carrier. The shared engine executes these choices and checks actual PPTX objects. See the [page design contract and migration guide](references/page-design.md); users do not fill these fields.
+`plan_deck.py --init` inventories sources without selecting bullet lists or page layouts. A source draft cannot be rendered. The agent first chooses the page's job and visible evidence using the [design process](references/design-process.md), then builds a complete native [canvas](references/authored-pages.md) or reuses regional components. The shared engine executes and checks the actual objects; existing v3 inputs remain compatible. Users do not fill these fields.
 
 Default generation requires Python 3.9+, python-pptx, and Pillow. See [requirements.txt](requirements.txt) for optional extraction dependencies. Previews can use the host’s background slide export or an authorized isolated environment. Local rendering requires LibreOffice, Poppler, and available fonts.
 
@@ -73,6 +73,7 @@ These commands are for agents and developers; users do not need to run them:
 
 ```bash
 python scripts/plan_deck.py --init topic/outline.md --output topic/style.md
+python scripts/plan_deck.py --native-catalog
 python scripts/make_style_samples.py topic/style.md --page 4 --directions topic/directions.json --output-dir topic/candidates
 python scripts/confirm_style.py topic/style.md --index topic/candidates/sample-index.json --option B --evidence "Actual visual choice and context"
 python scripts/build_deck.py topic/style.md --output topic/presentation.pptx
@@ -99,4 +100,4 @@ python tests/validate_review_pipeline.py --output /tmp/easy-ppt-review-validatio
 
 This project uses the [MIT License](LICENSE). Resource and dependency licenses are listed in [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-Implementation scope and validation: [3.5.0 status](references/optimization-status.md), [quality review and isolated execution](references/quality-review.md).
+Implementation scope and validation: [3.6.0 status](references/optimization-status.md), [complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).

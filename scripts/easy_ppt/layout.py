@@ -11,7 +11,7 @@ from .contract import check_coverage, digest
 RECIPES = {'cover': 'statement', 'statement': 'statement', 'parallel': 'parallel',
            'comparison': 'comparison', 'process': 'sequence', 'choice': 'choice',
            'merge': 'convergence', 'feedback': 'cycle', 'routes': 'routes',
-           'chart': 'quantitative', 'table': 'matrix', 'image_text': 'illustration', 'diagram':'directed-graph','composition':'composite'}
+           'chart': 'quantitative', 'table': 'matrix', 'image_text': 'illustration', 'diagram':'directed-graph','composition':'composite','canvas':'authored'}
 
 
 def estimated_lines(text, width, size):
@@ -261,7 +261,7 @@ def compile_page(page, theme, units, base):
         scene['design']=page['design']
         if complete(page['design']):scene['design_bindings']=graphic_contract(page,1)
     from .page_style import body_area,frame_area
-    scene['body_area']=list(frame_area(theme) if recipe=='cover' else body_area(theme,title,lead))
+    scene['body_area']=list(getattr(s,'canvas_area',None) or (frame_area(theme) if recipe=='cover' else body_area(theme,title,lead)))
     from .design_risks import scene_risks
     scene['design_risks']=scene_risks(scene)
     scene['sha256']=digest(scene)
@@ -275,12 +275,12 @@ def validate_spec(spec):
         raise ValueError('deck.json 含未知顶层字段')
     if not isinstance(spec.get('outline'), str) or not isinstance(spec.get('pages'), list) or not spec['pages']:
         raise ValueError('outline 须为路径，pages 须为非空数组')
-    common = {'id','recipe','relation','title','lead','protected','source','composition','design','role','page_style','_page_style','_base_dir','_body_area'}
+    common = {'id','recipe','relation','title','lead','protected','source','composition','design','role','page_style','_page_style','_base_dir','_body_area','_canvas_area'}
     keys = {'cover': {'items'}, 'statement': {'items'}, 'parallel': {'items'}, 'comparison': {'items'},
             'process': {'items'}, 'feedback': {'items','return_label'},
             'choice': {'options','decision','result','inputs'}, 'merge': {'inputs','output'},
             'routes': {'paths','artifact','check','return_label'}, 'chart': {'chart','items'}, 'table': {'table','items'},
-            'image_text': {'image','items'}, 'diagram': {'graph'}, 'composition': {'compose'}}
+            'image_text': {'image','items'}, 'diagram': {'graph'}, 'composition': {'compose'},'canvas': {'canvas'}}
     for page in spec['pages']:
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):
             raise ValueError('无效页面 id')

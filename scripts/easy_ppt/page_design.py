@@ -13,9 +13,9 @@ LAYOUTS={
     'cycle':('horizontal','vertical','artifacts'), 'timeline':('horizontal','vertical','artifacts'),
     'alternatives':('options','previews','focus-previews'), 'merge':('converge-right','converge-down'),
     'routes':('converge-check',), 'metrics':('metrics',), 'chart':('chart',),
-    'table':('table',), 'evidence':('image-left','image-right'), 'diagram':('layered-down','layered-right'), 'compose':('regions',),
+    'table':('table',), 'evidence':('image-left','image-right'), 'diagram':('layered-down','layered-right'), 'compose':('regions',), 'canvas':('authored',),
 }
-VISUALS={'text','diagram','artifacts','previews','chart','table','image','composite'}
+VISUALS={'text','diagram','artifacts','previews','chart','table','image','composite','authored'}
 
 
 def complete(design):
@@ -63,11 +63,11 @@ def normalize_design(value,page,units):
     vk=visual['kind']
     compatible={'diagram':{'steps','cycle','timeline','pairs','merge','routes','alternatives','diagram'},
                 'artifacts':{'points','steps','cycle','timeline'},'previews':{'alternatives'},
-                'chart':{'chart'},'table':{'table'},'image':{'evidence'},'composite':{'compose'}}
+                'chart':{'chart'},'table':{'table'},'image':{'evidence'},'composite':{'compose'},'authored':{'canvas'}}
     if vk!='text' and kind not in compatible[vk]:
         raise ValueError(pid+': '+kind+' 不能兑现 '+vk+' 主视觉；请选择真实内容关系或文字依据')
     if vk=='text':
-        if kind in ('chart','table','evidence','diagram','compose') or layout in ('artifacts','previews','focus-previews') or illustrated:
+        if kind in ('chart','table','evidence','diagram','compose','canvas') or layout in ('artifacts','previews','focus-previews') or illustrated:
             raise ValueError(pid+': 当前内容已有明确视觉载体，不能用 text 绕过对象检查')
         if not isinstance(visual.get('basis'),str) or not visual['basis'].strip():
             raise ValueError(pid+': 文字表达须提供 design.visual.basis，说明本页为何以文字承载')
@@ -122,6 +122,9 @@ def main_prefixes(page):
 def graphic_contract(page,number):
     """Bindings are derived from chosen components, never from observed output."""
     d=page['design'];kind=page_kind(page);vk=d['visual']['kind'];pid=page['id']
+    if vk=='authored':
+        from .canvas import TYPES
+        return {'page':number,'required_types':{pid+'.canvas.'+v['id']:{'icon':'vector','path':'vector','connector':'line'}.get(v['type'],v['type']) for v in page['canvas']['objects']}}
     if vk=='composite':
         return {'page':number,'components':{ident:graphic_contract(dict(c['page'],id=pid+'.components.'+ident),number) for ident,c in page['compose']['components'].items()}}
     if vk=='text':return {'page':number,'visual':{'exception':{'type':'no-supported-relation','basis':d['visual']['basis']}}}
@@ -202,6 +205,9 @@ def geometry_issues(page,nodes):
     """Check intent using observable bounds/types, without calling any renderer."""
     d=page.get('design')
     if not complete(d):return []
+    if page_kind(page)=='canvas':
+        from .canvas import canvas_issues
+        return canvas_issues(page,nodes)
     if page_kind(page)=='compose':
         from .regions import compose_issues
         return compose_issues(page,nodes)
@@ -335,7 +341,7 @@ def inspect_design(pptx,spec,ids,units):
                     sw,sh=prs.slide_width,prs.slide_height
                     box=[shape.begin_x/sw*1280,shape.begin_y/sh*720,
                          (shape.end_x-shape.begin_x)/sw*1280,(shape.end_y-shape.begin_y)/sh*720]
-                nodes.append({'id':shape.name,'kind':kind,'box':box,'size':max(sizes or [0]),'align':align})
+                nodes.append({'id':shape.name,'kind':kind,'box':box,'size':max(sizes or [0]),'align':align,**({'text':shape.text} if kind=='text' else {})})
                 if row['unverified']:errors.append(pid+': 设计对象几何未验证：'+shape.name)
                 if int(shape.shape_type)==6:collect(shape.shapes)
         collect(prs.slides[number-1].shapes)

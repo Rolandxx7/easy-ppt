@@ -174,6 +174,9 @@ def main(argv=None):
             if 'design' in proposal:target['design']=copy.deepcopy(proposal['design'])
             for key in ('role','page_style'):
                 if key in proposal:target[key]=copy.deepcopy(proposal[key])
+            if 'canvas' in proposal:
+                if 'canvas' not in target:raise ValueError('canvas candidate needs an authored canvas page')
+                target['canvas']=copy.deepcopy(proposal['canvas'])
             if 'regions' in proposal:
                 if 'compose' not in target:raise ValueError('regions 候选只用于 compose 页面')
                 target['compose']['regions']=copy.deepcopy(proposal['regions'])
@@ -227,6 +230,7 @@ def main(argv=None):
                           'design':copy.deepcopy(target['design']),
                           **{k:copy.deepcopy(target[k]) for k in ('role','page_style') if k in target},
                           **({'regions':copy.deepcopy(target['compose']['regions'])} if 'compose' in target else {}),
+                          **({'canvas':copy.deepcopy(target['canvas'])} if 'canvas' in target else {}),
                           'sample_sha256':digest((folder/'sample.pptx').read_bytes()),'language':language,'page':page,'style':str(md),'sample':str(folder/'sample.pptx'),'lock':str(folder/'sample.lock.json')})
         manifest={'page':page,'approved_content':'\n'.join(v for k,v in units.items() if k.startswith(page+'.')),'candidates':candidates}
         round_index = {'content_sha256':digest(source.read_bytes()),

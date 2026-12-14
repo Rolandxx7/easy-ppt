@@ -37,6 +37,8 @@
 
 ## 构图范围
 
+整页自由构建可用 [canvas / authored](authored-pages.md)；以下是可复用组件，不是页面创作的唯一菜单。
+
 | 内容 | design.layout |
 |---|---|
 | cover | cover-left / cover-center |
@@ -50,6 +52,7 @@
 | alternatives | options / previews / focus-previews（放大真实选项，其余上下排列） |
 | metrics / chart / table | metrics / chart / table |
 | evidence | image-left / image-right |
+| canvas | authored（完整可见原生画面） |
 | compose | regions（[嵌套区域与组件](region-composition.md)） |
 | diagram | layered-down / layered-right（显式节点与边，可同时汇聚和分支） |
 

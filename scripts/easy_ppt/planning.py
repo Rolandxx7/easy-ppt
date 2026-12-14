@@ -4,12 +4,12 @@ import re
 from .contract import source_units, numbers
 from .visuals import icon_catalog
 
-PAYLOADS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose')
+PAYLOADS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose','canvas')
 RECIPES={'cover':('cover','statement'),'claim':('statement','statement'),'points':('parallel','parallel'),
  'pairs':('comparison','comparison'),'steps':('process','sequence'),'cycle':('feedback','cycle'),
  'alternatives':('choice','choice'),'merge':('merge','convergence'),'routes':('routes','routes'),
  'chart':('chart','quantitative'),'table':('table','matrix'),'evidence':('image_text','illustration'),
- 'metrics':('parallel','parallel'),'timeline':('process','sequence'),'diagram':('diagram','directed-graph'),'compose':('composition','composite')}
+ 'metrics':('parallel','parallel'),'timeline':('process','sequence'),'diagram':('diagram','directed-graph'),'compose':('composition','composite'),'canvas':('canvas','authored')}
 
 def check_icon_group(values,pid,context):
     if any(value.get('icon') for value in values) and not all(value.get('icon') for value in values):
@@ -70,6 +70,7 @@ def resolve_content(raw,units):
     if raw.get('approved_sample'):out['approved_sample']=raw['approved_sample']
     for page in raw['pages']:
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):raise ValueError('内容页需要有效 id，例如 P1')
+        if 'draft' in page:raise ValueError(page['id']+': source-only draft is not a design; author a concrete page before rendering')
         pid=page['id'];types=[key for key in PAYLOADS if key in page]
         if len(types)!=1:raise ValueError(pid+': 每页只选一种内容关系字段 '+', '.join(PAYLOADS))
         if set(page)-({'id','title','lead','protected','notes','return_label','feedback','design','role','page_style'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；内容写入关系字段，逐页设计写入 design')
@@ -105,7 +106,10 @@ def resolve_content(raw,units):
             return result
         notes=many(page['notes'],1,3) if page.get('notes') else []
         if notes and kind not in ('claim','points','chart','table'):raise ValueError(pid+': notes 仅用于主张/并列/图表/表格页，其余说明放入对应 detail')
-        if kind=='compose':
+        if kind=='canvas':
+            from .canvas import normalize_canvas
+            p['canvas']=normalize_canvas(content,pid,units)
+        elif kind=='compose':
             from .regions import normalize_compose
             p['compose']=normalize_compose(content,pid,units)
         elif kind=='cover':
@@ -228,3 +232,10 @@ def scaffold(outline,units,cover=True):
         pages.append(p)
     return {'version':3,'outline':str(outline),'style':{'language':'editorial','density':'comfortable'},
             'style_selection':{'status':'pending'},'pages':pages}
+
+
+def source_draft(outline,units):
+    """Inventory source units without prematurely selecting a content relation."""
+    ids=sorted({k.split('.')[0] for k in units},key=lambda x:int(x[1:]))
+    return {'version':3,'outline':str(outline),'style':{'language':'editorial','density':'comfortable'},
+            'style_selection':{'status':'pending'},'pages':[{'id':pid,'draft':{'sources':[{'ref':k,'text':v} for k,v in units.items() if k.startswith(pid+'.')]},'design':{'status':'pending'}} for pid in ids]}

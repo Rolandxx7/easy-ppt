@@ -1,8 +1,10 @@
 # 一般模型的内容输入契约
 
-先确认逐页详细文稿；下面的 JSON 是模型内部工作数据，不是用户表格。新任务将下列数据写在 style.md 的逐页执行块，见[单一设计文档](design-document.md)；旧 content.json 继续兼容。模型写内容、来源、真实关系和[页级 design](page-design.md)，程序执行构图、换算单位并计算坐标。
+先确认逐页详细文稿；下面的 JSON 是模型内部工作数据，不是用户表格。新页先按[设计流程](design-process.md)选择实际证据与表达，再用 [canvas](authored-pages.md)构建完整画面，或按需要复用本页的语义组件。数据写在 style.md 的逐页执行块，见[单一设计文档](design-document.md)；旧 content.json 继续兼容。模型写内容、来源、真实关系和[页级 design](page-design.md)，程序执行实际对象并换算单位。
 
 ## 从稿件开始
+
+默认 `--init` 的 draft 是来源清单，必须替换成实际设计。下面的语义片段是组件用法参考；需要旧的自动语义草案时显式使用 `--semantic-scaffold`。
 
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/style.md
@@ -57,7 +59,7 @@ python scripts/plan_deck.py --catalog
 
 并列页的 `notes` 适合整页适用的操作提示、口径和限定条件，仍须绑定来源；不要把它们当作额外的同级栏目。仅解释某一个条目的内容继续放该项 `detail`，不能借 notes 隐藏重要事实或把主体正文缩成小字。
 
-模型不用填写 recipe、relation、composition、role、坐标；在 design 中选择已实现的 layout、必要的 focus、表达目标和视觉载体。--init 的 design 初始为 pending；正式全稿要求逐页完成。最小关系片段只说明内容结构，完整设计见[契约示例](page-design.md)。程序拒绝未知字段、关系冲突、越页来源、空文字、缺失数值及无法兑现的设计。结构检查不能证明所有语义正确，仍须审阅事实与限定条件。
+使用上述语义组件时，模型不用填写 recipe、relation、composition、坐标；在 design 中选择组件支持的 layout、必要的 focus、表达目标和视觉载体。canvas 则提交完整实际对象及区域内相对几何，见[原生画面来源](authored-pages.md)。--init 默认只列来源，draft 不可渲染；`--semantic-scaffold` 保留旧的语义起草方式。正式全稿要求逐页完成。最小关系片段只说明组件结构，完整设计见[契约示例](page-design.md)。程序拒绝未知字段、关系冲突、越页来源、空文字、缺失数值及无法兑现的设计。结构检查不能证明所有语义正确，仍须审阅事实与限定条件。
 
 汇聚后还有分支时，可用 diagram 保留完整拓扑，再用 layered-down / layered-right 选择阅读方向。可选 focus 指向要强调的节点序号，caption 用于原文对照或必要图注。同一句来源可以拆成多个节点，其数字在绑定该来源的节点标签/说明中合计保留，不要求每个节点重复全部数字，也不能仅藏在 caption 中。已接入原生节点、边界连接与穿越节点检查；当前不自动绕障，直线穿过其他节点时会报错，不能隐藏真实关系。见[可执行示例](../examples/composed-diagram/style.md)。物理空间示意和任意领域插画不自动等同为节点图。
 

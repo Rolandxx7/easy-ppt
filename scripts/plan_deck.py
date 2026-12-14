@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 from easy_ppt.contract import source_units
-from easy_ppt.planning import scaffold,PAYLOADS
+from easy_ppt.planning import scaffold,source_draft,PAYLOADS
 from easy_ppt.design_style import LANGUAGES,style_document
 from easy_ppt.visuals import icon_catalog
 from easy_ppt.page_design import LAYOUTS,VISUALS
@@ -15,13 +15,20 @@ from easy_ppt.document import read_input,write_input,style_config
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('content',nargs='?');p.add_argument('--init',metavar='OUTLINE');p.add_argument('--output')
+    p.add_argument('--semantic-scaffold',action='store_true',help='compatibility: prefill semantic content instead of a source-only design draft')
+    p.add_argument('--native-catalog',action='store_true',help='show native authoring primitives and Office shape names')
     p.add_argument('--no-cover',action='store_true');p.add_argument('--catalog',action='store_true')
     p.add_argument('--write-style',choices=list(LANGUAGES));p.add_argument('--pages')
     p.add_argument('--merge',metavar='CONTENT_JSON',help='将旧内容输入与其风格参数合入新的 style.md')
     args=p.parse_args(argv)
     try:
+        if args.native_catalog:
+            from pptx.enum.shapes import MSO_SHAPE
+            from easy_ppt.canvas import TYPES,ROLES
+            print(json.dumps({'types':sorted(TYPES),'text_roles':sorted(ROLES),'coordinates':'relative percentages in assigned frame','native_shapes':list(MSO_SHAPE.__members__),'authoring_guide':'references/authored-pages.md'},ensure_ascii=False,indent=2));return 0
         if args.catalog:
             print(json.dumps({'languages':{k:v[2] for k,v in LANGUAGES.items()},'content_types':list(PAYLOADS),
+                 'authoring':'Start with page job and visible evidence; canvas is a complete native page source, templates are optional helpers.',
                  'minimal_item':{'ref':1,'label':'短标签','detail':'保留必要事实和限定条件'},
                  'icons':sorted(icon_catalog()),
                  'regions':{'containers':['row','column'],'leaf':{'type':'component','component':'main'},'column_sizing':['weighted','content'],'fit':['strict','min-content'],'reference':'references/region-composition.md'},
@@ -56,10 +63,12 @@ def main(argv=None):
             outline=Path(args.init).resolve();out=Path(args.output).resolve()
             if out.exists():raise ValueError('不覆盖已有内容规格，请编辑原文件或使用新路径')
             import os
-            value=scaffold(os.path.relpath(outline,out.parent).replace('\\','/'),source_units(outline),not args.no_cover)
+            relative=os.path.relpath(outline,out.parent).replace('\\','/')
+            value=scaffold(relative,source_units(outline),not args.no_cover) if args.semantic_scaffold else source_draft(relative,source_units(outline))
             if out.suffix.lower() in ('.md','.markdown'):value['style']={'language':'editorial','density':'comfortable'}
             write_input(out,value)
-            print('已生成内容草案，逐页 design 为 pending。模型需判断关系、表达目标、具体构图与视觉载体，再预检和出样；不能把草案直接作为正式设计。\n'+str(out));return 0
+            message=('已生成兼容语义草案；关系和逐页设计仍需依据材料核对。' if args.semantic_scaffold else '已生成来源清单，未替模型选择 points 或其他排法。先完成逐页表达构思与实际画面，再替换 draft 并预检；来源清单不可渲染。')
+            print(message+'\n'+str(out));return 0
         if not args.content:p.error('需要 style.md 或 --init/--catalog/--merge')
         from build_deck import prepare
         _,_,theme,scenes,warnings=prepare(args.content,args.pages)

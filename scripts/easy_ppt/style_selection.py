@@ -14,6 +14,8 @@ def content_basis(raw, base):
     pages=[]
     for page in raw['pages']:
         value=copy.deepcopy({k:v for k,v in page.items() if k not in ('design','role','page_style')})
+        if 'canvas' in value:
+            value['canvas']={'semantic_objects':[{k:v for k,v in o.items() if k in ('id','ref','refs','text','data','rows','path','from','to','arrow')} for o in value['canvas']['objects'] if not o.get('decorative',False)]}
         if 'compose' in value:
             value['compose'].pop('regions',None)
             for component in value['compose']['components'].values():

@@ -68,6 +68,13 @@ def geometry_signature(el):
     return (el.tag,tuple(sorted(el.attrib.items())),tuple(geometry_signature(c) for c in el))
 
 
+def native_form(name):
+    aliases={'rect':'RECTANGLE','rounded':'ROUNDED_RECTANGLE','ellipse':'OVAL'}
+    key=aliases.get(name,str(name).upper().replace('-','_'))
+    if key not in MSO_SHAPE.__members__:raise ValueError('Unsupported native Office shape: '+str(name))
+    return MSO_SHAPE[key]
+
+
 def build(scenes, theme, output):
     prs=Presentation()
     prs.slide_width=emu(1280); prs.slide_height=emu(720)
@@ -85,9 +92,9 @@ def build(scenes, theme, output):
                     end=OxmlElement('a:tailEnd'); end.set('type','triangle')
                     shape.line._get_or_add_ln().append(end)
             elif kind in ('shape','vector'):
-                form={'rounded':MSO_SHAPE.ROUNDED_RECTANGLE,'rect':MSO_SHAPE.RECTANGLE,'ellipse':MSO_SHAPE.OVAL}.get(node.get('form'),MSO_SHAPE.RECTANGLE)
+                form=native_form(node.get('form','rect'))
                 shape=slide.shapes.add_shape(form,emu(x),emu(y),emu(w),emu(h))
-                if kind=='shape' and node.get('fill'):
+                if node.get('fill'):
                     shape.fill.solid();shape.fill.fore_color.rgb=RGBColor.from_string(node['fill'])
                 else:shape.fill.background()
                 color=node['color'] if kind=='vector' else node.get('line')

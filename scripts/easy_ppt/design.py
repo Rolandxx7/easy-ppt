@@ -8,10 +8,10 @@ from .contract import read_json
 from .design_style import LIBRARY
 from .visuals import shape,icon,tint
 
-KINDS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose')
+KINDS=('cover','claim','points','pairs','steps','cycle','alternatives','merge','routes','chart','table','evidence','metrics','timeline','diagram','compose','canvas')
 COMPOSITIONS={'auto-'+k: {'cover':'cover','claim':'statement','points':'parallel','pairs':'comparison','steps':'process',
  'cycle':'feedback','alternatives':'choice','merge':'merge','routes':'routes','chart':'chart','table':'table',
- 'evidence':'image_text','metrics':'parallel','timeline':'process','diagram':'diagram','compose':'composition'}[k] for k in KINDS}
+ 'evidence':'image_text','metrics':'parallel','timeline':'process','diagram':'diagram','compose':'composition','canvas':'canvas'}[k] for k in KINDS}
 
 
 def height(text,w,size):
@@ -348,6 +348,10 @@ def draw(s,page,title,lead,base):
     from .page_style import frame_area
     kind=page['composition'][5:]
     s.design_decision={'language':s.theme['design']['language'],'content':kind}
+    if kind=='canvas' and page['canvas']['frame']=='page':
+        from .canvas import draw_canvas
+        page['_canvas_area']=(0,0,1280,720)
+        s.design_decision['layout']=draw_canvas(s,page['canvas'],page['_canvas_area'],base);return
     furniture(s,kind)
     if kind=='cover':
         s.design_decision['layout']=cover(s,title,lead,page);return
@@ -363,7 +367,11 @@ def draw_body(s,page,area,base,title='',lead=''):
     if selected:s.design_decision['requested_layout']=selected
     x,y,w,h=area
     content=page.get('items',[])
-    if kind=='compose':
+    if kind=='canvas':
+        from .canvas import draw_canvas
+        page['_canvas_area']=area
+        s.design_decision['layout']=draw_canvas(s,page['canvas'],area,base)
+    elif kind=='compose':
         from .regions import draw_compose
         s.design_decision['layout']=draw_compose(s,page['compose'],area,base)
     elif kind=='evidence':

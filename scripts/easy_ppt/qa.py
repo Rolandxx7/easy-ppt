@@ -3,7 +3,7 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.enum.chart import XL_CHART_TYPE
-from .backend import emu, vector_geometry, geometry_signature
+from .backend import emu, vector_geometry, geometry_signature,native_form
 from .contract import digest
 
 
@@ -35,6 +35,7 @@ def inspect_pptx(pptx,scenes,theme):
             if str(slide.background.fill.fore_color.rgb)!=page_theme['background']: errors.append(pid+': 背景变化')
         except (AttributeError,TypeError): errors.append(pid+': 背景未显式指定')
         shapes={s.name:s for s in slide.shapes}
+        if [s.name for s in slide.shapes]!=[n['id'] for n in scene['nodes']]:errors.append(pid+': native drawing order changed')
         if len(shapes)!=len(slide.shapes) or set(shapes)!={n['id'] for n in scene['nodes']}: errors.append(pid+': 对象缺失、重复或额外对象')
         if scene.get('regions'):
             from .regions import region_issues
@@ -76,7 +77,8 @@ def inspect_pptx(pptx,scenes,theme):
                     geom=shape._element.find('.//'+qn('a:custGeom'))
                     if geom is None or geometry_signature(geom)!=geometry_signature(vector_geometry(node['paths'])):
                         errors.append(ident+': 原生图标路径变化')
-                fill=node.get('fill') if kind=='shape' else None
+                fill=node.get('fill')
+                if kind=='shape' and shape.auto_shape_type!=native_form(node.get('form','rect')):errors.append(ident+': native contour changed')
                 try:
                     if fill and str(shape.fill.fore_color.rgb)!=fill:errors.append(ident+': 图形填色变化')
                     if not fill and int(shape.fill.type)!=5:errors.append(ident+': 图形应无填充')

@@ -66,7 +66,7 @@ def choose_points(content,area,theme,measure,selected=None):
 
 def _body_nodes(nodes):
     return [n for n in nodes if n['kind'] in ('text','image','chart','table','vector') and
-            not any(t in n['id'] for t in ('.furniture.','.header-rule','.page-number')) and n['id'].split('.',1)[-1] not in ('title','lead')]
+            not n.get('decorative',False) and n.get('text_role') not in ('footer','kicker') and not any(t in n['id'] for t in ('.furniture.','.header-rule','.page-number')) and n['id'].split('.',1)[-1] not in ('title','lead')]
 
 
 def scene_risks(scene):
@@ -149,7 +149,8 @@ def actual_risks(pptx,scenes):
                 if kind=='text':
                     sizes=[r.font.size.pt/.75 for p in shape.text_frame.paragraphs for r in p.runs if r.font.size]
                     node.update(text=shape.text,size=max(sizes or [25]))
-                if shape.name in by_name and by_name[shape.name].get('component'):node['component']=by_name[shape.name]['component']
+                for key in ('component','text_role','decorative','overlay_on'):
+                    if shape.name in by_name and key in by_name[shape.name]:node[key]=by_name[shape.name][key]
                 page['nodes'].append(node)
         collect(slide.shapes);actual.append(page)
     return [r for s in actual for r in scene_risks(s)]+repetition_risks(actual)
@@ -163,5 +164,9 @@ def overlap_issues(nodes):
         ax,ay,aw,ah=a['box']
         for b in eligible[i+1:]:
             bx,by,bw,bh=b['box'];iw=min(ax+aw,bx+bw)-max(ax,bx);ih=min(ay+ah,by+bh)-max(ay,by)
+            foreground,back=(a,b) if a.get('overlay_on')==b['id'] else (b,a) if b.get('overlay_on')==a['id'] else (None,None)
+            if foreground:
+                fx,fy,fw,fh=foreground['box'];x,y,w,h=back['box']
+                if fx>=x-2 and fy>=y-2 and fx+fw<=x+w+2 and fy+fh<=y+h+2:continue
             if iw>3 and ih>3 and iw*ih>.03*min(aw*ah,bw*bh):issues.append('实际文字/图像/图表对象重叠：'+a['id']+' / '+b['id'])
     return issues

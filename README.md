@@ -33,8 +33,8 @@ npx skills add Rolandxx7/easy-ppt
 | 阶段 | 智能体帮你做什么 | 你需要做什么 |
 |---|---|---|
 | **① 打磨内容** | 了解用途、听众、讲述角度和页数，整合材料，在对话中给出完整逐页内容 | 阅读草稿，提出修改并确认 |
-| **② 确认全局风格** | 文稿确认后，用文字说明整套视觉方向的气质、配色、字体、图形语言与适配理由 | 集中确认整套风格，也可描述修改或提供参考 |
-| **③ 设计并交付** | 在已确认的全局风格下自主设计每页，生成、检查并修正 PPT | 打开成品，继续编辑或提出调整 |
+| **② 确认全局风格** | 文稿确认后，以文字推荐整套视觉方向，也可读取你喜欢的风格参考 | 选择或修改推荐方向，或上传喜欢的 PPT、PDF、图片及提供链接，确认全局风格 |
+| **③ 设计并交付** | 在已确认的全局风格下，按每页内容自主设计，生成、检查并修正 PPT | 打开成品，继续编辑或提出调整 |
 
 默认标题页计入总页数。每页按内容需要组织：可以是一句主张、一段流程、一组对比，也可以是图表或必要说明。文稿在对话中集中修改和确认，无需逐页填写表单。
 
@@ -86,7 +86,7 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 交互规范：[三阶段交互](references/interaction-flow.md)。
 
-开发状态与验证：[3.7.1 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
+开发状态与验证：[3.7.2 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

@@ -33,8 +33,8 @@ You do not need a finished manuscript, a design specification, or generation cod
 | Step | What the agent does | What you do |
 |---|---|---|
 | **1. Refine the content** | Clarifies the purpose, audience, perspective, and page count; combines your materials; drafts every slide in chat | Review, request changes, and approve |
-| **2. Confirm the global style** | After manuscript approval, describes deck-wide tone, palette, typography, graphic language, and tradeoffs in text | Confirm the global direction, request a change, or share a reference |
-| **3. Design and deliver** | Designs each page under the chosen visual language, then generates, checks, and repairs the deck | Open the result, edit it, or request adjustments |
+| **2. Confirm the global style** | After manuscript approval, recommends deck-wide directions in text or reads your preferred reference | Choose or adjust a direction, or share a PPT, PDF, image, or link; confirm the global style |
+| **3. Design and deliver** | Designs each page around its content under the chosen visual language, then generates, checks, and repairs the deck | Open the result, edit it, or request adjustments |
 
 The title slide counts toward the agreed total by default. Each page uses the structure its content needs: a statement, process, comparison, chart, or explanation. Review the manuscript together in chat rather than filling out a form for every slide.
 
@@ -103,4 +103,4 @@ This project uses the [MIT License](LICENSE). Resource and dependency licenses a
 
 Interaction rules: [three-stage interaction](references/interaction-flow.md).
 
-Implementation scope and validation: [3.7.1 status](references/optimization-status.md), [historical complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).
+Implementation scope and validation: [3.7.2 status](references/optimization-status.md), [historical complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).

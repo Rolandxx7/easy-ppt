@@ -5,7 +5,7 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.10.0"
+  version: "3.10.1"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 

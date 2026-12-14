@@ -1,17 +1,17 @@
 ---
 name: easy-ppt
-description: "从主题、材料或旧稿制作可编辑 PowerPoint：整理内容，按页面任务构思证据与画面，用真实样板确定方向，再生成、看图并修正整稿。适合产品介绍、工作汇报、项目复盘、面试述职和技术方案；已有明确改法时直接修改。"
+description: "从主题、材料或旧稿制作可编辑 PowerPoint：整理逐页文稿，用真实样板确认整套视觉风格，再按页面任务自主设计、生成和看图修正。适合产品介绍、工作汇报、项目复盘、面试述职和技术方案；已有明确改法时直接修改。"
 license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.6.0"
+  version: "3.6.1"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 
 # Easy PPT
 
-**原始材料 → 逐页表达构思 → 完整画面 → 可编辑 PPTX → 看实际页图修正。** 模型负责页面任务、证据、视觉表达和实际画面；共享引擎负责来源、测量、单位换算、原生生成与回读。重点是让读者看懂当前内容，不是把每条原稿装进一种栏目。
+**原始材料 → 逐页详细文稿 → 全局视觉风格确认 → 模型逐页设计 → 可编辑 PPTX → 看实际页图修正。** 用户确认整套视觉语言，模型在该约束内根据各页内容与表达目的自主完成单页设计；共享引擎负责来源、测量、单位换算、原生生成与回读。
 
 ## 从当前任务继续
 
@@ -21,9 +21,30 @@ metadata:
 
 用户未授权视觉代选时，以真实样板集中确认方向；文稿确认不等于视觉确认。已有明确方向、样板选择或视觉代选授权则直接继续。用户不填写技术字段，也不逐页审批。
 
-## 先构思表达，再选择实现
+## 用真实样板推荐并确认整套风格
 
-内容就绪后读[设计流程](references/design-process.md)与[审美基准](references/aesthetic-baseline.md)。读完整材料后，在同一份 style.md 中简要安排全稿：每页要完成什么、读者实际看见什么证据或对象、主要构图动作、哪些说明从属。关键或难表达的页，在内部比较不同表达再选；表格写完不代表画面已经成立。
+逐页详细文稿确认后，推荐能覆盖整套 PPT 的全局视觉方向，包括配色角色、字体与字阶、图形/图片语言、整体气质、密度和留白习惯。选真实代表页试设计并制作样板，让用户看见这套语言如何应用；样板用于确认全局风格，不要求全稿复制该页构图。代表页的试构思服务风格推荐，确认后再展开全稿单页设计。可编辑是共同交付能力，不能充当风格名称。配色和字体可参考[资源库](references/style-library.md)。
+
+未选方向时按[实际样板流程](references/executable-style.md)制作候选：同一正文、相同最终后端、实际可编辑 PPTX，随后真实渲染。只展示成立且不同的方向，不为了凑数只换色；已有明确方向或代选授权可以只做对应样板。先看实际效果，再展示图片、依据和取舍。
+
+出样前初始化 style.md 来源草案，只完成代表页的实际设计；其他页可以保持 draft。单页样板及全局风格确认不要求先设计完整稿，完整生成仍要求所有页面已完成。
+
+```bash
+python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
+```
+
+directions 可覆盖代表页 design、canvas、regions 与本页样式。收到真实视觉选择后记录实际依据；明确视觉代选授权也可记录。预览点击、文件存在和默认参数都不是用户选择。
+
+```bash
+python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "本轮实际视觉选择及上下文"
+# 明确代选授权：--style 主题/style.md --delegate --evidence "实际授权"
+```
+
+style.md 保存全局视觉选择记录和代表页样板锁。该锁核对代表页实现与渲染一致性，不把其构图扩展为其他页模板。全局风格内的单页设计和修正沿用既有授权；需要技术重出样时保留旧锁并如实记录实现更新，不把它写成新的用户风格选择。拟改变已确认的全局语言且未获授权时，再集中确认全局变更。
+
+## 在全局风格约束下自主设计每页
+
+全局风格已确认或已有明确视觉代选授权后，读[设计流程](references/design-process.md)与[审美基准](references/aesthetic-baseline.md)。在同一份 style.md 中简要安排全稿：每页要完成什么、读者实际看见什么证据或对象、主要构图动作、哪些说明从属。模型自主决定各页的视觉载体、构图、焦点、图文比例和空间组织，遵守已确认的全局语言与事实；关键或难表达的页，在内部比较不同表达再选。用户不逐页选择布局或审批设计。
 
 能展示实例时展示实例；图形承担关系，短标签定位对象，必要文字补充条件。没有真实关系不加箭头，没有真实数据不造图表。不要先按原稿条目数生成同级卡片，再补一句“突出重点”。主体、标题位置、字阶、阅读方向和密度应服务各页任务；全稿保持统一的字体、配色角色和图形语言。
 
@@ -37,25 +58,6 @@ python scripts/plan_deck.py --native-catalog
 ```
 
 命令里的 scripts/ 相对于本 Skill 目录，输入输出用明确路径。默认 init 只列来源，不预选 points；将 draft 替换成实际页面后才能生成。旧 JSON、旧组件和旧语义草案兼容；按需查[内容输入](references/content-input.md)、[逐页契约](references/page-design.md)和[原生运行时](references/native-runtime.md)。不在项目内复制生成器，不临时修改共享引擎或检查器来迎合成品。
-
-## 用真实画面确定风格
-
-先选本稿中值得看清的代表页，提出有实质差异的视觉方向。方案描述字体气质、图形语言、主次与密度；可编辑是共同交付能力，不能充当风格名称。配色和字体可参考[资源库](references/style-library.md)，内置 editorial/blueprint/signal 是实现起点，不是永久菜单。
-
-未选方向时按[实际样板流程](references/executable-style.md)制作候选：同一正文、相同最终后端、实际可编辑 PPTX，随后真实渲染。只展示成立且不同的方向，不为了凑数只换色；已有明确方向或代选授权可以只做对应样板。先看实际效果，再展示图片、依据和取舍。
-
-```bash
-python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
-```
-
-directions 可覆盖代表页 design、canvas、regions 与本页样式。收到真实视觉选择后记录实际依据；明确视觉代选授权也可记录。预览点击、文件存在和默认参数都不是用户选择。
-
-```bash
-python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "本轮实际视觉选择及上下文"
-# 明确代选授权：--style 主题/style.md --delegate --evidence "实际授权"
-```
-
-style.md 保存一条 style_selection 和选定样板锁。样板、成品与渲染环境同源；受影响画面或实现变化时，保留旧锁并按已有授权重新出样，不改旧锁来冒充一致。
 
 ## 生成整稿，查看后修正
 

@@ -24,7 +24,8 @@ def prepare(path, selection=None, value=None):
         from easy_ppt.planning import resolve_content
         from easy_ppt.design_style import load_style
         theme=load_style(spec.get('style',{'language':'editorial'}),path.parent)
-        spec=resolve_content(spec,units)
+        selected_ids={('P'+s.strip().lstrip('P')) for s in selection.split(',')} if selection else None
+        spec=resolve_content(spec,units,selected_ids=selected_ids)
     else:theme=load_theme(spec.get('theme','journal'))
     from easy_ppt.page_style import resolve_page_style
     spec['base_dir']=str(path.parent)

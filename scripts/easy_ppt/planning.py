@@ -62,7 +62,7 @@ def bind(raw,pid,units,extra=(),*,verify_numbers=True):
     return result
 
 
-def resolve_content(raw,units):
+def resolve_content(raw,units,selected_ids=None):
     if raw.get('version')!=3:raise ValueError('内容输入版本必须为3')
     if set(raw)-{'version','outline','style','pages','approved_sample','style_selection'}:raise ValueError('内容输入含未知字段；不需要 recipe/relation/composition')
     if not isinstance(raw.get('pages'),list) or not raw['pages']:raise ValueError('pages 须为非空数组')
@@ -70,7 +70,13 @@ def resolve_content(raw,units):
     if raw.get('approved_sample'):out['approved_sample']=raw['approved_sample']
     for page in raw['pages']:
         if not isinstance(page,dict) or not re.fullmatch(r'P[1-9]\d*',page.get('id','')):raise ValueError('内容页需要有效 id，例如 P1')
-        if 'draft' in page:raise ValueError(page['id']+': source-only draft is not a design; author a concrete page before rendering')
+        if 'draft' in page:
+            if selected_ids is not None and page['id'] not in selected_ids:
+                # Retain the full page inventory without designing unseen pages.
+                # Only an explicitly selected, authored page can be rendered.
+                out['pages'].append({'id':page['id'],'recipe':'statement','relation':'statement','items':[]})
+                continue
+            raise ValueError(page['id']+': source-only draft is not a design; author a concrete page before rendering')
         pid=page['id'];types=[key for key in PAYLOADS if key in page]
         if len(types)!=1:raise ValueError(pid+': 每页只选一种内容关系字段 '+', '.join(PAYLOADS))
         if set(page)-({'id','title','lead','protected','notes','return_label','feedback','design','role','page_style'}|set(PAYLOADS)):raise ValueError(pid+': 不认识的字段；内容写入关系字段，逐页设计写入 design')

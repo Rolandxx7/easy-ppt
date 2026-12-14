@@ -83,7 +83,7 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
 
-开发状态与验证：[3.6.0 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
+开发状态与验证：[3.6.1 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

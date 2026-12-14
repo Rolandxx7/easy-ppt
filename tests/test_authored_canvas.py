@@ -80,6 +80,38 @@ class AuthoredCanvasTest(unittest.TestCase):
         schema=read_json(ROOT/'schemas/content.schema.json');jsonschema.validate(self.raw,schema)
         with redirect_stdout(StringIO()):plan(['--init',str(self.root/'outline.md'),'--output',str(self.input)])
         jsonschema.validate(read_input(self.input),schema)
+    def pending_second_page(self):
+        with (self.root/'outline.md').open('a') as f:f.write('\n## P2 A second page\n42 samples retain their origin and limitations.\n')
+        raw=copy.deepcopy(self.raw)
+        raw['pages'].append({'id':'P2','draft':{'sources':[{'ref':'P2.title','text':'A second page'},{'ref':1,'text':'42 samples retain their origin and limitations.'}]},'design':{'status':'pending'}})
+        write_input(self.input,raw);return raw
+    def test_representative_can_render_before_other_pages_are_designed(self):
+        self.pending_second_page();spec,_,_,scenes,_=prepare(self.input,'P1')
+        self.assertEqual([p['id'] for p in spec['pages']],['P1','P2'])
+        self.assertEqual([s['id'] for s in scenes],['P1'])
+        with self.assertRaisesRegex(ValueError,'source-only draft'):prepare(self.input)
+        with self.assertRaisesRegex(ValueError,'source-only draft'):prepare(self.input,'P2')
+        with self.assertRaisesRegex(ValueError,'无效或重复'):prepare(self.input,'P3')
+    def test_global_choice_allows_a_different_page_design_without_reapproval(self):
+        self.pending_second_page();out=self.root/'global-sample'
+        def publish(folder,source,index,*_):write_json(folder/'sample-index.json',index);return 0
+        with redirect_stdout(StringIO()),redirect_stderr(StringIO()),patch('make_style_samples.publish',side_effect=publish):
+            self.assertEqual(samples([str(self.input),'--page','1','--languages','editorial','--output-dir',str(out)]),0)
+            self.assertEqual(confirm([str(self.input),'--index',str(out/'sample-index.json'),'--option','A','--evidence','Synthetic global-style choice for this fixture only.']),0)
+            self.assertEqual(generate([str(self.input),'--output',str(self.deck)]),2)
+        value=read_input(self.input);choice=copy.deepcopy(value['style_selection']);lock=(self.root/value['approved_sample']).read_bytes()
+        second=copy.deepcopy(value['pages'][0]);second['id']='P2';second['canvas']['objects'][1].update(ref='P2.title',text='A second page')
+        second['canvas']['objects'][2]['box'][0]=64;second['canvas']['objects'][3]['box']=[6,42,45,22]
+        second['design']['visual']['refs']=['P2.title',1];value['pages'][1]=second;write_input(self.input,value)
+        with redirect_stdout(StringIO()),redirect_stderr(StringIO()):self.assertEqual(generate([str(self.input),'--output',str(self.deck)]),0)
+        from check_deck import check
+        self.assertTrue(check(self.deck,require_full=True)['ok'])
+        self.assertEqual(read_input(self.input)['style_selection'],choice)
+        self.assertEqual((self.root/value['approved_sample']).read_bytes(),lock)
+        self.assertEqual(len(Presentation(self.deck).slides),2)
+        scenes=read_json(self.deck.with_suffix('.contract.json'))['scenes']
+        counts=[next(n for n in s['nodes'] if n['id'].endswith('.canvas.count'))['box'] for s in scenes]
+        self.assertNotEqual(counts[0],counts[1])
     def test_selected_authored_candidate_is_restored_with_same_scene(self):
         write_input(self.input,self.raw);proposal=copy.deepcopy(self.raw['pages'][0]['canvas']);proposal['objects'][2]['box'][0]=12
         directions=self.root/'directions.json';write_json(directions,{'directions':[{'name':'Measured fact','summary':'Change the physical position of the same fact','reason':'Author a page, keep semantic content','style':{'language':'editorial'},'canvas':proposal}]})

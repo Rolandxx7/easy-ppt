@@ -100,4 +100,4 @@ python tests/validate_review_pipeline.py --output /tmp/easy-ppt-review-validatio
 
 This project uses the [MIT License](LICENSE). Resource and dependency licenses are listed in [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-Implementation scope and validation: [3.6.0 status](references/optimization-status.md), [complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).
+Implementation scope and validation: [3.6.1 status](references/optimization-status.md), [complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).

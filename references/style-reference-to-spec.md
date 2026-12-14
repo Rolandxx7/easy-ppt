@@ -4,9 +4,15 @@ Use this procedure when the user provides an existing `style.md`, a reference PP
 slide screenshots, or asks to learn from named presentation examples. The goal is to
 turn recurring visual evidence into instructions another renderer can follow.
 
+Follow stage 2 of [interaction-flow.md](interaction-flow.md). The user chooses the
+deck-wide visual language once; the model owns individual page design under it.
+Representative samples demonstrate the language, rather than fixing every page's
+composition. Technical files and implementation checks add no approval stage.
+
 ## Elicit and iterate on style preference
 
-Start this stage only after the user has confirmed the detailed per-slide manuscript.
+Start this stage after the detailed manuscript is settled under the user's actual
+approval or explicit manuscript delegation.
 Call this “确定 PPT 的视觉风格” in user-facing conversation. The agent creates
 `style.md` from the discussion; never open by asking the user to upload or write
 one. If they voluntarily supply an existing specification, accept it as input.
@@ -18,19 +24,21 @@ For bundled visual references, read [style-library.md](style-library.md). It sup
 gallery utility. Use only a few candidates at a time. A source example is not a
 sample made with the user's approved copy. Custom references remain equally valid.
 
-### Required transition: offer choices before writing the full guide
+### Confirm the global visual language once
 
-Keep manuscript approval distinct from visual confirmation. An actual sample that
-fully shows a direction can be confirmed in one choice; do not ask twice. When the
-user has only chosen an abstract description, show its actual sample for approval
-unless already waived. Do not collapse these into a manuscript-stage “continue”.
+Present the proposed global visual systems, actual same-page samples when
+available, a recommendation, and ways to modify or provide references together.
+One clear choice confirms the global language. Do not require an abstract
+pre-selection followed by another approval of the same direction's actual sample.
 
-If no direction has been explicitly selected for this deck, the first response
-after manuscript approval should recommend usually three concrete, distinct visual directions from the full approved manuscript using [style-ranking.md](style-ranking.md) and invite a PPT/PDF/image/link reference or
-free-form description in the same message. Explain differences in expression,
-whitespace, density and overall feel, recommend one, then wait for a selection or
-explicit delegation. Do not generate the full `style.md` in that response. Do not
-ask an empty “what style?” question with no useful choices.
+If no direction has been explicitly selected for this deck, derive a small set of
+concrete global visual systems from the approved manuscript using
+[style-ranking.md](style-ranking.md). Create the internal provisional style.md
+and representative samples needed to make the choices visible. Show those samples
+with concise differences in typography, graphic language, color roles, whitespace,
+density, and overall feel, recommend one, and invite a reference or free-form
+change. Then wait for a clear choice or delegation. Provisional files are not
+user approval. Do not ask an empty “what style?” question.
 
 A use case, audience, profession, generic “make it look good”, supplied manuscript,
 or the Skill's own management-report reference does not establish a chosen style.
@@ -38,16 +46,17 @@ or the Skill's own management-report reference does not establish a chosen style
 Explicit preferences/references must be user-provided for the current deck; do not
 invent a selection by inferring it from the topic or reusing another project's style.
 
-If a user has already selected the current template or direction, skip redundant
-option selection and show the concrete interpretation/sample for approval. If they
-explicitly delegate visual choices (“风格你定”, “不用选风格，直接做”), use that scope
-without asking again. “推荐一下” requests recommendations, not automatic approval.
+If a user has already clearly selected the current template or direction, use that
+choice and check the implementation without another approval solely for a new
+sample or technical file. If they explicitly delegate visual choices (“风格你定”,
+“不用选风格，直接做”), use that scope without asking again. “推荐一下” requests
+recommendations, not automatic approval.
 A reference may still need clarification about which features to borrow; do not
 turn this into a long questionnaire.
 
 When the shown actual sample already expresses the visual proposal, the user's
 choice confirms it: reuse that sample without a second confirmation. If the later
-implementation must materially change the selected effect, show the concrete
+implementation must materially replace the agreed global visual language, show the concrete
 alternative and follow the user's existing authorization or obtain a new choice.
 For v3, record the actual visual reply/delegation with confirm_style.py before full
 generation. Candidate style.md files are provisional; their existence, default
@@ -67,8 +76,8 @@ A restrained direction normally begins with a coherent spacing scale and one mai
 
 ### Make the aesthetic decision visible
 
-This stage determines the presentation's aesthetic, not just its palette. The user
-chooses the intended visual expression; the model owns its technical implementation.
+This stage determines the deck-wide aesthetic. The user chooses its visual
+language; the model owns each page's visual design and technical implementation.
 Do not reduce a style choice to changing colors on the same layout, or treat selecting
 a preset name as approval of a concrete design.
 
@@ -165,34 +174,35 @@ quota or word-count ratio. Treat embedded chart/diagram labels as part of that
 visual structure, not twice as text and graphics. Do not add decorative images to
 hit a ratio, and do not force a text-only page or a data table into the same split.
 
-A confirmed graphics-led sample authorizes the demonstrated condensation and semantic transformation, not loss of information. Use short labels and meaningful editable structures rather than repeating paragraphs beside decorative icons. Follow [content-expression.md](content-expression.md): protect facts, values, units, qualifications and explicit verbatim requirements. Return to stage 1 only for changes to information, conclusions, argument order or page count; authorized expression edits need no new manuscript gate.
+A confirmed graphics-led sample authorizes the demonstrated condensation and semantic transformation, not loss of information. Use short labels and meaningful editable structures rather than repeating paragraphs beside decorative icons. Follow [content-expression.md](content-expression.md): protect facts, values, units, qualifications and explicit verbatim requirements. Handle substantive content changes within the user's actual modification authority; ask only for new unresolved decisions. Authorized expression edits need no new manuscript gate.
 
-Suggested opening structure: state the actual manuscript relationships and viewing context, name the three derived styles in confidence order, explain each visual character and how it expresses those relationships, identify the top recommendation, show the same-page samples, and invite chat selection or custom references. Do not reuse fixed candidate names or assert a ranking without a broader assessed pool.
+Suggested opening structure: briefly state the viewing context, show the same-page samples, name the derived global visual systems, explain their differences, recommend one, and invite a clear choice, modification, or reference. Use stable labels and do not require a numerical confidence ledger or a large candidate pool.
 
 - **They provide a current-task reference or explicit preference:** use it to build
-  a concrete proposal and sample; confirm that interpretation before finalizing
-  the guide, unless they have explicitly authorized proceeding without review.
+  a concrete proposal and sample. If adoption is unresolved, confirm the global
+  direction once; if already clearly selected or delegated, proceed under it.
 - **They have no preference:** offer a small set of distinct, topic-relevant visual
   directions in plain language. When useful, show real references or a preview using
   their manuscript, then ask which direction feels right. Do not force a fixed count
-  of options. Every time you present directions or previews, explicitly invite the
-  user to upload a template (PPT/PDF/image), share a link, or describe their desired
-  style in their own words in that same message or selection interface. These are
-  equally valid ways to proceed, even if references were invited earlier; do not
+  of options. Offer the option to provide a template (PPT/PDF/image), a link, or a
+  free-form description alongside the choices when meaningful alternatives remain
+  unresolved. These are
+  equally valid ways to proceed; do not
   require the user to pick a preset before accepting their own reference.
 - **They reject the proposal or preview:** ask what feels wrong and accept a free-form
   description or new text/image/PPT/PDF/link reference. Update the specification and
-  preview, then repeat until they approve `style.md`.
+  preview, then resolve the global direction in chat; do not ask them to approve a
+  technical file.
 
 Suggested wording alongside visual options: “这些方向仅供参考。你也可以上传喜欢的 PPT、PDF 或截图，发送参考链接，或者直接描述想要的感觉，例如简洁商务、深色科技、杂志排版；也可以说明想保留或避开的元素。我会据此调整，整理成视觉方案和样板给你确认。”
 
-The style gate is approval of a concrete visual plan, recorded by the agent in
-`style.md`. Present a readable summary of text/graphics balance, density, colors,
-type and components, with the viewable sample described above unless waived. The file may be
-linked for reference; users need not read Markdown or understand implementation
-fields to approve the visual plan. Record their approval against that specification.
-A verbal preference alone does not replace this review unless they explicitly
-authorize proceeding without visual review. Content approval is not such authorization.
+The user confirms the global visual language in ordinary conversation. Record the
+actual choice in style.md; the user need not read Markdown, choose component IDs,
+approve tokens, or confirm the specification again. A clear adoption instruction
+or delegation remains valid. Do not infer a choice from a file, preview click, or
+completed build. If samples cannot be rendered, disclose that condition, present
+understandable visual proposals, and honor the user's actual choice; later
+implementation checks do not automatically create a new user approval round.
 
 ## Route by input type
 
@@ -221,9 +231,10 @@ inspected and written down; do not describe them as script-extracted facts.
    body-region bounds, main-content scale/anchors, top/bottom whitespace distribution, peer spacing/alignment and exceptions; follow [layout-composition.md](layout-composition.md). Also note recurring layout patterns, chart conventions, icon style, line weight, and the
    use of imagery. Distinguish repeated rules from one-off decorations.
 4. **Translate observations into rules.** Write concise instructions that another
-   model can execute. Describe relationships (e.g. “large claim left, evidence chart
-   right, source at lower edge”) rather than vague labels such as “professional” or
-   “techy”. Map each slide in `outline.md` to a suitable layout family with information preserved under the approved expression policy.
+   model can execute. Describe transferable typography, color roles, graphic
+   conventions, and spacing instead of vague labels such as “professional” or
+   “techy”. The model applies that language to each slide with its own
+   content-specific composition, preserving information under the approved policy.
 5. **Mark evidence and uncertainty.** In `style.md`, tag each rule as measured,
    observed, inferred, or adapted. Cite the file/page or public URL. If references
    conflict, report the variants and choose a consistent system; do not average them
@@ -235,7 +246,9 @@ inspected and written down; do not describe them as script-extracted facts.
 7. **Make a representative preview.** Use an approved real slide's title, lead, and
    content to render one representative page (or a second page if the deck has a
    materially different layout). Compare it to the reference, revise `style.md`, and
-   ask the user to confirm the specification before generating the complete deck.
+   show it as part of the global choice if unresolved. If the global direction is
+   already chosen, use the existing authority and check fidelity without another
+   technical-specification approval.
 
 ## Persist components before generation
 

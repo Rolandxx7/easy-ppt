@@ -33,10 +33,12 @@ You do not need a finished manuscript, a design specification, or generation cod
 | Step | What the agent does | What you do |
 |---|---|---|
 | **1. Refine the content** | Clarifies the purpose, audience, perspective, and page count; combines your materials; drafts every slide in chat | Review, request changes, and approve |
-| **2. Choose the style** | Uses the same body slide to show actual samples with different compositions, graphics, spacing, and colors | Choose a direction, or share a template, image, link, or description |
-| **3. Generate the deck** | Builds from the selected sample, checks content and editable objects, and reviews actual renders when available | Open the PowerPoint, edit it, or request adjustments |
+| **2. Confirm the global style** | After manuscript approval, shows deck-wide visual systems on the same representative page, with samples, reasons, and a recommendation | Confirm the global direction, request a change, or share a reference |
+| **3. Design and deliver** | Designs each page under the chosen visual language, then generates, checks, and repairs the deck | Open the result, edit it, or request adjustments |
 
 The title slide counts toward the agreed total by default. Each page uses the structure its content needs: a statement, process, comparison, chart, or explanation. Review the manuscript together in chat rather than filling out a form for every slide.
+
+The usual two approval points are the complete manuscript and the deck-wide visual style. The sample demonstrates that language; the model chooses each page's composition. After selection it proceeds without page-by-page approval or another start confirmation. Existing approvals and explicit delegation remain valid.
 
 Already have a template or a chosen direction? Share it. You can also ask the agent to make the design decisions.
 
@@ -100,4 +102,6 @@ python tests/validate_review_pipeline.py --output /tmp/easy-ppt-review-validatio
 
 This project uses the [MIT License](LICENSE). Resource and dependency licenses are listed in [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-Implementation scope and validation: [3.6.1 status](references/optimization-status.md), [complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).
+Interaction rules: [three-stage interaction](references/interaction-flow.md).
+
+Implementation scope and validation: [3.6.2 status](references/optimization-status.md), [complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).

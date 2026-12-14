@@ -6,13 +6,18 @@ page-by-page manuscript**. The skill's job is to help elicit, organize, and writ
 manuscript. An existing PPT or user-written slide copy is optional input, not a
 prerequisite.
 
+Interaction order follows [interaction-flow.md](interaction-flow.md). This stage
+produces and confirms the complete manuscript in chat. Keep the user's review
+focused on content, logic, facts, and page order.
+
 ## Keep the interaction simple
 
 Assume the user knows their topic, not AI workflows or slide-writing methods.
 Call the deliverable “每页要放的文字” or “逐页内容草稿”. The agent owns outlining,
 narrative structure and file formats; do not ask the user to provide `outline.md`,
 a prompt, a narrative spine, or a finished manuscript. Accept rough notes and files.
-Explain the review fields once if useful: 标题是这一页讲什么，导语是一句话重点，正文是具体内容。
+Organize each page naturally. Titles, leads, lists, tables, and other forms are
+available when useful; do not require three fields or make the user fill a form.
 
 Use existing conversation and materials first. Keep questions short and grouped in
 one brief intake message; do not send a long questionnaire. The four checks below
@@ -78,9 +83,9 @@ invent a biography or results to fill the agreed page count.
    the draft directly in chat in a form suited to each page: a claim, process, comparison, evidence, or explanation. Titles and leads are optional; do not force three fields. Keep source notes and unresolved research in `materials.md`. Distinguish
    individual contributions from team results; metrics must have evidence.
 5. **Present the manuscript as chat text.** Follow [outline-review.md](outline-review.md).
-   Show the actual content and relationships for every page in order. Do not generate a
-   manuscript file or HTML review page, offer a download link instead of the text,
-   or ask the user to return a file. For a long deck, send ordered text batches
+   Show the actual content and relationships for every page in order. Internal
+   working files must not replace the chat manuscript or require the user to
+   download, edit, and return a file. For a long deck, send ordered text batches
    without requiring separate approval for every batch; make the full draft
    available before asking for overall confirmation.
 6. **Apply feedback and confirm once at the stage boundary.** The user reviews
@@ -90,14 +95,13 @@ invent a biography or results to fill the agreed page count.
    present the revised draft for one confirmation. If they explicitly approve
    those edits and authorize continuing, apply them and proceed to style without
    another redundant confirmation. Do not ask about metadata or file mechanics.
-   Approval applies to this manuscript only. Next, follow the required style-choice
-   transition in [style-reference-to-spec.md](style-reference-to-spec.md): offer
-   directions plus a template/description invitation if none has been chosen. Do
-   not interpret “内容可以，继续” as permission to choose a style automatically.
+   After the manuscript is settled, continue to stage 2 of
+   [interaction-flow.md](interaction-flow.md).
 
 ## Page block
 
-Use the canonical fields in [outline-template.md](outline-template.md):
+Use the flexible manuscript forms in [outline-template.md](outline-template.md).
+The following is one optional structure, not a required form for every page:
 
 ```markdown
 ## P<n>
@@ -107,12 +111,11 @@ Use the canonical fields in [outline-template.md](outline-template.md):
 <visible copy, values, labels, table rows, or chart annotations>
 ```
 
-For the default P1 title page, follow [outline-template.md](outline-template.md):
-topic as title, an appropriate subtitle/core proposition as lead, and only relevant
-known presenter/occasion/date information in the body. Retain the three labels;
-optional fields may be empty when not needed. Do not fabricate metadata or force
-body paragraphs onto the cover. Single content-slide, no-cover and preserved-page
-requests override the default. Keep layout guidance in `style.md`, not in these fields.
+For the default P1 title page, use the topic and a useful core proposition, with
+only relevant known presenter/occasion/date information. Omit unnecessary labels
+and empty fields. Do not fabricate metadata or force body paragraphs onto the
+cover. Single content-slide, no-cover and preserved-page requests override the
+default. Keep layout guidance out of the manuscript review.
 
 ## Completion check
 
@@ -122,11 +125,12 @@ requests override the default. Keep layout guidance in `style.md`, not in these 
 
 - Every source page in scope maps to exactly one outline page unless the user agreed
   to split or merge pages.
-- Title, lead, and body are distinct and all information to communicate is accounted for. The confirmed style later controls on-screen condensation and semantic graphics; keep the source snapshot unchanged.
+- Every page contains the actual information to communicate, including facts,
+  relationships, values, units, and qualifications; it is not an empty design outline.
 - Units and qualifications that should appear on the slide remain in `正文`.
 - Source tracking and uncertainty remain in working materials, not as manuscript
   review fields.
-- The user has reviewed and approved the complete manuscript in chat before visual
-  design begins. Only later, if a generation/checking tool needs a file, serialize
-  that approved text verbatim to an internal `outline.md` input; do not create or
-  deliver it as a stage-one review artifact.
+- The complete manuscript has been reviewed and approved in chat, or the user has
+  explicitly delegated manuscript decisions. Preserve the settled latest content
+  in internal working inputs when needed; do not use a file as the default review
+  interface or make the user manage it.

@@ -33,10 +33,12 @@ npx skills add Rolandxx7/easy-ppt
 | 阶段 | 智能体帮你做什么 | 你需要做什么 |
 |---|---|---|
 | **① 打磨内容** | 了解用途、听众、讲述角度和页数，整合材料，在对话中给出完整逐页内容 | 阅读草稿，提出修改并确认 |
-| **② 选择风格** | 用同一页正文制作不同方向的实际样板，展示构图、图文关系、留白和配色的区别 | 选择喜欢的方向，或提供模板、图片、链接和文字偏好 |
-| **③ 生成成品** | 按选定样板生成 PPT，检查内容、布局和可编辑对象，并在具备渲染能力时检查实际页面 | 打开 PPT，继续编辑或提出调整 |
+| **② 确认全局风格** | 文稿确认后，用同一代表页展示整套视觉方向，提供样板、说明与推荐 | 集中确认整套风格，也可描述修改或提供参考 |
+| **③ 设计并交付** | 在已确认的全局风格下自主设计每页，生成、检查并修正 PPT | 打开成品，继续编辑或提出调整 |
 
 默认标题页计入总页数。每页按内容需要组织：可以是一句主张、一段流程、一组对比，也可以是图表或必要说明。文稿在对话中集中修改和确认，无需逐页填写表单。
+
+通常只需集中确认完整文稿和全局风格。代表页用于看清风格效果，各页构图由模型自主完成；选定后直接制作，不逐页审批或追加启动确认。已有确认和明确授权沿用。
 
 如果你已有明确的模板、选定的方向，或希望智能体自行决定，也可以直接说明。
 
@@ -83,7 +85,9 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
 
-开发状态与验证：[3.6.1 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
+交互规范：[三阶段交互](references/interaction-flow.md)。
+
+开发状态与验证：[3.6.2 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

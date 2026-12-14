@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 import unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
-from easy_ppt.design_risks import choose_points,scene_risks,repetition_risks,composition_fingerprint
+from easy_ppt.design_risks import (choose_points,scene_risks,repetition_risks,composition_fingerprint,
+    carrier_pace_risks,carrier_mix,_body_nodes)
 from easy_ppt.design import need
 from easy_ppt.design_style import load_style
 from easy_ppt.layout import Scene
@@ -39,6 +40,49 @@ class DesignQualityTest(unittest.TestCase):
     def test_density_balance_and_flat_hierarchy_have_measurements(self):
         s=self.base();s['nodes']=[self.node('text'+str(i),'必要文字说明'*8,x=64,y=140+i*50,w=280,h=80) for i in range(6)];s['regions']=[{'component':'notes','path':'body/1','box':[64,140,300,500]}]
         codes={r['code'] for r in scene_risks(s)};self.assertTrue({'dense-region','uneven-space','flat-hierarchy'}<=codes)
+
+    def test_canvas_title_prefix_does_not_count_as_body_text(self):
+        s=self.base()
+        s['nodes']=[{'id':'P3.canvas.title','kind':'text','text':'页面标题','box':[64,140,900,60],'size':44},
+                    {'id':'P3.canvas.a','kind':'text','text':'正文说明','box':[64,300,300,80],'size':18}]
+        body=_body_nodes(s['nodes'])
+        self.assertEqual([n['id'] for n in body],['P3.canvas.a'])
+
+    def test_text_wall_is_reported_with_observable_ratio(self):
+        s=self.base();s['nodes']=[self.node('canvas.n'+str(i),'同级说明文字'+str(i),x=64+i*140,w=120,h=160) for i in range(5)]
+        risks=scene_risks(s);wall=[r for r in risks if r['code']=='text-wall']
+        self.assertEqual(len(wall),1);self.assertEqual(wall[0]['evidence']['text_ratio'],1.0)
+        self.assertEqual(wall[0]['severity'],'review')
+
+    def test_graphic_carrier_suppresses_text_wall_and_flat_hierarchy(self):
+        s=self.base();s['nodes']=[self.node('canvas.n'+str(i),'同级说明文字'+str(i),x=64+i*140,w=120,h=160) for i in range(6)]
+        s['nodes'].append({'id':'P1.canvas.chart','kind':'chart','box':[700,300,400,300]})
+        codes={r['code'] for r in scene_risks(s)}
+        self.assertNotIn('text-wall',codes);self.assertNotIn('flat-hierarchy',codes)
+
+    def test_display_anchor_suppresses_flat_hierarchy(self):
+        s=self.base();s['nodes']=[self.node('canvas.n'+str(i),'同级说明文字'+str(i),x=64+i*130,w=110,h=160,size=18) for i in range(6)]
+        s['nodes'].append(self.node('canvas.big','34',x=900,y=200,w=200,h=200,size=88))
+        self.assertNotIn('flat-hierarchy',{r['code'] for r in scene_risks(s)})
+
+    def test_flat_sequence_detects_text_walls_across_changed_headings(self):
+        scenes=[]
+        for i in range(3):
+            s=self.base();s['id']='P'+str(i+2)
+            s['nodes']=[{'id':s['id']+'.canvas.title','kind':'text','text':'不同标题'+str(i),'box':[64,140,900,60],'size':44-i},
+                        self.node('canvas.n0','说明甲',x=64,w=200,h=160,size=18),
+                        self.node('canvas.n1','说明乙',x=300,w=200,h=160,size=18),
+                        self.node('canvas.n2','说明丙',x=536,w=200,h=160,size=18),
+                        self.node('canvas.n3','说明丁',x=64,y=400,w=200,h=100,size=18)]
+            scenes.append(s)
+        self.assertTrue(any(r['code']=='flat-sequence' for r in repetition_risks(scenes)))
+        scenes[1]['nodes'].append({'id':'P3.canvas.chart','kind':'chart','box':[800,200,300,300]})
+        self.assertFalse(any(r['code']=='flat-sequence' for r in repetition_risks(scenes)))
+
+    def test_carrier_mix_reports_text_share(self):
+        s=self.base();s['nodes']=[self.node('canvas.n0','说明',w=200),{'id':'P1.canvas.chart','kind':'chart','box':[600,200,300,300]}]
+        mix=carrier_mix(s)
+        self.assertEqual((mix['text'],mix['graphic'],mix['total']),(1,1,2))
     def test_compose_fingerprint_distinguishes_tree_geometry_and_carriers(self):
         a=self.base();a['nodes']=[self.node('components.main.label','主图',x=64,w=650,component='main'),self.node('components.notes.label','说明',x=800,w=350)]
         b=copy.deepcopy(a);b['id']='P2';b['nodes'][0]['box'][0]=500;b['nodes'][1]['box'][0]=64

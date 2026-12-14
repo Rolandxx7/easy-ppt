@@ -64,9 +64,26 @@ def choose_points(content,area,theme,measure,selected=None):
                    'candidates':candidates}
 
 
+def _local_name(node_id):
+    """Trailing semantic name regardless of canvas/component id prefixes."""
+    return str(node_id).split('.')[-1]
+
+
 def _body_nodes(nodes):
-    return [n for n in nodes if n['kind'] in ('text','image','chart','table','vector') and
-            not n.get('decorative',False) and n.get('text_role') not in ('footer','kicker') and not any(t in n['id'] for t in ('.furniture.','.header-rule','.page-number')) and n['id'].split('.',1)[-1] not in ('title','lead')]
+    """Substantive carriers; structural text (title/lead/footer/kicker) excluded.
+
+    Canvas ids are ``P4.canvas.title``; a ``split('.', 1)`` tail keeps
+    ``canvas.title`` and wrongly retains the heading as body text. Always
+    compare the trailing segment so the same rule works for authored canvas,
+    region components and legacy ids.
+    """
+    def structural(node):
+        if node.get('text_role') in ('footer', 'kicker', 'cover', 'ending'): return True
+        if any(t in node['id'] for t in ('.furniture.', '.header-rule', '.page-number')): return True
+        return _local_name(node['id']) in ('title', 'lead', 'subtitle', 'page-number')
+    return [n for n in nodes if n['kind'] in ('text', 'image', 'chart', 'table', 'vector') and
+            not n.get('decorative', False) and not structural(n) and
+            _local_name(n['id']) not in ('kicker', 'footer')]
 
 
 def scene_risks(scene):
@@ -102,9 +119,26 @@ def scene_risks(scene):
         chars=sum(len(n['text']) for n in group);rw,rh=region['box'][2:]
         fill=sum(n['box'][2]*n['box'][3] for n in group)/max(1,rw*rh)
         if chars>=120 and fill>.68:add('dense-region','局部文字占用较高，核对投屏识读与留白',[n['id'] for n in group],{'region':region['path'],'characters':chars,'text_box_fraction':round(fill,3)})
-    if len(texts)>=6 and not any(n['kind'] in ('chart','image','table') for n in nodes) and not labels:
-        sizes=[n.get('size',25) for n in texts]
-        if max(sizes)<1.25*min(sizes):add('flat-hierarchy','较多文字使用相近尺度，核对是否需要明确焦点',[n['id'] for n in texts])
+    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector')]
+    sizes=sorted(n.get('size',25) for n in texts)
+    median=sizes[len(sizes)//2] if sizes else 25
+    # A display anchor must clearly lead the typical body size. Comparing to
+    # the smallest body size let an ordinary subheading count as an anchor.
+    anchor=any(n.get('size',25)>=1.8*median for n in texts)
+    if len(texts)>=6 and not graphic and not labels and not anchor:
+        spread=max(sizes)/max(1e-6,min(sizes))
+        if spread<1.6:
+            add('flat-hierarchy','同级正文文字尺度接近且缺少图形或焦点锚点，核对主次与表达载体',[n['id'] for n in texts],
+                {'body_text_count':len(texts),'size_spread':round(spread,3),'median_size':round(median,2)})
+    # Text-wall: many body text carriers but no graphic carrier on a content
+    # page. Pure text can be the right choice; this is a review cue, not a
+    # failure, and cover/ending pages are excluded by their scene role.
+    role=str(scene.get('role') or '')
+    if len(texts)>=4 and len(nodes)>=4 and not graphic and not labels and role not in ('cover','ending'):
+        text_ratio=len(texts)/len(nodes)
+        if text_ratio>=0.8:
+            add('text-wall','正文几乎全部由文字对象承载，核对是否有真实关系/数据适合用图形承担',[n['id'] for n in texts],
+                {'body_text_carriers':len(texts),'body_carriers':len(nodes),'text_ratio':round(text_ratio,3),'graphic_carriers':0})
     return risks
 
 
@@ -131,6 +165,40 @@ def repetition_risks(scenes):
         group=scenes[i:i+3]
         if composition_fingerprint(group[0])==composition_fingerprint(group[1])==composition_fingerprint(group[2]):
             out.append({'page':group[0]['id'],'code':'repeated-composition','severity':'review','message':group[0]['id']+'–'+group[-1]['id']+' 连续相同构图，核对页间功能与节奏','objects':[],'evidence':{'pages':[s['id'] for s in group]}})
+    out+=carrier_pace_risks(scenes)
+    return out
+
+
+def carrier_mix(scene):
+    """Share of substantive carriers that are plain text; review signal only."""
+    nodes=_body_nodes(scene['nodes'])
+    if not nodes: return None
+    text=[n for n in nodes if n['kind']=='text']
+    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector')]
+    return {'page':scene['id'],'total':len(nodes),'text':len(text),'graphic':len(graphic),
+            'text_ratio':round(len(text)/len(nodes),3)}
+
+
+def carrier_pace_risks(scenes):
+    """Three consecutive content pages dominated by text carriers.
+
+    composition_fingerprint misses this when headings, numbering or card
+    counts change; those edits keep pages visually equivalent while producing
+    different geometry fingerprints. This compares carrier mix, not aesthetics.
+    """
+    mixes=[carrier_mix(s) for s in scenes]
+    out=[]
+    for i in range(len(scenes)-2):
+        group=[m for m in mixes[i:i+3] if m and m['total']>=4]
+        if len(group)<3: continue
+        roles=[str(s.get('role') or '') for s in scenes[i:i+3]]
+        if any(r in ('cover','ending') for r in roles): continue
+        if all(m['text_ratio']>=.8 and m['graphic']==0 for m in group):
+            out.append({'page':group[0]['page'],'code':'flat-sequence',
+                        'severity':'review',
+                        'message':group[0]['page']+'–'+group[-1]['page']+' 连续正文页均由文字承载且无图形对象，核对全稿节奏与表达载体',
+                        'objects':[],'evidence':{'pages':[m['page'] for m in group],
+                        'text_ratios':[m['text_ratio'] for m in group]}})
     return out
 
 

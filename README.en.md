@@ -103,4 +103,4 @@ This project uses the [MIT License](LICENSE). Resource and dependency licenses a
 
 Interaction rules: [three-stage interaction](references/interaction-flow.md).
 
-Implementation scope and validation: [3.7.0 status](references/optimization-status.md), [historical complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).
+Implementation scope and validation: [3.7.1 status](references/optimization-status.md), [historical complete-deck comparison](references/design-workflow-benchmark.md), [quality review and isolated execution](references/quality-review.md).

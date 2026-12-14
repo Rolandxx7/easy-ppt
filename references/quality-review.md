@@ -82,7 +82,7 @@ python scripts/review_gate.py produce --store /独立验收目录/本轮 --proje
 python /独立验收目录/本轮/runtime/scripts/review_gate.py verify --store /独立验收目录/本轮 --project 项目 --source style.md --pptx deck.pptx
 ```
 
-验收与评估调用 seal 后的 runtime/scripts/review_gate.py，使本轮规则随冻结版本保留。普通正式生成仍须沿用真实视觉选择/授权与样板锁。seal 不会替用户确认风格。`--sample` 标记技术预览，不能获得成品审美通过。`--no-render` 可排查机械问题，但不能满足最终视觉验收。
+验收与评估调用 seal 后的 runtime/scripts/review_gate.py，使本轮规则随冻结版本保留。普通正式生成仍须沿用真实视觉选择或授权；已有样板锁的项目继续核对该锁，文字确认路径无需样板锁。seal 不会替用户确认风格。`--sample` 标记技术预览，不能获得成品审美通过。`--no-render` 可排查机械问题，但不能满足最终视觉验收。
 
 macOS 隔离进程及实际 LibreOffice 渲染已在维护验证中运行；Linux bubblewrap 启动参数有自动测试，仍需在目标 Linux 的用户命名空间权限与字体环境中验证。Windows 可使用原有宿主生成/回读，但此隔离入口需要受支持的控制端，未实现 Windows OS 隔离后端。
 

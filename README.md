@@ -86,7 +86,7 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 交互规范：[三阶段交互](references/interaction-flow.md)。
 
-开发状态与验证：[3.7.0 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
+开发状态与验证：[3.7.1 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

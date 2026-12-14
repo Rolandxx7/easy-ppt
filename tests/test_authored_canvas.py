@@ -29,9 +29,24 @@ class AuthoredCanvasTest(unittest.TestCase):
         self.assertFalse(inspect_pptx(self.deck,scenes,theme));self.assertFalse(inspect_design(self.deck,spec,['P1'],source_units(outline))['errors'])
         return spec,theme,scenes
     def test_full_page_source_owns_frame_and_real_geometry(self):
-        _,_,scenes=self.actual();self.assertEqual(len(scenes[0]['nodes']),4);self.assertFalse(any('.furniture.' in n['id'] for n in scenes[0]['nodes']))
+        _,_,scenes=self.actual();self.assertEqual(len(scenes[0]['nodes']),4+sum('.furniture.' in n['id'] for n in scenes[0]['nodes']))
         old=copy.deepcopy(scenes[0]['nodes']);raw=copy.deepcopy(self.raw);raw['pages'][0]['canvas']['objects'][2]['box'][0]=12
         _,_,scenes=self.actual(raw);self.assertNotEqual(old,scenes[0]['nodes'])
+    def test_full_page_source_gets_footer_unless_opted_out_or_cover(self):
+        # Authored content pages used to skip furniture(), losing the page number every
+        # component page has. Now it is drawn behind authored objects and can be declined.
+        _,_,scenes=self.actual();self.assertTrue(any(n['id'].endswith('.furniture.page') for n in scenes[0]['nodes']))
+        raw=copy.deepcopy(self.raw);raw['pages'][0]['design']['footer']=False
+        _,_,scenes=self.actual(raw);self.assertFalse(any('.furniture.' in n['id'] for n in scenes[0]['nodes']))
+        raw=copy.deepcopy(self.raw);raw['pages'][0]['role']='cover'
+        _,_,scenes=self.actual(raw);self.assertFalse(any('.furniture.' in n['id'] for n in scenes[0]['nodes']))
+        raw=copy.deepcopy(self.raw);raw['pages'][0]['design']['footer']='no'
+        with self.assertRaisesRegex(ValueError,'design.footer'):self.compile(raw)
+    def test_authored_content_may_not_overlap_the_automatic_footer(self):
+        raw=copy.deepcopy(self.raw);raw['pages'][0]['canvas']['objects'].append({'id':'note','type':'text','ref':1,'text':'42','role':'caption','box':[40,94,53,5]})
+        # Caught while compiling, before any file is written.
+        with self.assertRaisesRegex(ValueError,'automatic footer'):self.compile(raw)
+        raw['pages'][0]['design']['footer']=False;self.actual(raw)
     def test_actual_movement_or_native_contour_substitution_is_detected(self):
         raw=copy.deepcopy(self.raw);raw['pages'][0]['canvas']['objects'].append({'id':'move','type':'shape','box':[72,75,15,12],'form':'chevron','fill':'accent','decorative':True})
         spec,theme,scenes=self.actual(raw);prs=Presentation(self.deck);shape=next(s for s in prs.slides[0].shapes if s.name.endswith('.move'));shape.left+=emu(30);prs.save(self.deck)

@@ -87,7 +87,14 @@ def _body_nodes(nodes):
 
 
 def scene_risks(scene):
-    nodes=_body_nodes(scene['nodes']);texts=[n for n in nodes if n['kind']=='text' and n.get('text')];risks=[]
+    # Node boxes wired by semantic connectors are diagram carriers, not decoration; without
+    # this a native relationship diagram reads as a text wall because only its labels are text.
+    # Canvas edges record targets without the page prefix, so match on the trailing id.
+    wired={e[k] for e in scene.get('edges') or [] for k in ('from','to')}
+    boxes=[n for n in scene['nodes'] if n['kind']=='shape' and not n.get('decorative',False) and
+           any(n['id']==w or n['id'].endswith('.'+w) for w in wired)]
+    nodes=_body_nodes(scene['nodes'])+boxes
+    texts=[n for n in nodes if n['kind']=='text' and n.get('text')];risks=[]
     def add(code,message,objects=(),evidence=None):
         risks.append({'page':scene['id'],'code':code,'severity':'review','message':message,'objects':list(objects),'evidence':evidence or {}})
     for node in [n for n in scene['nodes'] if n['kind']=='text' and '.furniture.' not in n['id']]:
@@ -119,7 +126,7 @@ def scene_risks(scene):
         chars=sum(len(n['text']) for n in group);rw,rh=region['box'][2:]
         fill=sum(n['box'][2]*n['box'][3] for n in group)/max(1,rw*rh)
         if chars>=120 and fill>.68:add('dense-region','局部文字占用较高，核对投屏识读与留白',[n['id'] for n in group],{'region':region['path'],'characters':chars,'text_box_fraction':round(fill,3)})
-    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector')]
+    graphic=[n for n in nodes if n['kind'] in ('chart','image','table','vector')]+boxes
     sizes=sorted(n.get('size',25) for n in texts)
     median=sizes[len(sizes)//2] if sizes else 25
     # A display anchor must clearly lead the typical body size. Comparing to

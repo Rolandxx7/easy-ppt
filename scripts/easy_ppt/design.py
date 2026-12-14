@@ -351,6 +351,12 @@ def draw(s,page,title,lead,base):
     if kind=='canvas' and page['canvas']['frame']=='page':
         from .canvas import draw_canvas
         page['_canvas_area']=(0,0,1280,720)
+        # An authored full page used to return before furniture(), so every model-designed
+        # content page lost the page number/footer that component pages get. Draw it first so it
+        # sits behind authored objects. Cover/section/ending pages never take it (component
+        # covers paint over theirs); a content page may opt out with design.footer=false.
+        design=page.get('design') if isinstance(page.get('design'),dict) else {}
+        if design.get('footer',True) and page.get('role','content') not in ('cover','section','ending'):furniture(s,kind)
         s.design_decision['layout']=draw_canvas(s,page['canvas'],page['_canvas_area'],base);return
     furniture(s,kind)
     if kind=='cover':

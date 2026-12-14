@@ -4,7 +4,7 @@
 
 ## 基本结构
 
-在 style.md 的 easy-ppt-page 执行块内写 `canvas`，design 使用 `layout:authored` 和 `visual.kind:authored`。`frame:page` 是完整页面，不再自动加页标题、导语和页脚；这些对象由画面来源实际定义。`frame:body` 可复用已有页标题和页脚，坐标相对正文区域。
+在 style.md 的 easy-ppt-page 执行块内写 `canvas`，design 使用 `layout:authored` 和 `visual.kind:authored`。`frame:page` 是完整页面：页标题、导语由画面来源定义；内容页的页脚与页码由引擎自动生成（封面、章节、结尾页不生成，design 写 `"footer": false` 可关闭），因此作者对象不要进入底部约 40px 的页脚带，否则编译时报出具体对象。`frame:body` 可复用已有页标题和页脚，坐标相对正文区域。
 
 所有 box 是所在区域的百分比 `[x,y,width,height]`，取值0–100。它们不是1280×720绝对像素；引擎换算坐标。字号和线宽仍用 CSS px，文字放不下时准确报错，不删字、不缩字。
 

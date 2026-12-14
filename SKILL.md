@@ -5,7 +5,7 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.8.0"
+  version: "3.9.0"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 
@@ -50,11 +50,13 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 
 能展示实例时展示实例；图形承担关系，短标签定位对象，必要文字补充条件。没有真实关系不加箭头，没有真实数据不造图表。不要先按原稿条目数生成同级卡片，再补一句“突出重点”。主体、标题位置、字阶、阅读方向和密度应服务各页任务；全稿保持统一的字体、配色角色和图形语言。
 
+克制不等于空。每页同时核对[画面结构清单](references/design-process.md#让画面有结构可观察的丰富度)：内容页有页脚与页码（`frame:page` 自动生成），有眉标或页眉线建立节奏；需要分组或比较时用带轮廓的容器，而不是让文字悬空；强调色以实色块落在每页唯一的重点上；数字与西文可用第二款字体；封面与结尾可用满版深底与正文页形成明暗节奏。去掉某个框后信息仍清楚时再去掉它，不要反过来把所有结构都预先省掉。
+
 新页默认从完整画面构建。读[原生画面来源](references/authored-pages.md)，用 canvas 定义实际可见的文字、轮廓、图形、命令、注释、素材和原生图表；模型可以改变完整画面的安排，共享后端仍统一生成与检查。已有关系图、图表或其他组件适合当前表达时可直接复用；混合安排查[区域组合](references/region-composition.md)。组件目录是能力索引，不是先验的整页菜单。
 
 设计只维护一份 **style.md**：全局视觉参数、逐页内容来源、构思依据和实际画面都在其中；已确认内容留在 outline.md。[单一文档](references/design-document.md)说明执行块格式。普通 Markdown 描述不能替代实际对象；改 message/basis 本身不会改变画面。
 
-需要把「用图形、版式一致、突出重点」从说明变成可核对的决策时，按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif，并用 `build_deck.py --strict` / `check_deck.py --strict` 在写文件前阻断未落实的页。默认流程保持不强制。
+把「用图形、版式一致、突出重点」从说明变成会被核对的决策：按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif，交付时用 `build_deck.py --strict` / `check_deck.py --strict` 在写文件前阻断未落实的页。小图标、文字卡片背景不算图形载体；连续三页同构图、对象字号低于本稿字阶 85% 同样阻断。试制单页或明确只要草稿时可去掉 `--strict`，此时这些项只作提示。
 
 ```bash
 python scripts/plan_deck.py --native-catalog
@@ -65,9 +67,9 @@ python scripts/plan_deck.py --native-catalog
 ## 生成整稿，查看后修正
 
 ```bash
-python scripts/build_deck.py 主题/style.md --preflight
-python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx
-python scripts/check_deck.py 主题/演示标题.pptx --require-full --report 主题/check-report.json
+python scripts/build_deck.py 主题/style.md --preflight --strict
+python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx --strict
+python scripts/check_deck.py 主题/演示标题.pptx --require-full --strict --report 主题/check-report.json
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 ```
 

@@ -204,4 +204,13 @@ def canvas_issues(page,nodes):
             if a<x-2 or b<y-2 or a+c>x+w+2 or b+d>y+h+2:issues.append(ident+': actual picture exceeds its authored box')
         elif any(abs(a-b)>3 for a,b in zip(expected,node['box'])):issues.append(ident+': actual geometry differs from authored page source')
         if typ=='text' and 'text' in node and node['text']!=item['text']:issues.append(ident+': authored text changed')
+    # Full-page canvases now receive the shared footer/page number. Authored content must stay
+    # clear of it instead of silently overlapping; decorative backgrounds are allowed underneath.
+    furniture=[n for n in nodes if any(k in n['id'] for k in ('.furniture.page','.furniture.footer-rule'))]
+    if furniture:
+        top=min(n['box'][1] for n in furniture)
+        for item in canvas['objects']:
+            if item['type'] in ('line','connector') or item.get('decorative') or item['id'] not in boxes:continue
+            x,y,w,h=boxes[item['id']]
+            if y+h>top+2 and y<720:issues.append(pid+'.canvas.'+item['id']+': authored object overlaps the automatic footer; keep content above y=%d or set design.footer=false'%round(top))
     return issues

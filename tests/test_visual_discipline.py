@@ -108,6 +108,84 @@ class VisualDisciplineTests(unittest.TestCase):
         self.assertEqual(page_role({'design': {'role': 'cover'}}), 'cover')
         self.assertEqual(page_role({}), 'content')
 
+    # --- loopholes observed in a real deck: icon+text lists and card panels passed as graphic ---
+
+    def icon_list(self, pid='P1'):
+        nodes = [title()]
+        for i in range(4):
+            nodes.append({'id': pid + '.canvas.i%d' % i, 'kind': 'vector', 'box': [410, 180 + i * 108, 64, 43]})
+            nodes.append({'id': pid + '.canvas.x%d' % i, 'kind': 'text', 'text': '要点说明%d' % i,
+                          'box': [512, 173 + i * 100, 691, 79], 'size': 20})
+        return nodes
+
+    def test_bullet_sized_icons_are_not_graphic_carriers(self):
+        mix = carrier_mix(self.icon_list())
+        self.assertEqual(mix['graphic'], 0)
+        self.assertEqual(len(mix['below_scale']), 4)
+        codes = {i['code'] for i in scene_discipline(content_page(nodes=self.icon_list()))}
+        self.assertIn('carrier-text-default', codes)
+        self.assertIn('carrier-unfulfilled', {i['code'] for i in scene_discipline(content_page(nodes=self.icon_list(), design={'carrier': 'graphic'}))})
+
+    def test_large_vector_still_counts_as_carrier(self):
+        nodes = [title(), {'id': 'P1.canvas.figure', 'kind': 'vector', 'box': [64, 180, 520, 300]},
+                 {'id': 'P1.canvas.x', 'kind': 'text', 'text': '说明', 'box': [640, 200, 500, 200], 'size': 20}]
+        self.assertGreaterEqual(carrier_mix(nodes)['graphic'], 1)
+
+    def test_text_hosting_panels_without_connectors_are_containers(self):
+        nodes = [title()]
+        for i in range(3):
+            nodes.append({'id': 'P1.canvas.card%d' % i, 'kind': 'shape', 'box': [64 + i * 388, 190, 360, 220], 'fill': 'panel'})
+            nodes.append({'id': 'P1.canvas.t%d' % i, 'kind': 'text', 'text': '卡片文字%d' % i, 'box': [84 + i * 388, 210, 320, 180], 'size': 20})
+        self.assertEqual(carrier_mix(nodes)['graphic'], 0)
+        codes = {i['code'] for i in scene_discipline(content_page(nodes=nodes))}
+        self.assertIn('carrier-text-default', codes)
+
+    def test_repeated_composition_blocks_unless_justified(self):
+        def page(pid, extra=None):
+            design = dict({'message': 'x', 'layout': 'authored', 'visual': {'kind': 'authored'}}, **(extra or {}))
+            nodes = [dict(n, id=n['id'].replace('P1', pid)) for n in self.icon_list(pid)]
+            return content_page(pid, nodes, design)
+        pages = [page('P%d' % i) for i in (1, 2, 3)]
+        self.assertTrue(any(e['code'] == 'composition-repeated' for e in deck_discipline(pages, strict=True)))
+        justified = [page('P%d' % i, {'repeat_basis': '三个连续阶段确属可比'} if i == 2 else None) for i in (1, 2, 3)]
+        self.assertFalse(any(e['code'] == 'composition-repeated' for e in deck_discipline(justified, strict=True)))
+        varied = [page('P1'), page('P2'), content_page('P3', [title()])]
+        self.assertFalse(any(e['code'] == 'composition-repeated' for e in deck_discipline(varied, strict=True)))
+
+    def test_type_below_deck_scale_is_blocked_but_structural_text_exempt(self):
+        style = {'page_role': 'content', 'title_px': 40, 'body_px': 22, 'label_px': 26}
+        nodes = [title(),
+                 {'id': 'P1.canvas.big', 'kind': 'text', 'text': '34', 'text_role': 'display', 'box': [64, 200, 300, 120], 'size': 96},
+                 {'id': 'P1.canvas.body', 'kind': 'text', 'text': '说明', 'box': [400, 200, 500, 60], 'size': 18},
+                 {'id': 'P1.canvas.small', 'kind': 'text', 'text': '说明', 'box': [400, 280, 500, 60], 'size': 20},
+                 {'id': 'P1.furniture.page', 'kind': 'text', 'text': 'P1', 'box': [1128, 688, 88, 28], 'size': 16},
+                 {'id': 'P1.canvas.note', 'kind': 'text', 'text': '注', 'text_role': 'caption', 'box': [400, 360, 500, 40], 'size': 14}]
+        def scene():
+            s = content_page(nodes=nodes); s['page_style'] = style; return s
+        issues = [i for i in scene_discipline(scene()) if i['code'] == 'type-undersized']
+        self.assertEqual([i['evidence']['size'] for i in issues], [18])
+        nodes[2]['size'] = 19  # 19 >= 0.85*22
+        self.assertFalse([i for i in scene_discipline(scene()) if i['code'] == 'type-undersized'])
+
+    def test_engine_footer_satisfies_the_page_number_contract(self):
+        nodes = [title(), {'id': 'P1.furniture.page', 'kind': 'text', 'text': 'P1', 'box': [1128, 688, 88, 28], 'size': 16}]
+        codes = {i['code'] for i in scene_discipline(content_page(nodes=nodes))}
+        self.assertNotIn('motif-page-number-missing', codes)
+        self.assertNotIn('motif-band-drift', codes)
+
+    def test_review_cues_do_not_call_a_wired_diagram_a_text_wall(self):
+        from easy_ppt.design_risks import scene_risks
+        nodes = [title()]
+        for i in range(3):
+            nodes.append({'id': 'P1.canvas.src%d' % i, 'kind': 'shape', 'box': [64 + i * 300, 180, 240, 80]})
+            nodes.append({'id': 'P1.canvas.lbl%d' % i, 'kind': 'text', 'text': '渠道需求', 'box': [64 + i * 300, 200, 240, 40], 'size': 26})
+        nodes.append({'id': 'P1.canvas.e0', 'kind': 'line', 'box': [304, 220, 60, 0], 'arrow': True})
+        scene = content_page(nodes=nodes)
+        scene['edges'] = [{'from': 'canvas.src0', 'to': 'canvas.src1', 'object': 'P1.canvas.e0'}]
+        codes = {r['code'] for r in scene_risks(scene)}
+        self.assertNotIn('text-wall', codes)
+        self.assertNotIn('flat-hierarchy', codes)
+
 
 if __name__ == '__main__':
     unittest.main()

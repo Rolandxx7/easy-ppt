@@ -37,11 +37,14 @@ def main(argv=None):
                  'page_design':{'message':'本页要让观众理解的内容','layout':'focus-left','focus':1,
                                 'visual':{'kind':'text','basis':'重点与必要说明，以文字表达，不添加无依据关系'},
                                 'carrier':'graphic','anchor':'<画面中承担视觉重心的对象 id>'},
-                 'visual_discipline':{'status':'opt-in via --strict',
-                                'carrier':'正文页声明 graphic 时须有真实 path/icon/chart/table/image 或原生节点图；否则声明 text 并写明 basis',
+                 'visual_discipline':{'status':'delivery default via --strict',
+                                'carrier':'正文页声明 graphic 时须有达到正文尺度的真实 path/icon/chart/table/image 或原生节点图（低于正文带 2% 的小图标、只承载文字的卡片背景不算）；否则声明 text 并写明 basis',
                                 'anchor':'每页声明并落一个 display 级对象（真实数值/关键词/主图）；编号标签不计入',
-                                'motif':'style 可声明 motif（origin/bands/type_scale/page_number/header_rule），全稿复用统一网格',
-                                'strict_gate':'build_deck.py / check_deck.py 加 --strict 后以上为写文件前的硬阻断'},
+                                'motif':'style 可声明 motif（origin/bands/type_scale/page_number/header_rule），全稿复用统一网格；frame:page 内容页自动带页脚与页码',
+                                'type_floor':'对象 size 不低于本稿该角色字阶的 85%',
+                                'repeat_basis':'连续三页构图相同时阻断；内容确属可比时在任一页 design.repeat_basis 写明依据',
+                                'footer':'design.footer=false 可关闭内容页自动页脚',
+                                'strict_gate':'build_deck.py / check_deck.py 加 --strict 后以上为写文件前的硬阻断；交付默认开启，试制单页可去掉'},
                  'icon_rule':'模型按语义显式填写 icon；省略表示不用，程序不按关键词补选。同组同级条目全部指定或全部省略。',
                  'rule':'模型选真实关系及逐页 design；程序执行指定构图并计算坐标，放不下时报错。正式交付要求每页完整 design。points 不表示先后。'},ensure_ascii=False,indent=2));return 0
         if args.write_style:

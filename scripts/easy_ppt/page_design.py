@@ -29,13 +29,17 @@ def page_kind(page):
 def normalize_design(value,page,units):
     pid=page['id'];kind=page_kind(page)
     if value=={'status':'pending'}:return copy.deepcopy(value)
-    allowed={'message','layout','focus','visual','carrier','anchor'}
+    allowed={'message','layout','focus','visual','carrier','anchor','footer','repeat_basis'}
     if not isinstance(value,dict) or set(value)-allowed:
         raise ValueError(pid+': design 仅接受 '+'/'.join(sorted(allowed))+'；用 --catalog 查看可执行构图')
     if 'carrier' in value and value['carrier'] not in ('graphic','text'):
         raise ValueError(pid+': design.carrier 仅接受 graphic/text；声明本页由图形还是文字承担表达')
     if 'anchor' in value and not (isinstance(value['anchor'],str) and value['anchor'].strip()):
         raise ValueError(pid+': design.anchor 须为画面中承担视觉重心的对象 id')
+    if 'footer' in value and type(value['footer']) is not bool:
+        raise ValueError(pid+': design.footer 须为布尔值；内容页默认自动带页脚与页码')
+    if 'repeat_basis' in value and not (isinstance(value['repeat_basis'],str) and value['repeat_basis'].strip()):
+        raise ValueError(pid+': design.repeat_basis 须说明本页为何与前一页共用相同构图')
     if not isinstance(value.get('message'),str) or not value['message'].strip():
         raise ValueError(pid+': design.message 需要说明本页要传达什么')
     layout=value.get('layout')

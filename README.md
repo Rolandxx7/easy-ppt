@@ -2,7 +2,7 @@
 
 **把想法整理成内容，把内容设计成演示。**
 
-先打磨逐页内容，再用真实样板选定风格，最后生成可编辑的 PowerPoint。
+先打磨逐页内容，再用文字描述选定全局风格，由模型逐页设计并生成可编辑的 PowerPoint。
 
 作者：[dipdip](https://github.com/Rolandxx7) · [English](README.en.md) · [MIT License](LICENSE)
 
@@ -33,19 +33,19 @@ npx skills add Rolandxx7/easy-ppt
 | 阶段 | 智能体帮你做什么 | 你需要做什么 |
 |---|---|---|
 | **① 打磨内容** | 了解用途、听众、讲述角度和页数，整合材料，在对话中给出完整逐页内容 | 阅读草稿，提出修改并确认 |
-| **② 确认全局风格** | 文稿确认后，用同一代表页展示整套视觉方向，提供样板、说明与推荐 | 集中确认整套风格，也可描述修改或提供参考 |
+| **② 确认全局风格** | 文稿确认后，用文字说明整套视觉方向的气质、配色、字体、图形语言与适配理由 | 集中确认整套风格，也可描述修改或提供参考 |
 | **③ 设计并交付** | 在已确认的全局风格下自主设计每页，生成、检查并修正 PPT | 打开成品，继续编辑或提出调整 |
 
 默认标题页计入总页数。每页按内容需要组织：可以是一句主张、一段流程、一组对比，也可以是图表或必要说明。文稿在对话中集中修改和确认，无需逐页填写表单。
 
-通常只需集中确认完整文稿和全局风格。代表页用于看清风格效果，各页构图由模型自主完成；选定后直接制作，不逐页审批或追加启动确认。已有确认和明确授权沿用。
+通常只需集中确认完整文稿和文字全局风格。默认不生成三套可视化样板，各页构图由模型自主完成；选定后直接制作，不逐页审批或追加启动确认。已有确认和明确授权沿用。只有你明确想看样板时才增加可视化，成品实际渲染检查继续保留。
 
 如果你已有明确的模板、选定的方向，或希望智能体自行决定，也可以直接说明。
 
 ## 让信息更容易被看懂
 
 - **从零开始，也能接着做。** 支持从主题起步、整合多份材料、重做旧稿，或修改已有页面。
-- **先看真实内容的效果。** 风格候选使用同一页已确认内容制作，选定后沿用同一生成实现，减少样板与成品之间的偏差。
+- **先选整套语言，再设计每页。** 全局风格用文字说清楚；模型据各页任务自主组织画面，最后检查真实成品。
 - **让图形承担表达。** 根据内容中的真实关系使用流程、对比、汇聚、反馈、指标和图表，搭配必要的短标签与解释。
 - **保留信息的准确性。** 提炼文字时保留事实、数值、单位和限定条件；没有依据的关系与数据不添加。
 - **交付后还能改。** 核心文字、图形、表格和图表使用可编辑对象；照片与插画等素材保留为图片。
@@ -54,12 +54,12 @@ npx skills add Rolandxx7/easy-ppt
 
 产品介绍、工作汇报、项目复盘、面试与述职、技术方案，以及需要把零散资料整理成清晰演示的场景。
 
-你可以上传喜欢的 PPT、PDF、截图或图片，也可以直接说“更简洁”“图形多一点”“适合正式汇报”。智能体会结合内容和工具能力提出方案；特殊效果和复杂版式以实际样板为准。
+你可以上传喜欢的 PPT、PDF、截图或图片，也可以直接说“更简洁”“图形多一点”“适合正式汇报”。智能体会结合内容和工具能力提出方案；特殊效果和复杂版式以最终成品的实际验证为准；可视化样板按需提供。
 
 ## 你会拿到什么
 
 - 按演示主题命名的可编辑 `.pptx` 文件。
-- 风格选择时可查看的正文样板。
+- 已选全局风格的文字说明与设计来源。
 - 具备渲染能力时的实际页面预览，以及检查结果和必要的使用说明。
 
 如果当前环境不能渲染 PPT，仍会说明文件的检查情况和未验证项。最终字体与排版以实际打开环境为准。
@@ -76,18 +76,17 @@ npx skills add Rolandxx7/easy-ppt
 ```bash
 python scripts/plan_deck.py --init 主题/outline.md --output 主题/style.md
 python scripts/plan_deck.py --native-catalog
-python scripts/make_style_samples.py 主题/style.md --page 4 --directions 主题/directions.json --output-dir 主题/candidates
-python scripts/confirm_style.py 主题/style.md --index 主题/candidates/sample-index.json --option B --evidence "实际视觉选择回复"
+python scripts/confirm_style.py 主题/style.md --text --name "本次已选方案" --description "实际已选的整套视觉语言" --evidence "实际全局风格选择回复及上下文"
 python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx
 python scripts/check_deck.py 主题/演示标题.pptx --require-full
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 ```
 
-制作前需核对逐页内容和信息关系；生成时引用实际选定的风格与样板。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [风格与样板](references/executable-style.md)。
+制作前核对逐页内容和信息关系；确认文字全局风格后，模型再完成逐页实际设计。可视化样板工具保留为用户按需启用的能力。详细用法见 [Skill 入口](SKILL.md)、[内容输入](references/content-input.md)、[调用示例](references/model-playbook.md) 和 [全局风格记录](references/executable-style.md)。
 
 交互规范：[三阶段交互](references/interaction-flow.md)。
 
-开发状态与验证：[3.6.2 范围与验证](references/optimization-status.md) · [同材料完整生成对照](references/design-workflow-benchmark.md)。
+开发状态与验证：[3.7.0 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 

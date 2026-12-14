@@ -71,4 +71,4 @@ def load_style(value,base):
 def style_document(language):
     import json
     if language not in LANGUAGES:raise ValueError('未知视觉语言')
-    return '# 本次视觉方案\n\n'+LANGUAGES[language][2]+'。依据本稿选用，标题和导语按需；图形对应实际关系，不能为布局改事实。\n\n```easy-ppt-style\n'+json.dumps({'language':language,'density':'comfortable'},ensure_ascii=False,indent=2)+'\n```\n\n此 JSON 块是唯一执行参数；上方文字解释方向。具体参考、样板与用户实际选择由智能体补充。\n'
+    return '# 本次视觉方案\n\n'+LANGUAGES[language][2]+'。依据本稿选用，标题和导语按需；图形对应实际关系，不能为布局改事实。\n\n```easy-ppt-style\n'+json.dumps({'language':language,'density':'comfortable'},ensure_ascii=False,indent=2)+'\n```\n\n此 JSON 块是唯一执行参数；上方文字解释方向。具体参考、文字全局方案与实际选择由智能体补充；样板仅在用户明确要求时制作。\n'

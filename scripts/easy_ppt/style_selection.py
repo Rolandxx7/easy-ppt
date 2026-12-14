@@ -30,15 +30,20 @@ def validate_selection(raw, theme, base):
         return  # Existing version-2 projects retain their original contract.
     choice = raw.get('style_selection')
     if not isinstance(choice, dict) or choice.get('status') != 'confirmed':
-        raise ValueError('风格尚未确认：先展示样板并等待用户选择；仅确认文稿不能生成全稿。明确视觉代选授权可用 confirm_style.py --delegate 记录。')
-    if choice.get('scope') != 'visual-style' or choice.get('method') not in ('user-choice', 'user-reference', 'delegated'):
+        raise ValueError('风格尚未确认：先确认整套 PPT 的文字全局风格方案；仅确认文稿不能生成全稿。用 confirm_style.py --text 记录实际选择，明确代选授权可加 --delegate。')
+    if choice.get('scope') != 'visual-style' or choice.get('method') not in ('text-choice', 'user-choice', 'user-reference', 'delegated'):
         raise ValueError('确认记录必须针对视觉风格；文稿确认、预览点击和默认参数不是风格确认')
     if not isinstance(choice.get('evidence'), str) or not choice['evidence'].strip():
         raise ValueError('缺少用户实际风格选择或明确视觉代选授权的依据')
     if choice.get('theme_sha256') != digest(theme):
-        raise ValueError('风格参数已变化：保留原选择，按实际修改要求重新出样板并确认；不能沿用旧确认')
+        raise ValueError('风格参数已变化：核对原全局方案与实际授权并更新记录，不能沿用过期参数确认；只有改变已选整体风格且未获授权时才重新询问用户')
     sample = raw.get('approved_sample')
-    if choice['method'] != 'delegated' and not sample:
+    if choice['method'] == 'text-choice':
+        if any(not isinstance(choice.get(key),str) or not choice[key].strip() for key in ('name','description')):
+            raise ValueError('文字全局风格选择需要方案名称与实际描述')
+        if sample or any(key in choice for key in ('sample_lock_sha256','preview_renderer','preview_page','index_sha256')):
+            raise ValueError('文字全局风格选择不绑定代表页样板或预览；旧样板文件可保留，当前输入须解除样板绑定')
+    if choice['method'] in ('user-choice','user-reference') and not sample:
         raise ValueError('用户选择须绑定实际选中的样板，不能把试做完成当成确认')
     if sample:
         path = Path(base) / sample

@@ -9,13 +9,14 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pptx import Presentation
 from pptx.util import Pt
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from easy_ppt.contract import read_json,write_json,digest,source_units
-from easy_ppt.planning import scaffold
+from easy_ppt.planning import scaffold,source_draft
 from easy_ppt.design_style import style_document,load_style
 from build_deck import main as build_main
 from check_deck import check
@@ -128,6 +129,83 @@ class StyleSelectionTest(unittest.TestCase):
                                         '--evidence','Synthetic prior visual authorization: 风格你定，不用再选。'])
         self.assertEqual(code,0,msg)
         code,msg=self.call(build_main,[self.content,'--output',self.output]);self.assertEqual(code,0,msg)
+        self.assertTrue(check(self.output,require_full=True)['ok'])
+
+    def text_choice(self,*extra):
+        return self.call(confirm_main,[self.content,'--text','--name','Warm editorial system',
+                                     '--description','Warm neutral background, dark sans-serif text, restrained orange emphasis, editable semantic graphics, varied page compositions.',
+                                     '--evidence','Synthetic global-style test choice only; not a real user reply.',*extra])
+
+    def test_text_global_choice_precedes_page_design_and_needs_no_sample(self):
+        value=source_draft('outline.md',source_units(self.outline));write_json(self.content,value)
+        with patch('build_deck.prepare',side_effect=AssertionError('Global text approval must not compile pages')):
+            code,msg=self.text_choice()
+        self.assertEqual(code,0,msg)
+        current=read_json(self.content);choice=current['style_selection']
+        self.assertEqual(choice['method'],'text-choice');self.assertIn('description',choice)
+        self.assertEqual(current['pages'],value['pages'])
+        self.assertNotIn('approved_sample',current)
+        for key in ('sample_lock_sha256','preview_renderer','preview_page','index_sha256'):self.assertNotIn(key,choice)
+        self.assertFalse(list(self.root.glob('*.pptx')))
+        self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],2)
+        import jsonschema
+        jsonschema.validate(current,read_json(ROOT/'schemas/content.schema.json'))
+
+    def test_text_global_choice_allows_full_native_build_and_page_recomposition(self):
+        code,msg=self.text_choice();self.assertEqual(code,0,msg)
+        value=read_json(self.content);choice=copy.deepcopy(value['style_selection'])
+        value['pages'][0]['design']['layout']='cover-center'
+        value['pages'][1]['design']['layout']='horizontal';write_json(self.content,value)
+        self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],0)
+        self.assertTrue(check(self.output,require_full=True)['ok'])
+        self.assertEqual(len(Presentation(self.output).slides),2)
+        value['pages'][1]['design']['layout']='vertical';write_json(self.content,value)
+        self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],0)
+        self.assertTrue(check(self.output,require_full=True)['ok'])
+        self.assertEqual(read_json(self.content)['style_selection'],choice)
+
+    def test_explicit_text_choice_releases_old_sample_binding_without_deleting_it(self):
+        _,lock=self.choose();old_lock=lock.read_bytes();pages=copy.deepcopy(read_json(self.content)['pages'])
+        code,msg=self.text_choice();self.assertEqual(code,0,msg)
+        value=read_json(self.content)
+        self.assertEqual(value['pages'],pages);self.assertNotIn('approved_sample',value)
+        self.assertEqual(lock.read_bytes(),old_lock)
+        value['pages'][1]['design']['layout']='horizontal';write_json(self.content,value)
+        self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],0)
+        self.assertTrue(check(self.output,require_full=True)['ok'])
+
+    def test_text_choice_requires_concrete_description_and_rejects_sample_flags(self):
+        before=self.content.read_bytes()
+        cases=[['--evidence','Fixture'],['--name','Only a name','--evidence','Fixture'],
+               ['--name','Name','--description','Description','--evidence','Fixture','--option','A'],
+               ['--name','Name','--description','Description','--evidence','Fixture','--sample','unused.lock.json']]
+        for args in cases:
+            with self.subTest(args=args):
+                self.assertEqual(self.call(confirm_main,[self.content,'--text',*args])[0],2)
+                self.assertEqual(self.content.read_bytes(),before)
+
+    def test_text_choice_still_rejects_expired_global_style_and_false_sample_metadata(self):
+        self.assertEqual(self.text_choice()[0],0);original=read_json(self.content)
+        import jsonschema
+        schema=read_json(ROOT/'schemas/content.schema.json')
+        for defect in ('theme','description','sample','preview','scope'):
+            value=copy.deepcopy(original)
+            if defect=='theme':value['style']['density']='dense'
+            elif defect=='description':value['style_selection'].pop('description')
+            elif defect=='sample':value['approved_sample']='old.lock.json'
+            elif defect=='preview':value['style_selection']['preview_page']={'number':1,'pixels':'a'*64}
+            else:value['style_selection']['scope']='manuscript'
+            write_json(self.content,value)
+            with self.subTest(defect=defect):
+                self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],2)
+                if defect!='theme':
+                    with self.assertRaises(jsonschema.ValidationError):jsonschema.validate(value,schema)
+
+    def test_text_visual_delegation_records_actual_delegation_without_sample(self):
+        code,msg=self.text_choice('--delegate');self.assertEqual(code,0,msg)
+        value=read_json(self.content);self.assertEqual(value['style_selection']['method'],'delegated')
+        self.assertIn('description',value['style_selection']);self.assertNotIn('approved_sample',value)
+        self.assertEqual(self.call(build_main,[self.content,'--output',self.output])[0],0)
         self.assertTrue(check(self.output,require_full=True)['ok'])
 
     def test_style_changes_or_removed_sample_cannot_reuse_old_confirmation(self):

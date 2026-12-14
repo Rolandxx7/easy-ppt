@@ -5440,6 +5440,7 @@
             },
             "method": {
               "enum": [
+                "text-choice",
                 "user-choice",
                 "user-reference",
                 "delegated"
@@ -5509,6 +5510,10 @@
             "option": {
               "type": "string",
               "pattern": "^[A-C]$"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
@@ -5536,11 +5541,81 @@
                   "sample_lock_sha256"
                 ]
               }
+            },
+            {
+              "if": {
+                "properties": {
+                  "method": {
+                    "const": "text-choice"
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              },
+              "then": {
+                "required": [
+                  "name",
+                  "description"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "sample_lock_sha256"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "preview_page"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "preview_renderer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "index_sha256"
+                      ]
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
       ]
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "style_selection": {
+            "properties": {
+              "method": {
+                "const": "text-choice"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          }
+        },
+        "required": [
+          "style_selection"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "approved_sample"
+          ]
+        }
+      }
+    }
+  ]
 }

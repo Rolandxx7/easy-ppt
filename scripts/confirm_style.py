@@ -18,8 +18,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('content')
     group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument('--text', action='store_true', help='record the selected global text proposal using the current style; no sample or page design required')
     group.add_argument('--index', help='sample-index.json for the current shown options')
     group.add_argument('--style', help='explicit style.md for a reference sample or delegated choice')
+    p.add_argument('--name', help='selected global proposal name; required with --text')
+    p.add_argument('--description', help='actual selected deck-wide visual description; required with --text')
     p.add_argument('--option', help='actual chosen letter from the displayed index')
     p.add_argument('--sample', help='sample lock for a custom reference-based direction')
     p.add_argument('--preview-context', help='render-context.json for a custom reference sample')
@@ -38,9 +41,19 @@ def main(argv=None):
         name = None
         renderer = None
         preview_page = None
+        if (args.name is not None or args.description is not None) and not args.text:
+            raise ValueError('--name/--description 与 --text 配合使用')
         if args.preview_context and (args.index or not args.sample):
             raise ValueError('--preview-context 与自定义 --sample 配合使用')
-        if args.index:
+        if args.text:
+            if args.option or args.sample or args.preview_context:
+                raise ValueError('--text 只确认全局文字方案，不接受字母索引、样板或预览绑定')
+            if any(not isinstance(v,str) or not v.strip() for v in (args.name,args.description)):
+                raise ValueError('--text 需要 --name 和 --description，不能只确认一个默认主题名')
+            name=args.name.strip()
+            value.setdefault('style',{'language':'editorial'})
+            value.pop('approved_sample',None)
+        elif args.index:
             if not args.option or args.sample:
                 raise ValueError('--index 需要实际 --option，不与 --sample 同用')
             index_path = Path(args.index).resolve()
@@ -120,8 +133,9 @@ def main(argv=None):
                         preview_page = {'number':int(lock['page'][1:]), 'pixels':receipt['pixels']['1']}
 
         choice = {'status': 'confirmed', 'scope': 'visual-style',
-                  'method': 'delegated' if args.delegate else 'user-choice' if args.index else 'user-reference',
+                  'method': 'delegated' if args.delegate else 'text-choice' if args.text else 'user-choice' if args.index else 'user-reference',
                   'evidence': args.evidence.strip(), 'theme_sha256': digest(theme)}
+        if args.text: choice['description']=args.description.strip()
         if renderer: choice['preview_renderer'] = renderer
         if preview_page: choice['preview_page'] = preview_page
         if name: choice['name'] = name
@@ -131,7 +145,7 @@ def main(argv=None):
         value['style_selection'] = choice
         validate_selection(value, theme, path.parent)
         write_input(path, value)
-        print('已记录实际视觉选择；可生成全稿。记录不能代替模型核对真实用户回复。')
+        print('已记录整套 PPT 的全局风格选择；逐页设计由模型完成。记录不能代替模型核对真实用户回复。')
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print('ERROR:', exc, file=sys.stderr)

@@ -28,6 +28,7 @@ def main(argv=None):
             print(json.dumps({'types':sorted(TYPES),'text_roles':sorted(ROLES),'coordinates':'relative percentages in assigned frame','native_shapes':list(MSO_SHAPE.__members__),'authoring_guide':'references/authored-pages.md'},ensure_ascii=False,indent=2));return 0
         if args.catalog:
             print(json.dumps({'languages':{k:v[2] for k,v in LANGUAGES.items()},'content_types':list(PAYLOADS),
+                 'global_style':{'default':'text description confirmed with confirm_style.py --text','languages':'implementation seeds, not fixed user-facing choices','samples':'optional, only when explicitly requested'},
                  'authoring':'Start with page job and visible evidence; canvas is a complete native page source, templates are optional helpers.',
                  'minimal_item':{'ref':1,'label':'短标签','detail':'保留必要事实和限定条件'},
                  'icons':sorted(icon_catalog()),
@@ -67,7 +68,7 @@ def main(argv=None):
             value=scaffold(relative,source_units(outline),not args.no_cover) if args.semantic_scaffold else source_draft(relative,source_units(outline))
             if out.suffix.lower() in ('.md','.markdown'):value['style']={'language':'editorial','density':'comfortable'}
             write_input(out,value)
-            message=('已生成兼容语义草案；关系和逐页设计仍需依据材料核对。' if args.semantic_scaffold else '已生成来源清单，未替模型选择 points 或其他排法。先完成逐页表达构思与实际画面，再替换 draft 并预检；来源清单不可渲染。')
+            message=('已生成兼容语义草案；关系和逐页设计仍需依据材料核对。' if args.semantic_scaffold else '已生成来源清单，未预选页面排法。文字全局方案选定后用 confirm_style.py --text 记录，再完成逐页实际设计并替换 draft；来源清单不可渲染。')
             print(message+'\n'+str(out));return 0
         if not args.content:p.error('需要 style.md 或 --init/--catalog/--merge')
         from build_deck import prepare

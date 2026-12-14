@@ -64,7 +64,7 @@ def _fence(kind, value):
 def render_document(raw, base, introduction=None):
     metadata = {k: v for k, v in raw.items() if k not in ('style', 'pages')}
     style = style_config(raw.get('style', {'language': 'editorial', 'density': 'comfortable'}), base)
-    parts = [introduction or '# 本稿设计规范\n\n结合文稿制定全局视觉语言和逐页表达；实际样板与成品共同核对这份规范。',
+    parts = [introduction or '# 本稿设计规范\n\n记录实际确认的全局文字方案；模型据此自主逐页设计，并用最终 PPTX 的实际渲染核对。',
              '## 项目绑定\n\n' + _fence('easy-ppt-deck', metadata),
              '## 全局视觉参数\n\n' + _fence('easy-ppt-style', style)]
     for page in raw['pages']:

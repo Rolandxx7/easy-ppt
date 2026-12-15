@@ -86,11 +86,11 @@ python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 
 交互规范：[三阶段交互](references/interaction-flow.md)。
 
-开发状态与验证：[3.10.2 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
+开发状态与验证：[3.10.3 范围与验证](references/optimization-status.md) · [历史同材料完整生成对照](references/design-workflow-benchmark.md)。
 
 质量优化：[构图比较、风险报告与隔离验收](references/quality-review.md)。
 
-视觉纪律：[把载体、锚点与母题从说明变成写文件前的硬约束](references/visual-discipline.md)（`build_deck.py` / `check_deck.py` 默认开启，`--no-strict` 显式关闭；门禁状态写入 contract 与 PPTX，含配图安排、说明文字字阶与空轮廓检查）。
+视觉纪律：[把载体、锚点与母题从说明变成写文件前的硬约束](references/visual-discipline.md)（`build_deck.py` / `check_deck.py` 默认开启，`--no-strict` 显式关闭；门禁状态写入 contract 与 PPTX，含配图安排、图片来源、说明文字字阶与空轮廓检查）。
 
 区域组合：[接口](references/region-composition.md) · [单一 style.md 示例](examples/nested-regions/style.md)。
 

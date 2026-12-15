@@ -391,7 +391,8 @@ def draw_body(s,page,area,base,title='',lead=''):
         if selected=='image-right':weights.reverse()
         areas=split_regions(area,2,weights=weights,gap=32)
         picture,copy=(areas[1],areas[0]) if selected=='image-right' else areas
-        s.add('image','evidence',*picture,path=str((base/page['image']['path']).resolve()))
+        node=s.add('image','evidence',*picture,path=str((base/page['image']['path']).resolve()))
+        if page['image'].get('origin'):node['origin']=page['image']['origin']
         tx,ty,tw,th=copy
         for i,item in enumerate(content):
             hh=need(s,item,tw)

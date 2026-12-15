@@ -5,7 +5,7 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.10.2"
+  version: "3.10.3"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 
@@ -54,7 +54,7 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 
 每个容器和每张卡片里都要有内容。只放了名称的面板在画面上就是空卡片，检查器也不把它算作图形载体；并列的要点要在文稿里写清说明，页面才有东西可放。
 
-配图由宿主负责，引擎不找图。保存已确认文稿时把每页的 `配图：` 行原样写入 outline.md；全稿不配图时在首页之前写一行 `配图：无（原因）`。出稿前对每一行配图说明，用当前可用的生图或图片检索能力取得与全局风格一致的插画或照片（或使用用户提供的素材），保存到主题的 `style-assets/`，在 canvas 里用 `image` 对象引用。生成图里不要出现文字；真实人物、产品和数据截图不能用虚构图片代替。当前没有可用的生图或检索能力时如实说明，把原因写进 `配图：无（原因）`，改用原生图形承担，不中断生成。
+配图由宿主负责，引擎不找图。保存已确认文稿时把每页的 `配图：` 行原样写入 outline.md；全稿不配图时在首页之前写一行 `配图：无（原因）`。出稿前对每一行配图说明按固定顺序取图：**① 用户已有素材（产品截图、Logo、用户给的图）→ ② 当前宿主的生图能力 → ③ 图片检索 → ④ 原生图形**。前一步不可用或不合适才进入下一步；宿主没有生图不等于可以不配图，先用检索。检索只用许可清楚的来源（如 Unsplash、Wikimedia Commons 等可商用或自由许可的图库），带水印、来源不明、版权不明的图不用。取得的图保存到主题的 `style-assets/`，在 canvas 里用 `image` 对象引用，并写 `origin` 记录来源：`{"kind": "user"}`、`{"kind": "generated"}` 或 `{"kind": "searched", "url": "原地址"}`。生成图里不要出现文字；真实人物、产品和数据截图不能用虚构图片代替。生图和检索都不可用时如实说明，把原因写进 `配图：无（原因）`，改用原生图形承担，不中断生成；交付时必须把检查报告给出的 `IMAGE NOTICE` 原话转告用户。
 
 数字与西文可以用第二款字体。先运行 `python scripts/plan_deck.py --fonts` 查看本机实际可用的字体，再用 `display_font` 或单个文字对象的 `font` 指定；只含西文字形的字体不会影响同一行里的中文。
 
@@ -62,7 +62,7 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 
 设计只维护一份 **style.md**：全局视觉参数、逐页内容来源、构思依据和实际画面都在其中；已确认内容留在 outline.md。[单一文档](references/design-document.md)说明执行块格式。普通 Markdown 描述不能替代实际对象；改 message/basis 本身不会改变画面。
 
-把「用图形、版式一致、突出重点」从说明变成会被核对的决策：按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif。`build_deck.py` 与 `check_deck.py` **默认开启**视觉纪律门禁，在写文件前阻断未落实的页；门禁状态写进 contract 和 PPTX 文件本身，交付检查会拒绝未经门禁生成的成品，重建成品后旧检查报告自动失效。图标不论大小都只作标识，不算图形载体；没有连线的面板要承载至少 16 字的内容才算；连续三页同构图、对象字号低于本稿字阶 85%（说明文字低于约 14px）、大面积空轮廓、文稿写了配图却没有任何 image 对象，同样阻断。只有用户明确只要草稿时才加 `--no-strict`，并告知该稿未经门禁。
+把「用图形、版式一致、突出重点」从说明变成会被核对的决策：按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif。`build_deck.py` 与 `check_deck.py` **默认开启**视觉纪律门禁，在写文件前阻断未落实的页；门禁状态写进 contract 和 PPTX 文件本身，交付检查会拒绝未经门禁生成的成品，重建成品后旧检查报告自动失效。图标不论大小都只作标识，不算图形载体；没有连线的面板要承载至少 16 字的内容才算；连续三页同构图、对象字号低于本稿字阶 85%（说明文字低于约 14px）、大面积空轮廓、文稿写了配图却没有任何 image 对象、图片没有记录来源（`origin`），同样阻断。只有用户明确只要草稿时才加 `--no-strict`，并告知该稿未经门禁。
 
 ```bash
 python scripts/plan_deck.py --native-catalog

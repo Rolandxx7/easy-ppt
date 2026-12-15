@@ -52,8 +52,9 @@ def main(argv=None):
                                 'repeat_basis':'连续三页构图相同时阻断；内容确属可比时在任一页 design.repeat_basis 写明依据',
                                 'footer':'design.footer=false 可关闭内容页自动页脚',
                                 'empty_frame':'不小于页面 2% 的 shape/path 轮廓里没有文字或图形时阻断；有意为之须标 decorative',
-                                'image_plan':'outline.md 用「配图：画什么」写明哪几页要图（全稿不配图则在首页前写「配图：无（原因）」）；写了要图的页没有 image 对象即阻断',
-                                'strict_gate':'build_deck.py / check_deck.py 默认在写文件前硬阻断以上各项，--no-strict 显式关闭；门禁状态写入 contract 与 PPTX，交付检查据此拒绝未经门禁生成的成品'},
+                                'image_plan':'outline.md 用「配图：画什么」写明哪几页要图（全稿不配图则在首页前写「配图：无（原因）」）；写了要图的页没有 image 对象即阻断。取图顺序：用户素材 → 宿主生图 → 图片检索 → 原生图形',
+                                'strict_gate':'build_deck.py / check_deck.py 默认在写文件前硬阻断以上各项，--no-strict 显式关闭；门禁状态写入 contract 与 PPTX，交付检查据此拒绝未经门禁生成的成品',
+                                'image_origin':'每个 image 对象写 origin：{"kind":"user"} / {"kind":"generated"} / {"kind":"searched","url":"原地址"}；检索图必须带原网址，缺失时阻断 image-origin-missing；检查报告 images 列出来源，整稿无图时给出须转告用户的 notice'},
                  'icon_rule':'模型按语义显式填写 icon；省略表示不用，程序不按关键词补选。同组同级条目全部指定或全部省略。',
                  'rule':'模型选真实关系及逐页 design；程序执行指定构图并计算坐标，放不下时报错。正式交付要求每页完整 design。points 不表示先后。'},ensure_ascii=False,indent=2));return 0
         if args.write_style:

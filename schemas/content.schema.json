@@ -2,6 +2,41 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "easy-ppt semantic content v3",
   "$defs": {
+    "origin": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "generated",
+            "searched",
+            "user"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "searched"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    },
     "item": {
       "type": "object",
       "properties": {
@@ -63,6 +98,9 @@
         },
         "path": {
           "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
         },
         "value": {
           "type": [
@@ -4785,6 +4823,9 @@
             "path": {
               "type": "string",
               "minLength": 1
+            },
+            "origin": {
+              "$ref": "#/$defs/origin"
             }
           },
           "required": [

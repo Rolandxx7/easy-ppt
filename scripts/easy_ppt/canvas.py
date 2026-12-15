@@ -7,7 +7,7 @@ import copy
 import math
 import re
 from .contract import numbers
-from .planning import source_refs
+from .planning import source_refs,check_origin
 
 TYPES={'text','shape','icon','path','image','chart','table','line','connector'}
 ROLES={'display','title','lead','label','body','caption','code','kicker','footer','marker'}
@@ -17,7 +17,7 @@ FIELDS={
     'shape':{'form','fill','line','width'},
     'icon':{'name','color','width'},
     'path':{'paths','fill','line','width'},
-    'image':{'path'},
+    'image':{'path','origin'},
     'chart':{'data'},'table':{'rows'},
     'line':{'points','color','width'},
     'connector':{'from','to','arrow','color','width'},
@@ -86,6 +86,7 @@ def normalize_canvas(value,pid,units,component=False):
             if paths[0][0]!='M':raise ValueError(context+': path starts with M')
         elif typ=='image':
             if not isinstance(raw.get('path'),str) or not raw['path']:raise ValueError(context+': actual image path required')
+            check_origin(raw.get('origin'),context+'.origin')
         elif typ=='chart':
             if not isinstance(raw.get('data'),dict) or set(raw['data'])-{'type','categories','series','unit'}:raise ValueError(context+': invalid native chart data')
         elif typ=='table':
@@ -163,7 +164,9 @@ def draw_canvas(scene,canvas,area,base):
         elif typ=='icon':
             node=scene.add('vector',ident,*box,paths=icon_catalog()[item['name']],icon=item['name'],color=color(item.get('color','accent'),style,context),width=item.get('width',2))
         elif typ=='path':scene.add('vector',ident,*box,paths=[[op[0]]+[v*.24 for v in op[1:]] for op in item['paths']],fill=color(item.get('fill'),style,context),color=color(item.get('line','accent'),style,context),width=item.get('width',1.5))
-        elif typ=='image':scene.add('image',ident,*box,path=str((base/item['path']).resolve()))
+        elif typ=='image':
+            node=scene.add('image',ident,*box,path=str((base/item['path']).resolve()))
+            if item.get('origin'):node['origin']=item['origin']
         elif typ=='chart':
             chart_node(scene,dict(item['data'],source=item['source']),box)
             scene.nodes[-1]['id']=context

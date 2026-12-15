@@ -75,9 +75,13 @@ class AuthoredCanvasTest(unittest.TestCase):
         _,_,scenes=self.actual(raw);self.assertEqual(len(scenes[0]['edges']),1);self.assertTrue(any(n['kind']=='vector' and n.get('fill') for n in scenes[0]['nodes']))
     def test_declared_image_overlay_is_contained_and_z_order_checked(self):
         Image.new('RGB',(320,180),'white').save(self.root/'photo.png');raw=copy.deepcopy(self.raw);objects=raw['pages'][0]['canvas']['objects']
-        objects.insert(2,{'id':'photo','type':'image','box':[3,30,32,40],'path':'photo.png','ref':1});objects[3]['overlay_on']='photo'
-        _,theme,scenes=self.actual(raw);prs=Presentation(self.deck);element=prs.slides[0].shapes[2]._element;element.getparent().remove(element);prs.slides[0].shapes._spTree.append(element);prs.save(self.deck)
+        objects.insert(2,{'id':'photo','type':'image','box':[3,30,32,40],'path':'photo.png','ref':1,'origin':{'kind':'searched','url':'https://example.com/photo.png'}});objects[3]['overlay_on']='photo'
+        _,theme,scenes=self.actual(raw);self.assertEqual(next(n for n in scenes[0]['nodes'] if n['kind']=='image')['origin'],{'kind':'searched','url':'https://example.com/photo.png'});prs=Presentation(self.deck);element=prs.slides[0].shapes[2]._element;element.getparent().remove(element);prs.slides[0].shapes._spTree.append(element);prs.save(self.deck)
         self.assertTrue(any('drawing order' in e for e in inspect_pptx(self.deck,scenes,theme)))
+        # A searched picture without its address, or an unknown kind, is rejected at input.
+        for bad in ({'kind':'searched'},{'kind':'stock'},{'kind':'generated','url':5}):
+            raw['pages'][0]['canvas']['objects'][2]['origin']=bad
+            with self.assertRaisesRegex(ValueError,r'P1\.canvas\.photo\.origin'):self.compile(raw)
     def test_regional_canvas_respects_assigned_area_without_page_furniture(self):
         raw=copy.deepcopy(self.raw);page=raw['pages'][0];objects=page.pop('canvas')['objects'][2:];objects[0]['box']=[0,15,35,65];objects[1]['box']=[43,26,55,50]
         objects.append({'id':'link','type':'connector','from':'count','to':'meaning','ref':1})
@@ -172,6 +176,8 @@ class DefaultGateTest(unittest.TestCase):
         self.assertEqual(discipline_state(self.deck),'enforced')
         report=check(self.deck,require_full=True);self.assertTrue(report['ok'],report['errors'])
         self.assertEqual(report['discipline'],'enforced');self.assertTrue(report['strict'])
+        # The manuscript said "no images, because ...": the report carries the fixed sentence for the user.
+        self.assertIn('没有配图',report['images']['notice']);self.assertEqual(report['images']['pictures'],[])
         path=self.root/'report.json';write_json(path,report)
         self.assertEqual(verify_report(path)[0],True)
 

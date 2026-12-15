@@ -23,6 +23,7 @@ The four checks correspond to the four observed root causes:
 """
 import math
 import re
+from pathlib import Path
 
 # The default motif: reusable frame + type scale, expressed as fractions of the
 # 1280x720 logical page and as px sizes. A deck may declare its own motif in
@@ -256,6 +257,24 @@ def _no_image(brief):
     return str(brief).strip().strip('。.，, ').lower() in NO_IMAGE
 
 
+def _is_preview(node):
+    # Candidate previews (option0.preview, preview1) are renders of this deck's own
+    # sample pages, not pictures the host had to obtain.
+    return any(part in ('option', 'preview') or part.startswith('option') or part.startswith('preview')
+               for part in str(node['id']).split('.'))
+
+
+def deck_image_brief(outline_text):
+    """The whole-deck ``配图：`` line written before the first page, if any."""
+    for line in (outline_text or '').splitlines():
+        if re.match(r'^##\s+P\d+\b', line):
+            break
+        m = re.match(r'^\s*(?:\*\*)?配图(?:\*\*)?\s*[：:]\s*(.*)$', line)
+        if m:
+            return m.group(1).strip()
+    return None
+
+
 def image_issues(scenes, units=None, outline_text=None):
     """Images come from the host, so the plan must be written down and then fulfilled.
 
@@ -263,35 +282,60 @@ def image_issues(scenes, units=None, outline_text=None):
     with zero of them. The plan lives in the manuscript the user already confirms:
     a ``配图：`` line under a page (what to get for that page), or one before the
     first page for the whole deck. ``无`` with a reason is a valid plan. A page
-    whose brief asks for an image must then carry an ``image`` object.
+    whose brief asks for an image must then carry an ``image`` object, and every
+    picture must say where it came from (``origin``) so the report can list it.
     """
     if units is None:
         return []
     briefs = {k.split('.')[0]: v for k, v in units.items() if k.endswith('.image')}
-    deck_brief = None
-    for line in (outline_text or '').splitlines():
-        if re.match(r'^##\s+P\d+\b', line):
-            break
-        m = re.match(r'^\s*(?:\*\*)?配图(?:\*\*)?\s*[：:]\s*(.*)$', line)
-        if m:
-            deck_brief = m.group(1)
+    deck_brief = deck_image_brief(outline_text)
     out = []
     first = scenes[0]['id'] if scenes else 'P1'
     if not briefs and deck_brief is None:
         return [{'code': 'image-plan-missing', 'severity': 'blocking', 'page': first,
                  'message': '文稿没有配图安排：在 outline.md 为需要配图的页写「配图：画什么」，全稿不配图时在首页之前写「配图：无（原因）」',
                  'evidence': {}}]
-    if not briefs and _no_image(deck_brief):
-        return out
     for scene in scenes:
         brief = briefs.get(scene['id'])
-        if brief is None or _no_image(brief):
-            continue
-        if not any(n['kind'] == 'image' for n in scene['nodes']):
+        pictures = [n for n in scene['nodes'] if n['kind'] == 'image' and not _is_preview(n)]
+        if brief is not None and not _no_image(brief) and not pictures:
             out.append({'code': 'image-unfulfilled', 'severity': 'blocking', 'page': scene['id'],
-                        'message': scene['id'] + ' 文稿要求配图（' + str(brief)[:40] + '）但画面没有 image 对象；先用宿主能力取得图片并存入 style-assets/，再在 canvas 引用',
+                        'message': scene['id'] + ' 文稿要求配图（' + str(brief)[:40] + '）但画面没有 image 对象；按「用户素材 → 生图 → 图片检索」的顺序取得图片并存入 style-assets/，再在 canvas 引用',
                         'evidence': {'brief': brief}})
+        for n in pictures:
+            origin = n.get('origin') or {}
+            if origin.get('kind') not in ('generated', 'searched', 'user') or (origin.get('kind') == 'searched' and not origin.get('url')):
+                out.append({'code': 'image-origin-missing', 'severity': 'blocking', 'page': scene['id'],
+                            'message': n['id'] + ' 图片没有记录来源：加 origin（kind 为 generated/searched/user；检索图必须带原网址 url）',
+                            'evidence': {'object': n['id']}})
     return out
+
+
+def image_ledger(scenes, units=None, outline_text=None):
+    """What the delivery report says about pictures: the plan, every picture's origin,
+    and the notice the host must relay when the deck deliberately ships without any.
+
+    ``notice`` is not an error: whether the host can generate or search images is not
+    something the code can see. It is the fixed sentence the user is told at delivery.
+    """
+    units = units or {}
+    briefs = {k.split('.')[0]: v for k, v in units.items() if k.endswith('.image')}
+    deck_brief = deck_image_brief(outline_text)
+    pictures = []
+    for scene in scenes:
+        for n in scene['nodes']:
+            if n['kind'] != 'image' or _is_preview(n):
+                continue
+            origin = n.get('origin') or {}
+            pictures.append({'page': scene['id'], 'object': n['id'], 'kind': origin.get('kind'),
+                             'url': origin.get('url'), 'note': origin.get('note'), 'file': Path(n.get('path', '')).name})
+    wanted = [pid for pid, b in briefs.items() if not _no_image(b)]
+    plan = {'deck': deck_brief, 'pages': briefs, 'wanted': wanted, 'pictures': len(pictures)}
+    notice = None
+    if not pictures and (deck_brief is not None or briefs):
+        reason = deck_brief if deck_brief is not None else '；'.join(str(b) for b in briefs.values())
+        notice = ('本稿没有配图。文稿注明：' + reason[:80] + '。如需配图，可提供自己的素材，或在支持生图/图片检索的环境重新出稿。')
+    return {'plan': plan, 'pictures': pictures, 'notice': notice}
 
 
 def anchor_profile(nodes, motif=None):
@@ -529,5 +573,5 @@ def gate_errors(scenes, motif=None, units=None, outline_text=None):
     image plan (which pages the host must get images for).
     """
     issues = deck_discipline(scenes, motif=motif, strict=True)
-    issues += image_issues(scenes, units, outline_text)
+    issues += [i for i in image_issues(scenes, units, outline_text) if i['severity'] == 'blocking']
     return [i['page'] + ': ' + i['code'] + ' — ' + i['message'] for i in issues]

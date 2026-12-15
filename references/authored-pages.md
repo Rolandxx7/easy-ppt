@@ -37,7 +37,7 @@
 | shape | form、fill、line、width | 原生 Office 轮廓；rect/rounded/ellipse 为常用别名，chevron/right-arrow/hexagon 等也可用 |
 | icon | name、color、width | 已有 Lucide 原生路径；不是截图 |
 | path | paths、fill、line、width | 原生 M/L/C/Z 路径，坐标相对自身 box，取值0–100；适合自定义轮廓与示意 |
-| image | path | 实际素材，按比例放入 box；不是文字占位。素材由宿主用可用的生图或图片检索能力取得，存入主题的 `style-assets/` 后在此引用；引擎本身不找图 |
+| image | path、origin | 实际素材，按比例放入 box；不是文字占位。素材由宿主按「用户素材 → 生图 → 图片检索」取得，存入主题的 `style-assets/` 后在此引用；引擎本身不找图。`origin` 必填于门禁之下：`{"kind":"user"}`、`{"kind":"generated"}` 或 `{"kind":"searched","url":"原地址"}`，可选 `note`；缺失时判定 `image-origin-missing` |
 | chart | data | 原生 type/categories/series，可选 unit；单位必须实际画在文字中 |
 | table | rows | 原生等长单元格；字号来自本页正文角色 |
 | line | points、color、width | 装饰细线，无 box；points 是两组百分比坐标，必须声明 decorative |

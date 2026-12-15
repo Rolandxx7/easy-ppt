@@ -278,10 +278,33 @@ class VisualDisciplineTests(unittest.TestCase):
         self.assertEqual(image_issues([cover, body], {'P1.title': 'x'}, '配图：无（宿主没有生图能力）\n## P1 封面\n'), [])
         units = {'P1.image': '几何插画', 'P2.image': '无'}
         self.assertEqual([i['code'] for i in image_issues([cover, body], units)], ['image-unfulfilled'])
-        with_image = content_page('P1', [title(), {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100]}], role='cover')
+        bare = content_page('P1', [title(), {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100]}], role='cover')
+        # A picture nobody can trace is as blocking as a missing one; a searched one must name its URL.
+        self.assertEqual([i['code'] for i in image_issues([bare, body], units)], ['image-origin-missing'])
+        searched = content_page('P1', [title(), {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100], 'origin': {'kind': 'searched'}}], role='cover')
+        self.assertEqual([i['code'] for i in image_issues([searched, body], units)], ['image-origin-missing'])
+        with_image = content_page('P1', [title(), {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100],
+                                                   'origin': {'kind': 'searched', 'url': 'https://example.com/a.jpg'}}], role='cover')
         self.assertEqual(image_issues([with_image, body], units), [])
+        # Candidate previews are renders of this deck's own sample pages, not host pictures.
+        preview = content_page('P2', [title(), {'id': 'P2.option0.preview', 'kind': 'image', 'box': [0, 0, 50, 100]}])
+        self.assertEqual(image_issues([with_image, preview], units), [])
         errors = gate_errors([cover, body], units=units)
         self.assertTrue(any(e.startswith('P1: image-unfulfilled') for e in errors), errors)
+        self.assertTrue(any(e.startswith('P1: image-origin-missing') for e in gate_errors([bare, body], units=units)), errors)
+
+    def test_image_ledger_lists_origins_and_flags_a_deck_without_pictures(self):
+        from easy_ppt.visual_discipline import image_ledger
+        cover = content_page('P1', [title()], role='cover'); body = content_page('P2', [title()])
+        none = image_ledger([cover, body], {'P1.title': 'x'}, '配图：无（宿主没有生图能力）\n## P1 封面\n')
+        self.assertEqual(none['pictures'], []);self.assertIn('宿主没有生图能力', none['notice']);self.assertIn('没有配图', none['notice'])
+        # Nothing said about images at all: the gate blocks, so there is no delivery notice to write.
+        self.assertIsNone(image_ledger([cover, body], {'P1.title': 'x'})['notice'])
+        photo = {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100], 'path': '/tmp/style-assets/cover.png',
+                 'origin': {'kind': 'generated', 'note': 'host image tool'}}
+        found = image_ledger([content_page('P1', [title(), photo], role='cover'), body], {'P1.image': '几何插画'})
+        self.assertEqual(found['notice'], None);self.assertEqual(found['plan']['wanted'], ['P1'])
+        self.assertEqual([(p['page'], p['kind'], p['file']) for p in found['pictures']], [('P1', 'generated', 'cover.png')])
 
 
 if __name__ == '__main__':

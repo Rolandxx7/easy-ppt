@@ -30,6 +30,21 @@ def source_refs(item,pid,units):
     return refs
 
 
+ORIGIN_KINDS=('generated','searched','user')
+def check_origin(value,context):
+    """Where a picture came from: made by a host image tool, found on the web (with its
+    URL, so the licence can be checked), or supplied by the user. Searched pictures must
+    name their source; the deck report lists every picture's origin."""
+    if value is None:return None
+    if not isinstance(value,dict) or set(value)-{'kind','url','note'} or not isinstance(value.get('kind'),str) or value['kind'] not in ORIGIN_KINDS:
+        raise ValueError(context+': origin 需要 kind（generated/searched/user），可选 url 与 note')
+    if value['kind']=='searched' and not (isinstance(value.get('url'),str) and re.fullmatch(r'https?://\S+',value['url'])):
+        raise ValueError(context+': 检索取得的图片必须在 origin.url 记录原网页或原图地址')
+    for key in ('url','note'):
+        if key in value and not isinstance(value[key],str):raise ValueError(context+': origin.'+key+' 须为字符串')
+    return copy.deepcopy(value)
+
+
 def bind(raw,pid,units,extra=(),*,verify_numbers=True):
     if isinstance(raw,(str,int)):raw={'ref':raw}
     if not isinstance(raw,dict):raise ValueError(pid+': 内容项须为来源序号或对象')
@@ -90,7 +105,7 @@ def resolve_content(raw,units,selected_ids=None):
             if isinstance(value,dict) and set(value)-set(allowed):raise ValueError(pid+': '+context+' 含无效字段 '+', '.join(sorted(set(value)-set(allowed))))
         if kind=='chart':only_fields(content,('ref','refs','type','categories','series','unit'),'chart（解释放notes）')
         if kind=='table':only_fields(content,('ref','refs','rows'),'table（解释放notes）')
-        if kind=='evidence' and isinstance(content,dict):only_fields(content.get('image'),('ref','refs','path'),'evidence.image（解读放points）')
+        if kind=='evidence' and isinstance(content,dict):only_fields(content.get('image'),('ref','refs','path','origin'),'evidence.image（解读放points）')
         if kind in ('cover','claim','points','pairs','steps','cycle','timeline','metrics'):
             values=content if isinstance(content,list) else [content]
             for value in values:
@@ -158,7 +173,7 @@ def resolve_content(raw,units,selected_ids=None):
             p['table']=one(content,('rows',));p['items']=notes
         elif kind=='evidence':
             if not isinstance(content,dict) or set(content)-{'image','points'}:raise ValueError(pid+': evidence 需 image 和 points')
-            image=one(content['image'],('path',))
+            image=one(content['image'],('path','origin'));check_origin(image.get('origin'),pid+': evidence.image.origin')
             if not isinstance(image.get('path'),str):raise ValueError(pid+': evidence.image.path 需要实际文件路径')
             p['image']=image;p['items']=many(content.get('points'),1,4)
         elif kind=='diagram':

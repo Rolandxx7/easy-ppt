@@ -18,7 +18,7 @@ DEFAULTS={'claim':'claim','points':'stack','pairs':'rows','steps':'vertical','cy
           'merge':'converge-right','routes':'converge-check','alternatives':'options','evidence':'image-left'}
 
 def normalize_compose(value,pid,units):
-    from .planning import bind,resolve_content
+    from .planning import bind,resolve_content,check_origin
     if not isinstance(value,dict) or set(value)!={'components','regions'}:raise ValueError(pid+': compose 需要 components 与 regions')
     raw=value['components']
     if not isinstance(raw,dict) or not 1<=len(raw)<=24:raise ValueError(pid+': components 需要1–24个组件')
@@ -52,8 +52,8 @@ def normalize_compose(value,pid,units):
             page={'id':pid,'composition':'auto-text','items':content,
                   'design':{'message':'必要文字说明','layout':'text','visual':{'kind':'text','basis':'以文字保留说明与条件'}}}
         elif kind=='image':
-            if not isinstance(data,dict) or set(data)-{'ref','refs','path','label','detail','text'} or not isinstance(data.get('path'),str):raise ValueError(context+': image 需要 ref/path 和可选图注')
-            image=bind(data,pid,units,('path',))
+            if not isinstance(data,dict) or set(data)-{'ref','refs','path','origin','label','detail','text'} or not isinstance(data.get('path'),str):raise ValueError(context+': image 需要 ref/path 和可选图注')
+            image=bind(data,pid,units,('path','origin'));check_origin(image.get('origin'),context+'.origin')
             page={'id':pid,'composition':'auto-evidence','image':image,'items':[],
                   'design':{'message':'实际图片与必要图注','layout':'image','visual':{'kind':'image','source':image['source']}}}
         else:
@@ -120,7 +120,8 @@ def _render(component,area,style,scene,base):
         ch=need(scene,caption,w) if any(caption.values()) else 0
         ph=h-ch-(16 if ch else 0)
         if ph<64:raise ValueError('图片区域至少需要64px高度')
-        scene.add('image','evidence',x,y,w,ph,path=str((base/image['path']).resolve()))
+        node=scene.add('image','evidence',x,y,w,ph,path=str((base/image['path']).resolve()))
+        if image.get('origin'):node['origin']=image['origin']
         if ch:block(scene,'caption',caption,x,y+ph+16,w,ch+1)
     else:draw_body(scene,page,area,base)
 

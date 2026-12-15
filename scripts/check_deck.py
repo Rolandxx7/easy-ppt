@@ -84,15 +84,19 @@ def check(pptx,deck=None,contract_path=None,require_full=False,original_base=Non
     # Use the source design, not the compiler's scene/geometry, as the request.
     design_report=inspect_design(pptx,spec,[s['id'] for s in c['scenes']],source_units(outline))
     errors+=design_report['errors']
+    units=source_units(outline);outline_text=outline.read_text(encoding='utf-8-sig')
+    from easy_ppt.visual_discipline import image_ledger
+    images=image_ledger(chosen,units,outline_text)
     if strict:
         from easy_ppt.visual_discipline import gate_errors,normalize_motif
         motif=normalize_motif((raw.get('style') or {}).get('motif')) if isinstance(raw.get('style'),dict) else None
-        errors+=gate_errors(chosen,motif,source_units(outline),outline.read_text(encoding='utf-8-sig'))
+        errors+=gate_errors(chosen,motif,units,outline_text)
     from easy_ppt.design_risks import actual_risks
     risks=actual_risks(pptx,chosen)
     warnings=sorted(set(warnings+[r['page']+': '+r['message'] for r in risks]))
     return {'design_risks':risks,'ok':not errors,'errors':sorted(set(errors)),'pages':len(chosen),'warnings':warnings,'purpose':c.get('purpose','legacy'),
             'strict':bool(strict),'discipline':c.get('discipline','legacy'),'pptx':str(pptx),'pptx_sha256':digest(pptx.read_bytes()),
+            'images':images,
             'design_check':design_report,'acceptance_scope':'native objects and declared design structure; aesthetic acceptance is pending',
             'visual_review':'required: semantic correctness, visual balance, clipping and confirmed sample need actual rendered inspection'}
 
@@ -128,6 +132,9 @@ def main(argv=None):
         if args.report: write_json(args.report,report)
         print(('PASS' if report['ok'] else 'FAIL')+': native objects; page design='+report['design_check']['status']+'; aesthetic review pending')
         if report['design_check']['missing_pages']:print('DESIGN PENDING: '+', '.join(report['design_check']['missing_pages']))
+        if report['images']['notice']:print('IMAGE NOTICE: '+report['images']['notice'])
+        for picture in report['images']['pictures']:
+            print('IMAGE: '+picture['page']+' '+picture['object']+' <- '+str(picture['kind'])+((' '+picture['url']) if picture.get('url') else '')+' ('+picture['file']+')')
         for error in report['errors']: print('ERROR: '+error)
         return 0 if report['ok'] else 2
     except (OSError,ValueError,KeyError,TypeError,AttributeError) as exc:

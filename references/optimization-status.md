@@ -1,3 +1,24 @@
+# 3.10.2 门禁默认开启、配图安排、说明文字字阶与空轮廓
+
+**问题**：3.10.1 用普通模型生成的一稿（10 页）绕过了视觉纪律。成品的生成时间（23:02）晚于检查报告（22:58），报告对应的是旧设计；用同一份 style.md 重新预检，P2、P5、P6、P8 因 `carrier-unfulfilled` 被阻断。根因是 `--strict` 在脚本里默认关闭，只靠 SKILL.md 的命令示例约束，而示例旁还写着「试制单页可去掉」，模型重建时去掉该参数不会有任何报错。同一稿还有三个漏网问题：整稿 0 张图片，P3 出现 12px（9pt）的说明文字，P1 右上角有一个空线框。
+
+**修复**：
+
+1. **门禁默认开启**：`build_deck.py` 与 `check_deck.py` 的 `--strict` 改为默认值，`--no-strict` 是唯一关闭方式；SKILL.md 删去「可去掉」的说法，命令示例不再手写该参数。
+2. **门禁状态可证明**：生成时把状态（`enforced` / `preview` / `off`）写入 contract 和 PPTX 关键字。`check_deck.py --require-full` 要求两处都是 `enforced`，未经门禁生成的成品不能通过交付检查。
+3. **报告对应成品**：检查报告记录成品的 SHA-256；新增 `check_deck.py --verify-report`，成品在检查后重新生成时报告判定失效。
+4. **配图安排**：文稿用 `配图：画什么` 写明哪几页要图（随文稿一起确认，不单独提问），全稿不配图时写 `配图：无（原因）`。没有配图说明判定 `image-plan-missing`；写了要图的页没有 image 对象判定 `image-unfulfilled`。`配图：` 行保存为来源单元 `P1.image`，不计入正文来源。
+5. **说明文字字阶**：`type-undersized` 此前只核对 title / lead / label / body，caption 与 code 不受限。现在 caption 不低于约 14px、code 不低于约 16px。
+6. **空轮廓**：面积不小于页面 2%、内部没有任何文字或图形的 shape / path 判定 `frame-empty`，封面同样执行。有意为之须标 `decorative`；标了 decorative 的大号空线框在风险报告中以 `decorative-frame` 提示。该稿 P1 的空线框已被标为 decorative，属于后一种情形。
+
+**验证**：
+
+- 单元测试 273 个全部通过（新增 7 个）。原有 26 个测试用最小夹具（纯文字页、无配图说明）验证授权、锁定、快照等机制，现在显式加 `--no-strict` / `strict=False`，保持它们原本验证的内容不变。
+- 端到端：不带任何参数生成一份没有配图说明的稿子，在写文件前被 `image-plan-missing` 阻断；补上配图说明后生成成功，contract 与 PPTX 均记录 `enforced`，交付检查通过；随后用 `--no-strict` 重建，交付检查拒绝，旧报告经 `--verify-report` 判定失效。
+- 用 3.10.1 那一稿的 style.md 重新预检：默认即阻断，报出 P2 / P5 / P6 / P8 `carrier-unfulfilled`、P3 四处 `type-undersized`、`image-plan-missing`；P1 的装饰线框出现在风险提示中。
+
+**尚未验证**：没有用普通模型从原始材料重新生成整稿。新规则能否让模型实际配图、写出配图说明，需要下一次同源运行确认。
+
 # 3.10.1 修复：Windows 克隆后风格指纹校验失败
 
 **问题**：Git for Windows 默认 `core.autocrlf=true`，克隆时把文本文件的 LF 改写成 CRLF。引擎对 `assets/design-library/slide-maker/` 下的清单与版式文件按字节计算指纹，并与 style.md 中记录的值比对；换行符一变，`build_deck.py` 即报「风格参数已变化」，同时 5 个校验资源完整性的测试失败。下载压缩包或使用 macOS/Linux 不受影响。

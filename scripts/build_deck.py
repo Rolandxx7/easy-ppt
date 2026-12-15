@@ -16,13 +16,13 @@ from easy_ppt.page_design import require_designs,inspect_design
 from easy_ppt.document import read_input
 
 
-def discipline_gate(scenes, raw, strict=False):
-    """Opt-in structural gate. No effect unless --strict is passed."""
+def discipline_gate(scenes, raw, strict=True, units=None, outline_text=None):
+    """Structural gate before writing. On by default; ``--no-strict`` turns it off."""
     if not strict:
         return []
     from easy_ppt.visual_discipline import gate_errors,normalize_motif
     motif = normalize_motif((raw.get('style') or {}).get('motif')) if isinstance(raw.get('style'), dict) else None
-    return gate_errors(scenes, motif)
+    return gate_errors(scenes, motif, units, outline_text)
 
 
 def prepare(path, selection=None, value=None):
@@ -66,7 +66,8 @@ def main(argv=None):
     p.add_argument('--source-units',metavar='OUTLINE'); p.add_argument('--list-themes',action='store_true')
     p.add_argument('--lock-sample',help='save a lock for the single selected native sample')
     p.add_argument('--preflight',action='store_true',help='check complete source and compile scenes without writing PPTX')
-    p.add_argument('--strict',action='store_true',help='enforce visual discipline (carrier/motif/anchor) as blocking before writing')
+    p.add_argument('--strict',action=argparse.BooleanOptionalAction,default=True,
+                   help='enforce visual discipline (carrier/motif/anchor/images) as blocking before writing; on by default, --no-strict opts out')
     args=p.parse_args(argv)
     try:
         if args.list_themes:
@@ -83,11 +84,16 @@ def main(argv=None):
         validate_lock(spec,theme,scenes,deck.parent,runtime)
         chosen=selected_pages(args.pages,scenes)
         raw=read_input(deck)
-        # Visual discipline gate runs before any file is written. A one-page
-        # candidate preview is exempt so authoring a single sample is possible.
-        gate=discipline_gate(chosen,raw,args.strict)
-        if gate and not (args.pages and len(chosen)==1):
-            raise ValueError('视觉纪律未通过（--strict）：\n'+'\n'.join(gate))
+        # Visual discipline gate runs before any file is written, and is the default.
+        # A one-page candidate preview is exempt so authoring a single sample is
+        # possible; that exemption is recorded, and a delivery check rejects such a file.
+        preview=bool(args.pages and len(chosen)==1)
+        state='off' if not args.strict else 'preview' if preview else 'enforced'
+        gate=discipline_gate(chosen,raw,args.strict,source_units(outline),outline.read_text(encoding='utf-8-sig'))
+        if gate and state=='enforced':
+            raise ValueError('视觉纪律未通过：\n'+'\n'.join(gate))
+        if gate and state=='preview':
+            for item in gate: print('REVIEW (试制页豁免，成品须通过): '+item)
         if raw.get('version')==3 and not args.preflight:
             if args.pages and len(chosen)==1:
                 pass  # A single-page candidate remains a preview, even for a one-page deck.
@@ -110,14 +116,14 @@ def main(argv=None):
         previous={s['id']:s['sha256'] for s in old.get('scenes',[])}
         contract={'version':2,'deck':str(deck),'deck_sha256':digest(deck.read_bytes()),'outline':str(outline),
                   'input_snapshot':raw,'page_design_version':1,
-                  'purpose':'sample' if args.pages else 'delivery',
+                  'purpose':'sample' if args.pages else 'delivery','discipline':state,
                   'style_selection':raw.get('style_selection'),
                   'outline_sha256':digest(outline.read_bytes()),'runtime_sha256':runtime,'theme':theme,'scenes':chosen,
                   'changed_pages':[s['id'] for s in chosen if previous.get(s['id'])!=s['sha256'] or old.get('runtime_sha256')!=runtime],
                   'warnings':warnings,'visual_review':'pending; inspect rendered pages/contact sheet, source meaning and sample fidelity'}
         # Expected scene is saved BEFORE creation, never derived from the final PPTX.
         write_json(contract_path,contract)
-        build(chosen,theme,output)
+        build(chosen,theme,output,state)
         errors=inspect_pptx(output,chosen,theme)
         design_report=inspect_design(output,spec,[s['id'] for s in chosen],source_units(outline))
         errors+=design_report['errors']

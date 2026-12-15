@@ -1,10 +1,11 @@
-"""Opt-in visual discipline: turn the four visual root causes into enforced structure.
+"""Visual discipline: turn the four visual root causes into enforced structure.
 
 This module is deliberately separate from ``design_risks``. Risk items stay as
 review cues (never an aesthetic verdict); discipline checks are *structural
-contracts* that only apply when a caller opts in with ``--strict``. They read
-declared design and compiled native objects, never the finished PPTX, so a
-failed check blocks generation *before* a file is written.
+contracts* enforced by default by ``build_deck.py`` / ``check_deck.py`` (opt out
+with ``--no-strict``). They read declared design and compiled native objects,
+never the finished PPTX, so a failed check blocks generation *before* a file is
+written.
 
 The four checks correspond to the four observed root causes:
 
@@ -16,7 +17,7 @@ The four checks correspond to the four observed root causes:
    not reinvent coordinates. All content pages must use it; cover/ending may
    opt out.
 3. strict gate -- callers promote these contracts from review to blocking at
-   generation time, not post-hoc at delivery.
+   generation time (the default), not post-hoc at delivery.
 4. anchor -- each content page must declare and actually place one display-level
    object (real number, key word or main graphic) as its visual centre.
 """
@@ -54,6 +55,14 @@ MIN_CARRIER_SHARE = 0.02
 MIN_PANEL_CHARS = 16
 # Authored text under this fraction of its role's deck scale is undersized.
 TYPE_FLOOR = 0.85
+# Secondary roles have no style-level scale; these are the smallest deck scales the
+# engine itself treats as normal for them (a 12px caption is 9pt on a 1280x720 page).
+SECONDARY_SCALE = {'caption': 16, 'code': 18}
+# An outlined shape/vector this large (share of the page) that holds nothing is an
+# empty frame: it reads as an unexplained box. Smaller outlines may be marks or glyphs.
+EMPTY_FRAME_SHARE = 0.02
+# An image brief saying one of these means the page deliberately has no image.
+NO_IMAGE = ('无', '不需要', '不配图', '不用', 'none')
 
 
 def _local(node_id):
@@ -195,10 +204,13 @@ def type_floor_issues(scene):
     style = scene.get('page_style') or {}
     scale = {'title': style.get('title_px'), 'lead': style.get('lead_px', 26),
              'label': style.get('label_px'), 'body': style.get('body_px')}
+    scale.update(SECONDARY_SCALE)
     out = []
     for n in scene['nodes']:
         if n['kind'] != 'text' or n.get('decorative') or '.furniture.' in n['id']:
             continue
+        if n.get('text_role') in STRUCTURAL_TEXT or _local(n['id']) in ('footer', 'page-number', 'header-rule'):
+            continue  # furniture and navigation text follow the frame, not the content scale
         role = n.get('text_role') or 'body'
         base = scale.get(role)
         size = n.get('size')
@@ -207,6 +219,78 @@ def type_floor_issues(scene):
                         'message': scene['id'] + ' ' + n['id'] + ' 字号 %.0fpx 低于本稿 %s 字阶 %.0fpx 的 %d%%；放大对象或重排，不要缩小文字'
                                   % (size, role, base, round(TYPE_FLOOR * 100)),
                         'evidence': {'role': role, 'size': size, 'scale': base}})
+    return out
+
+
+def empty_frame_issues(scene):
+    """A large outline that holds no text or graphic is an unexplained box.
+
+    Observed on a real cover: an empty stroked rectangle in the top-right corner,
+    declared as a meaningful object with a source, carrying nothing. Such a frame
+    passes every other contract (it is a vector, so it even counts as a carrier).
+    A frame counts as filled when the centre of some other non-line object lies
+    inside it. Deliberate marks must say so with ``decorative: true``.
+    """
+    nodes = scene['nodes']
+    content = [n for n in nodes if n['kind'] != 'line' and not n.get('decorative')]
+    page_area = DEFAULT_MOTIF['frame'][0] * DEFAULT_MOTIF['frame'][1]  # compiled boxes are in 1280x720 px
+    out = []
+    for n in nodes:
+        if n['kind'] not in ('shape', 'vector') or n.get('decorative') or 'furniture' in n['id']:
+            continue
+        if n['kind'] == 'vector' and n.get('icon'):
+            continue
+        x, y, w, h = n.get('box', [0, 0, 0, 0])
+        if w * h < EMPTY_FRAME_SHARE * page_area:
+            continue
+        filled = any(o is not n and x <= o['box'][0] + o['box'][2] / 2 <= x + w
+                     and y <= o['box'][1] + o['box'][3] / 2 <= y + h for o in content)
+        if not filled:
+            out.append({'code': 'frame-empty', 'severity': 'blocking',
+                        'message': scene['id'] + ' ' + n['id'] + ' 是空轮廓：框内没有文字或图形。放入内容、标为 decorative（decorative: true）或删除',
+                        'evidence': {'box': [x, y, w, h]}})
+    return out
+
+
+def _no_image(brief):
+    return str(brief).strip().strip('。.，, ').lower() in NO_IMAGE
+
+
+def image_issues(scenes, units=None, outline_text=None):
+    """Images come from the host, so the plan must be written down and then fulfilled.
+
+    A deck whose manuscript says nothing about images is how a ten-page deck ships
+    with zero of them. The plan lives in the manuscript the user already confirms:
+    a ``配图：`` line under a page (what to get for that page), or one before the
+    first page for the whole deck. ``无`` with a reason is a valid plan. A page
+    whose brief asks for an image must then carry an ``image`` object.
+    """
+    if units is None:
+        return []
+    briefs = {k.split('.')[0]: v for k, v in units.items() if k.endswith('.image')}
+    deck_brief = None
+    for line in (outline_text or '').splitlines():
+        if re.match(r'^##\s+P\d+\b', line):
+            break
+        m = re.match(r'^\s*(?:\*\*)?配图(?:\*\*)?\s*[：:]\s*(.*)$', line)
+        if m:
+            deck_brief = m.group(1)
+    out = []
+    first = scenes[0]['id'] if scenes else 'P1'
+    if not briefs and deck_brief is None:
+        return [{'code': 'image-plan-missing', 'severity': 'blocking', 'page': first,
+                 'message': '文稿没有配图安排：在 outline.md 为需要配图的页写「配图：画什么」，全稿不配图时在首页之前写「配图：无（原因）」',
+                 'evidence': {}}]
+    if not briefs and _no_image(deck_brief):
+        return out
+    for scene in scenes:
+        brief = briefs.get(scene['id'])
+        if brief is None or _no_image(brief):
+            continue
+        if not any(n['kind'] == 'image' for n in scene['nodes']):
+            out.append({'code': 'image-unfulfilled', 'severity': 'blocking', 'page': scene['id'],
+                        'message': scene['id'] + ' 文稿要求配图（' + str(brief)[:40] + '）但画面没有 image 对象；先用宿主能力取得图片并存入 style-assets/，再在 canvas 引用',
+                        'evidence': {'brief': brief}})
     return out
 
 
@@ -346,14 +430,14 @@ def _body_for_grid(nodes):
 
 
 def scene_discipline(scene, motif=None):
-    """All opt-in discipline checks for one compiled scene.
+    """All discipline checks for one compiled scene.
 
     ``severity='blocking'`` items are only produced by structural contracts;
     aesthetic judgements remain in ``design_risks`` as review cues.
     """
     motif = motif or DEFAULT_MOTIF
     role = page_role(scene)
-    issues = []
+    issues = empty_frame_issues(scene)  # grid-free: an unexplained box is wrong on any page
     if role in ('cover', 'ending', 'section'):
         return issues
     mix = carrier_mix(scene['nodes'], motif)
@@ -438,7 +522,12 @@ def deck_discipline(scenes, motif=None, strict=False):
     return []
 
 
-def gate_errors(scenes, motif=None):
-    """Hard errors for ``--strict``. Kept separate from review warnings."""
+def gate_errors(scenes, motif=None, units=None, outline_text=None):
+    """Hard errors for the generation gate. Kept separate from review warnings.
+
+    ``units``/``outline_text`` come from the manuscript; supply them to include the
+    image plan (which pages the host must get images for).
+    """
     issues = deck_discipline(scenes, motif=motif, strict=True)
+    issues += image_issues(scenes, units, outline_text)
     return [i['page'] + ': ' + i['code'] + ' — ' + i['message'] for i in issues]

@@ -37,7 +37,7 @@ class NativeRuntimeTest(unittest.TestCase):
         self.theme=load_theme('drafting'); self.units=source_units(self.root/'outline.md')
 
     def generate(self,extra=None):
-        self.assertEqual(build_main([str(self.deck),'--output',str(self.output)]+(extra or [])),0)
+        self.assertEqual(build_main([str(self.deck),'--output',str(self.output),'--no-strict']+(extra or [])),0)
         return Presentation(self.output)
 
     def test_native_units_exact_copy_and_no_inherited_effects(self):
@@ -49,7 +49,7 @@ class NativeRuntimeTest(unittest.TestCase):
         for slide in prs.slides:
             for sh in slide.shapes:
                 self.assertFalse(sh._element.xpath('./p:style | .//a:outerShdw'))
-        self.assertTrue(check(self.output)['ok'])
+        self.assertTrue(check(self.output,strict=False)['ok'])
 
     def test_unit_ids_and_markdown_separator(self):
         outline=self.root/'raw.md'
@@ -100,7 +100,7 @@ class NativeRuntimeTest(unittest.TestCase):
         self.generate()
         self.assertEqual(sample,read_json(self.output.with_suffix('.contract.json'))['scenes'][3])
         self.spec['pages'][3]['items'][0]['label']='修改样板';write_json(self.deck,self.spec)
-        self.assertEqual(build_main([str(self.deck),'--output',str(self.output)]),2)
+        self.assertEqual(build_main([str(self.deck),'--output',str(self.output),'--no-strict']),2)
 
     def test_actual_object_tampering_is_detected(self):
         variants=('text','font','box','shadow','line')
@@ -116,15 +116,15 @@ class NativeRuntimeTest(unittest.TestCase):
                     sh=next(s for s in prs.slides[3].shapes if s.name.startswith('P4.edge'))
                     sh._element.xpath('.//a:tailEnd')[0].set('type','none')
                 prs.save(self.output)
-                self.assertFalse(check(self.output)['ok'])
+                self.assertFalse(check(self.output,strict=False)['ok'])
 
     def test_contract_rewrite_and_stale_source_do_not_pass(self):
         self.generate();cpath=self.output.with_suffix('.contract.json');c=read_json(cpath)
         c['scenes'][0]['nodes'][0]['box']=[0,0,0,0];write_json(cpath,c)
-        self.assertFalse(check(self.output)['ok'])
+        self.assertFalse(check(self.output,strict=False)['ok'])
         self.generate()
         outline=self.root/'outline.md';outline.write_text(outline.read_text().replace('起草','重新起草')+'\n')
-        self.assertFalse(check(self.output)['ok'])
+        self.assertFalse(check(self.output,strict=False)['ok'])
 
     def test_page_cache_and_change_manifest_only_mark_changed_page(self):
         self.generate();keys=page_keys(self.output)

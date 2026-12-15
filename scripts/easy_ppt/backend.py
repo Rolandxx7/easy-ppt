@@ -12,6 +12,8 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 from vendor.slide_maker_flat import _flat
 
+STRICT_MARK = 'easy-ppt-discipline'  # followed by: enforced | preview | off
+
 
 def emu(px):
     return round(px*914400/96)
@@ -77,8 +79,14 @@ def native_form(name):
     return MSO_SHAPE[key]
 
 
-def build(scenes, theme, output):
+def build(scenes, theme, output, discipline=None):
+    """Write native slides; ``discipline`` records the gate state in the file's own metadata.
+
+    The keyword travels with the PPTX, so a later check can tell whether the file was
+    produced under the visual-discipline gate without trusting any side file.
+    """
     prs=Presentation()
+    if discipline:prs.core_properties.keywords=STRICT_MARK+' '+discipline
     prs.slide_width=emu(1280); prs.slide_height=emu(720)
     for scene in scenes:
         page_theme=scene.get('page_style',theme)
@@ -165,3 +173,10 @@ def build(scenes, theme, output):
             shape.name=node['id']
             _flat(shape)
     prs.save(output)
+
+
+def discipline_state(pptx):
+    """Read the gate state a PPTX was built with (None when the mark is absent)."""
+    from pptx import Presentation as _open
+    words=(_open(str(pptx)).core_properties.keywords or '').split()
+    return words[words.index(STRICT_MARK)+1] if STRICT_MARK in words and words.index(STRICT_MARK)+1<len(words) else None

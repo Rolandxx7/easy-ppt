@@ -167,9 +167,9 @@ class NestedRegionsTest(unittest.TestCase):
         with redirect_stdout(StringIO()),redirect_stderr(StringIO()),patch('make_style_samples.publish',side_effect=publish):
             self.assertEqual(samples([str(self.source),'--page','1','--directions',str(directions),'--output-dir',str(out)]),0)
             self.assertEqual(confirm([str(self.source),'--index',str(out/'sample-index.json'),'--option','A','--evidence','Synthetic test-only regional candidate selection.']),0)
-            self.assertEqual(generate([str(self.source),'--output',str(self.deck)]),0)
+            self.assertEqual(generate([str(self.source),'--output',str(self.deck),'--no-strict']),0)
         selected=read_input(self.source)['pages'][0];self.assertEqual(selected['compose']['regions'],alternate);self.assertFalse(selected['page_style']['footer'])
-        self.assertTrue(check(self.deck,require_full=True)['ok'])
+        self.assertTrue(check(self.deck,require_full=True,strict=False)['ok'])
         expected=read_json(out/'A'/'sample.contract.json')['scenes'][0];actual=read_json(self.deck.with_suffix('.contract.json'))['scenes'][0];self.assertEqual(expected,actual)
     def test_cover_content_ending_roles_have_independent_actual_style(self):
         raw=copy.deepcopy(self.raw);raw['style']['roles']={'cover':{'background':'142033','ink':'FFFFFF','muted':'D9DFEA','accent':'92D7FF','panel':'26374D','rule':'587084','footer':False,'title_px':64},'ending':{'title_px':60,'footer':False}}

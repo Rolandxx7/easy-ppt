@@ -80,7 +80,7 @@ class PreviewRoutingTest(unittest.TestCase):
                                   '--sample',str(folder/'B/sample.lock.json'),
                                   '--evidence','synthetic reference selection']), 0)
         self.assertEqual(read_json(source)['style_selection']['preview_renderer'], selected['preview_renderer'])
-        self.assertEqual(build([str(source),'--output',str(self.deck)]), 0)
+        self.assertEqual(build([str(source),'--output',str(self.deck),'--no-strict']), 0)
         args = [str(self.deck),'--output-dir',str(self.out),'--contact-sheet']
         with patch.dict(os.environ, EASY_PPT_HOST_RENDERER='other-host'):
             self.assertEqual(preview(args), 2)

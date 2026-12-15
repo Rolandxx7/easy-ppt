@@ -168,7 +168,7 @@ class DesignPlanningTest(unittest.TestCase):
         path=self.base/'content.json';style=self.base/'style.md';style.write_text(style_document('editorial'))
         self.raw['style']='style.md';write_json(path,self.raw);deck=self.base/'sample.pptx'
         self.assertEqual(build_main([str(path),'--pages','2','--output',str(deck)]),0)
-        self.assertTrue(check(deck)['ok']);self.assertFalse(check(deck,require_full=True)['ok'])
+        self.assertTrue(check(deck,strict=False)['ok']);self.assertFalse(check(deck,require_full=True,strict=False)['ok'])
         style.write_text(style.read_text().replace('"comfortable"','"dense"'))
         self.assertFalse(check(deck)['ok'])
 

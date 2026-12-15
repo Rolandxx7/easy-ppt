@@ -118,9 +118,9 @@ class AuthoredCanvasTest(unittest.TestCase):
         second=copy.deepcopy(value['pages'][0]);second['id']='P2';second['canvas']['objects'][1].update(ref='P2.title',text='A second page')
         second['canvas']['objects'][2]['box'][0]=64;second['canvas']['objects'][3]['box']=[6,42,45,22]
         second['design']['visual']['refs']=['P2.title',1];value['pages'][1]=second;write_input(self.input,value)
-        with redirect_stdout(StringIO()),redirect_stderr(StringIO()):self.assertEqual(generate([str(self.input),'--output',str(self.deck)]),0)
+        with redirect_stdout(StringIO()),redirect_stderr(StringIO()):self.assertEqual(generate([str(self.input),'--output',str(self.deck),'--no-strict']),0)
         from check_deck import check
-        self.assertTrue(check(self.deck,require_full=True)['ok'])
+        self.assertTrue(check(self.deck,require_full=True,strict=False)['ok'])
         self.assertEqual(read_input(self.input)['style_selection'],choice)
         self.assertEqual((self.root/value['approved_sample']).read_bytes(),lock)
         self.assertEqual(len(Presentation(self.deck).slides),2)
@@ -135,6 +135,62 @@ class AuthoredCanvasTest(unittest.TestCase):
         with redirect_stdout(StringIO()),redirect_stderr(StringIO()),patch('make_style_samples.publish',side_effect=publish):
             self.assertEqual(samples([str(self.input),'--page','1','--directions',str(directions),'--output-dir',str(out)]),0)
             self.assertEqual(confirm([str(self.input),'--index',str(out/'sample-index.json'),'--option','A','--evidence','Synthetic authoring fixture only.']),0)
-            self.assertEqual(generate([str(self.input),'--output',str(self.deck)]),0)
+            self.assertEqual(generate([str(self.input),'--output',str(self.deck),'--no-strict']),0)
         self.assertEqual(read_input(self.input)['pages'][0]['canvas'],proposal)
         self.assertEqual(read_json(out/'A/sample.contract.json')['scenes'],read_json(self.deck.with_suffix('.contract.json'))['scenes'])
+
+
+class DefaultGateTest(unittest.TestCase):
+    """The visual-discipline gate is on unless --no-strict is passed, and that state is provable."""
+    setUp=AuthoredCanvasTest.setUp
+
+    def approved(self):
+        from check_deck import check,verify_report,main as check_main
+        write_input(self.input,self.raw)
+        out=self.root/'gate-sample'
+        def publish(folder,source,index,*_):write_json(folder/'sample-index.json',index);return 0
+        with redirect_stdout(StringIO()),redirect_stderr(StringIO()),patch('make_style_samples.publish',side_effect=publish):
+            self.assertEqual(samples([str(self.input),'--page','1','--languages','editorial','--output-dir',str(out)]),0)
+            self.assertEqual(confirm([str(self.input),'--index',str(out/'sample-index.json'),'--option','A','--evidence','Synthetic global-style choice for this fixture only.']),0)
+        return check,verify_report,check_main
+
+    def run_build(self,*extra):
+        with redirect_stdout(StringIO()),redirect_stderr(StringIO()) as err:
+            code=generate([str(self.input),'--output',str(self.deck),*extra])
+        return code,err.getvalue()
+
+    def test_gate_runs_without_any_flag_and_writes_its_state_into_contract_and_file(self):
+        from easy_ppt.backend import discipline_state
+        write_input(self.input,self.raw)
+        # No image plan in the manuscript: the default build refuses before writing,
+        # and the gate runs ahead of every other delivery rule.
+        code,err=self.run_build();self.assertEqual(code,2);self.assertIn('image-plan-missing',err);self.assertFalse(self.deck.exists())
+        (self.root/'outline.md').write_text('配图：无（测试环境没有生图能力）\n## P1 A concrete claim\n42 samples retain their origin and limitations.\n')
+        check,verify_report,_=self.approved()
+        code,err=self.run_build();self.assertEqual(code,0,err)
+        self.assertEqual(read_json(self.deck.with_suffix('.contract.json'))['discipline'],'enforced')
+        self.assertEqual(discipline_state(self.deck),'enforced')
+        report=check(self.deck,require_full=True);self.assertTrue(report['ok'],report['errors'])
+        self.assertEqual(report['discipline'],'enforced');self.assertTrue(report['strict'])
+        path=self.root/'report.json';write_json(path,report)
+        self.assertEqual(verify_report(path)[0],True)
+
+    def test_rebuild_without_the_gate_is_rejected_even_with_an_older_report(self):
+        from easy_ppt.backend import discipline_state
+        check,verify_report,_=self.approved()
+        (self.root/'outline.md').write_text('配图：无（测试环境没有生图能力）\n## P1 A concrete claim\n42 samples retain their origin and limitations.\n')
+        self.assertEqual(self.run_build()[0],0);write_json(self.root/'report.json',check(self.deck,require_full=True))
+        code,err=self.run_build('--no-strict');self.assertEqual(code,0,err)
+        self.assertEqual(read_json(self.deck.with_suffix('.contract.json'))['discipline'],'off')
+        self.assertEqual(discipline_state(self.deck),'off')
+        report=check(self.deck,require_full=True)
+        self.assertFalse(report['ok']);self.assertTrue(any('门禁' in e for e in report['errors']),report['errors'])
+        # Opting out of strict on the check restores the previous behaviour entirely.
+        self.assertTrue(check(self.deck,require_full=True,strict=False)['ok'])
+        # The report written for the gated file no longer describes the file on disk.
+        ok,reason=verify_report(self.root/'report.json');self.assertFalse(ok);self.assertIn('重新生成',reason)
+
+    def test_single_page_preview_is_exempt_but_marked_as_not_a_delivery(self):
+        check,_,_=self.approved()
+        code,err=self.run_build('--pages','1');self.assertEqual(code,0,err)
+        self.assertEqual(read_json(self.deck.with_suffix('.contract.json'))['discipline'],'preview')

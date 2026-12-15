@@ -24,6 +24,8 @@ def source_units(path):
 
     A title may be in ## P1 Heading or 标题：. Unlabelled paragraphs, bullets and
     table rows are body units. Leads are optional; no empty field is synthesized.
+    ``配图：`` is an image brief for the host, not on-screen copy: it is stored as
+    ``P1.image`` and never becomes a body unit.
     """
     text = Path(path).read_text(encoding='utf-8-sig')
     units, page, field, body = {}, None, None, 0
@@ -37,9 +39,9 @@ def source_units(path):
             continue
         if not page:
             continue
-        m = re.match(r'^\s*(?:\*\*)?(标题|导语|正文)(?:\*\*)?\s*[：:]\s*(.*)$', line)
+        m = re.match(r'^\s*(?:\*\*)?(标题|导语|正文|配图)(?:\*\*)?\s*[：:]\s*(.*)$', line)
         if m:
-            field = {'标题': 'title', '导语': 'lead', '正文': 'body'}[m[1]]
+            field = {'标题': 'title', '导语': 'lead', '正文': 'body', '配图': 'image'}[m[1]]
             line = m[2]
         else:
             field='body'
@@ -65,7 +67,8 @@ def numbers(text):
 
 def check_coverage(page, units, visible):
     pid = page['id']
-    expected = {k for k in units if k.split('.')[0] == pid}
+    # Image briefs are instructions to the host, not information that must appear on screen.
+    expected = {k for k in units if k.split('.')[0] == pid and not k.endswith('.image')}
     refs = set()
     def walk(x):
         if isinstance(x, dict):

@@ -244,4 +244,4 @@ def source_draft(outline,units):
     """Inventory source units without prematurely selecting a content relation."""
     ids=sorted({k.split('.')[0] for k in units},key=lambda x:int(x[1:]))
     return {'version':3,'outline':str(outline),'style':{'language':'editorial','density':'comfortable'},
-            'style_selection':{'status':'pending'},'pages':[{'id':pid,'draft':{'sources':[{'ref':k,'text':v} for k,v in units.items() if k.startswith(pid+'.')]},'design':{'status':'pending'}} for pid in ids]}
+            'style_selection':{'status':'pending'},'pages':[{'id':pid,'draft':{'sources':[{'ref':k,'text':v} for k,v in units.items() if k.startswith(pid+'.') and not k.endswith('.image')]},'design':{'status':'pending'}} for pid in ids]}

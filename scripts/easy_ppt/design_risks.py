@@ -113,6 +113,17 @@ def scene_risks(scene):
         if '.graph.node.' in note['id'] or len(note['text'])<20:continue
         matches=[n for n in labels if len(n['text'])>=2 and n['text'] in note['text']]
         if len(matches)>=3:add('diagram-text-repeat','说明重复了多个图内标签，请核对图文分工',[note['id']]+[n['id'] for n in matches],{'matched_labels':len(matches)})
+    # A large decorative outline holding nothing is legal (covers may frame the title
+    # area) but often is a leftover box. It is a looking cue, never a failure. Checked
+    # before the early return: a cover can consist of little besides such a frame.
+    from easy_ppt.visual_discipline import EMPTY_FRAME_SHARE
+    held=[o for o in scene['nodes'] if o['kind']!='line' and not o.get('decorative')]
+    def holds_anything(n):
+        x,y,w,h=n['box']
+        return any(x<=o['box'][0]+o['box'][2]/2<=x+w and y<=o['box'][1]+o['box'][3]/2<=y+h for o in held)
+    frames=[n['id'] for n in scene['nodes'] if n.get('decorative') and n['kind'] in ('shape','vector') and '.furniture.' not in n['id']
+            and n['box'][2]*n['box'][3]>=EMPTY_FRAME_SHARE*1280*720 and (n.get('line') or not n.get('fill')) and not holds_anything(n)]
+    if frames:add('decorative-frame','大号空白装饰线框：看实际页图核对它的构图作用，没有作用就删除',frames,{'frames':len(frames)})
     if not nodes:return risks
     area=scene.get('body_area') or [64,140,1152,514];x,y,w,h=area
     weights=[max(0,n['box'][2]*n['box'][3]) for n in nodes];total=sum(weights)
@@ -236,7 +247,7 @@ def actual_risks(pptx,scenes):
                 if kind=='text':
                     sizes=[r.font.size.pt/.75 for p in shape.text_frame.paragraphs for r in p.runs if r.font.size]
                     node.update(text=shape.text,size=max(sizes or [25]))
-                for key in ('component','text_role','decorative','overlay_on'):
+                for key in ('component','text_role','decorative','overlay_on','fill','line'):
                     if shape.name in by_name and key in by_name[shape.name]:node[key]=by_name[shape.name][key]
                 page['nodes'].append(node)
         collect(slide.shapes);actual.append(page)

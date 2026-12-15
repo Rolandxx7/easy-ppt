@@ -2,7 +2,7 @@
 
 这份文档处理一类具体问题：设计说明写了「用图形、要有一致版式、突出重点」，实际画面却仍是文字卡片墙。原因是这些说明停留在描述层，模型可以绕开。视觉纪律把它们变成**声明 + 校验**的结构：模型先声明本页的载体、锚点与全稿母题，程序在写文件前核对声明是否真实落地。
 
-视觉纪律通过 `--strict` 启用。Skill 的交付命令默认带 `--strict`：对照两份同题成品的结论是，不加 `--strict` 时检查报告已经指出文字墙、连续同构图等问题，文件仍照常交付，模型没有回头修改。试制单页或用户明确只要草稿时去掉该参数，四项契约退回 review 提示。通过检查不表示画面好看，只表示这些结构约束已经落实。
+视觉纪律门禁**默认开启**：`build_deck.py` 与 `check_deck.py` 不加任何参数就会执行，`--no-strict` 是唯一关闭方式。对照两份同题成品的结论是，只靠命令示例里写 `--strict` 时，模型重建成品会去掉该参数，检查报告对应的是旧稿，文件照常交付。现在门禁状态（enforced / preview / off）写进 contract 和 PPTX 文件的元数据，交付检查（`--require-full`）拒绝未经门禁生成的成品；检查报告记录成品的 SHA-256，成品重新生成后旧报告即失效（`check_deck.py --verify-report`）。通过检查不表示画面好看，只表示这些结构约束已经落实。
 
 ## 四项契约
 
@@ -39,7 +39,22 @@
 
 ### 4b. 字阶下限（type scale floor）
 
-对象 `size` 可以低于 style 中的全局字阶，且此前没有任何限制；一份把 `body_px` 设为 22 的稿子里出现 18px 正文，就是这样来的。strict 模式核对每个正文、标签、导语和标题对象的字号不低于本稿对应角色字阶的 85%，不满足时判定 `type-undersized`。修正方式是放大对象或重排，不是缩小文字。
+对象 `size` 可以低于 style 中的全局字阶，且此前没有任何限制；一份把 `body_px` 设为 22 的稿子里出现 18px 正文，就是这样来的。门禁核对每个正文、标签、导语和标题对象的字号不低于本稿对应角色字阶的 85%，不满足时判定 `type-undersized`。说明文字（caption）和代码没有 style 级字阶，按引擎自身的常规字阶折算：caption 不低于约 14px，code 不低于约 16px——3.10.1 的一稿里出现过 12px（9pt）的说明文字。修正方式是放大对象或重排，不是缩小文字。
+
+### 4c. 空轮廓（empty frame）
+
+面积不小于页面 2% 的 shape 或 path，如果里面没有任何文字或图形，判定 `frame-empty`。一个声明了来源、却被声明为有意义对象的空线框，能通过其余所有契约（它是 vector，甚至算图形载体），但在读者眼里只是一个来历不明的方框。有意为之的轮廓、色块和装饰须标 `decorative: true`。这条检查不依赖网格，封面、章节、结尾页同样执行。
+
+标了 decorative 的大号空线框不会被阻断（封面常用线框组织标题区），但会在风险报告里以 `decorative-frame` 提示，看实际页图时核对它的构图作用。
+
+### 4d. 配图安排（image plan）
+
+配图由宿主负责，所以文稿必须写明要哪些图。outline.md 在某页下写 `配图：画什么`，表示这一页需要图片；全稿不配图时在首页之前写 `配图：无（原因）`。
+
+- 文稿里没有任何配图说明：判定 `image-plan-missing`。
+- 某页写了配图，画面却没有 `image` 对象：判定 `image-unfulfilled`。
+
+`配图：` 行是给宿主的取图说明，不是上屏文字：它保存为来源单元 `P1.image`，不计入正文，也不要求出现在画面上。
 
 ### 5. 连续同构图（repeated composition）
 
@@ -74,23 +89,25 @@
 
 ### 4. strict 门禁位置
 
-三项契约在 `compile_deck` 之后、`build()` 写 PPTX 之前核对：
+各契约在 `compile_deck` 之后、`build()` 写 PPTX 之前核对，默认执行：
 
 ```bash
-python scripts/build_deck.py style.md --output out.pptx --strict
-python scripts/check_deck.py out.pptx --require-full --strict
+python scripts/build_deck.py style.md --output out.pptx
+python scripts/check_deck.py out.pptx --require-full --report out.check.json
+python scripts/check_deck.py --verify-report out.check.json
 ```
 
-- 不通过时 `build_deck` 抛错，不生成文件；单页候选预览（`--pages`）豁免，以便先做样板。
-- `check_deck --strict` 把同样的错误并入交付检查的 errors。
-- 不带 `--strict` 时这些契约不产生阻断，`design_risks` 的提示照常输出，行为与旧版一致。
+- 不通过时 `build_deck` 抛错，不生成文件；单页候选预览（`--pages` 选一页）豁免，以便先做样板，但该文件的 contract 与元数据记为 `preview`，交付检查拒绝把它当成品。
+- 生成时门禁状态写入 contract（`discipline`）和 PPTX 关键字（`easy-ppt-discipline enforced`）。`check_deck --require-full` 默认同时要求这两处都是 `enforced`，并重新执行全部契约。
+- `--no-strict` 显式关闭：生成不阻断，contract 记为 `off`；检查命令同时加 `--no-strict` 时恢复旧行为（只输出 `design_risks` 提示）。只在用户明确只要草稿时使用。
+- 检查报告记录成品文件的 SHA-256。成品重新生成后，旧报告与当前文件不一致，`--verify-report` 报告失效。
 
 门禁必须在生成动作中阻断才有效——事后检查只能报告问题，不能阻止已经写出的文件被交付。
 
 ## 与 design_risks 的分工
 
-`design_risks` 的项（orphan-line、dense-region、text-wall、flat-sequence、faint-container 等）是**可观察提示**，severity 固定为 review，用于「看图时该核对什么」。`faint-container` 指出底色与页面背景几乎相同、又没有轮廓的容器：它们在画面上看不出来，等于文字悬空。视觉纪律的项是**结构契约**，`--strict` 后 severity 为 blocking，用于「没做到就不许写文件」。两者读的都是声明与编译期原生对象，都不判定审美，也都不从成品反推设计。
+`design_risks` 的项（orphan-line、dense-region、text-wall、flat-sequence、faint-container、decorative-frame 等）是**可观察提示**，severity 固定为 review，用于「看图时该核对什么」。`faint-container` 指出底色与页面背景几乎相同、又没有轮廓的容器：它们在画面上看不出来，等于文字悬空。视觉纪律的项是**结构契约**，默认为 blocking，用于「没做到就不许写文件」。两者读的都是声明与编译期原生对象，都不判定审美，也都不从成品反推设计。
 
 ## 仍不保证什么
 
-通过视觉纪律只能证明这些事：图形载体达到正文尺度并承载内容（图标和只有名称的面板不算）、锚点真实落地、母题坐标被复用、字阶未被压低、连续页构图有意区分、门禁在写文件前执行。它不证明关系含义正确、文字没有裁切、版面视觉平衡——这些仍须看实际渲染页面。程序不签发审美通过。
+通过视觉纪律只能证明这些事：图形载体达到正文尺度并承载内容（图标和只有名称的面板不算）、锚点真实落地、母题坐标被复用、字阶未被压低（含说明文字）、没有来历不明的空轮廓、连续页构图有意区分、文稿要求的配图确实落在画面上、门禁在写文件前执行。它不证明关系含义正确、文字没有裁切、版面视觉平衡——这些仍须看实际渲染页面。程序不签发审美通过。

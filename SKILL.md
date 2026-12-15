@@ -5,7 +5,7 @@ license: MIT
 allowed-tools:
   - Bash(python*scripts/*)
 metadata:
-  version: "3.10.1"
+  version: "3.10.2"
   compatibility: "宿主中立，Python 3.9+，原生对象使用 python-pptx/Pillow。实际页图优先宿主导出；本地需要 LibreOffice/Poppler 与可用中文字体。不依赖其他 Skill、指定模型或在线服务。"
 ---
 
@@ -21,7 +21,7 @@ metadata:
 
 ## ① 整理并确认逐页详细文稿
 
-在对话中按页给出完整详细文稿，集中修改与确认；已有文稿确认或文稿组织自主授权时沿用。长稿可分批展示，全文可见后集中确认，不逐页审批。默认标题页计入总页数；没有用途的导语不写，不编造事实、数值、身份或场合。并列的要点不只写名称：每一项带一句说明它是什么、为何重要或何时适用，说明只来自材料或已确认事实，材料不足时如实标注或询问。此阶段只处理每页要传达的信息、事实、结论、逻辑、必要限定和页面安排。
+在对话中按页给出完整详细文稿，集中修改与确认；已有文稿确认或文稿组织自主授权时沿用。长稿可分批展示，全文可见后集中确认，不逐页审批。默认标题页计入总页数；没有用途的导语不写，不编造事实、数值、身份或场合。并列的要点不只写名称：每一项带一句说明它是什么、为何重要或何时适用，说明只来自材料或已确认事实，材料不足时如实标注或询问。适合用图像表达的页（封面、场景或情绪页等）在文稿里加一行 `配图：画什么`，随文稿一起确认，不单独提问；用户已有产品截图、Logo 等素材时优先写明使用该素材。此阶段只处理每页要传达的信息、事实、结论、逻辑、必要限定和页面安排。
 
 文稿尚未确认且没有文稿自主决定授权时，继续完善并集中确认完整文稿。不要在确认前推荐风格、要求选择风格或展示页面排版；用户提前提供的风格参考先保留，文稿确认后再处理，不要求重复上传。
 
@@ -54,7 +54,7 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 
 每个容器和每张卡片里都要有内容。只放了名称的面板在画面上就是空卡片，检查器也不把它算作图形载体；并列的要点要在文稿里写清说明，页面才有东西可放。
 
-配图由宿主负责，引擎不找图。封面或适合用图像表达的正文页，由你用当前可用的生图或图片检索能力取得与全局风格一致的插画或照片，保存到主题的 `style-assets/`，在 canvas 里用 `image` 对象引用。生成图里不要出现文字；真实人物、产品和数据截图不能用虚构图片代替。当前没有可用的生图或检索能力时如实说明，改用原生图形承担，不中断生成。
+配图由宿主负责，引擎不找图。保存已确认文稿时把每页的 `配图：` 行原样写入 outline.md；全稿不配图时在首页之前写一行 `配图：无（原因）`。出稿前对每一行配图说明，用当前可用的生图或图片检索能力取得与全局风格一致的插画或照片（或使用用户提供的素材），保存到主题的 `style-assets/`，在 canvas 里用 `image` 对象引用。生成图里不要出现文字；真实人物、产品和数据截图不能用虚构图片代替。当前没有可用的生图或检索能力时如实说明，把原因写进 `配图：无（原因）`，改用原生图形承担，不中断生成。
 
 数字与西文可以用第二款字体。先运行 `python scripts/plan_deck.py --fonts` 查看本机实际可用的字体，再用 `display_font` 或单个文字对象的 `font` 指定；只含西文字形的字体不会影响同一行里的中文。
 
@@ -62,7 +62,7 @@ python scripts/confirm_style.py 主题/style.md --text --name "本次已选方�
 
 设计只维护一份 **style.md**：全局视觉参数、逐页内容来源、构思依据和实际画面都在其中；已确认内容留在 outline.md。[单一文档](references/design-document.md)说明执行块格式。普通 Markdown 描述不能替代实际对象；改 message/basis 本身不会改变画面。
 
-把「用图形、版式一致、突出重点」从说明变成会被核对的决策：按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif，交付时用 `build_deck.py --strict` / `check_deck.py --strict` 在写文件前阻断未落实的页。图标不论大小都只作标识，不算图形载体；没有连线的面板要承载至少 16 字的内容才算；连续三页同构图、对象字号低于本稿字阶 85% 同样阻断。试制单页或明确只要草稿时可去掉 `--strict`，此时这些项只作提示。
+把「用图形、版式一致、突出重点」从说明变成会被核对的决策：按[视觉纪律](references/visual-discipline.md)在逐页 design 声明 carrier 与 anchor、在 style 声明 motif。`build_deck.py` 与 `check_deck.py` **默认开启**视觉纪律门禁，在写文件前阻断未落实的页；门禁状态写进 contract 和 PPTX 文件本身，交付检查会拒绝未经门禁生成的成品，重建成品后旧检查报告自动失效。图标不论大小都只作标识，不算图形载体；没有连线的面板要承载至少 16 字的内容才算；连续三页同构图、对象字号低于本稿字阶 85%（说明文字低于约 14px）、大面积空轮廓、文稿写了配图却没有任何 image 对象，同样阻断。只有用户明确只要草稿时才加 `--no-strict`，并告知该稿未经门禁。
 
 ```bash
 python scripts/plan_deck.py --native-catalog
@@ -74,13 +74,14 @@ python scripts/plan_deck.py --fonts
 ## 生成整稿，查看后修正
 
 ```bash
-python scripts/build_deck.py 主题/style.md --preflight --strict
-python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx --strict
-python scripts/check_deck.py 主题/演示标题.pptx --require-full --strict --report 主题/check-report.json
+python scripts/build_deck.py 主题/style.md --preflight
+python scripts/build_deck.py 主题/style.md --output 主题/演示标题.pptx
+python scripts/check_deck.py 主题/演示标题.pptx --require-full --report 主题/check-report.json
+python scripts/check_deck.py --verify-report 主题/check-report.json
 python scripts/render_pptx_preview.py 主题/演示标题.pptx --contact-sheet
 ```
 
-由智能体后台运行，不让用户代跑。导出成品页图前按[预览环境](references/preview-runtime.md)确认工具；优先宿主实际导出，其次本地 LibreOffice/Poppler。Windows 后台执行沿用宿主无窗口路径。
+由智能体后台运行，不让用户代跑。每次重建成品后都重新运行检查；`--verify-report` 确认报告对应的正是当前成品文件，不通过就不能把该报告作为交付依据。导出成品页图前按[预览环境](references/preview-runtime.md)确认工具；优先宿主实际导出，其次本地 LibreOffice/Poppler。Windows 后台执行沿用宿主无窗口路径。
 
 已有全局选择后直接设计、生成与检查，不再追加“是否开始生成”或逐页设计审批；授权范围内的技术修正由模型完成。
 

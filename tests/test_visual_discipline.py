@@ -227,6 +227,62 @@ class VisualDisciplineTests(unittest.TestCase):
         nodes[1]['line'] = 'CCD5E3'
         self.assertNotIn('faint-container', {r['code'] for r in scene_risks(scene)})
 
+    # --- 3.10.1 deck: a 9pt caption, an unexplained empty frame and zero images all passed --strict ---
+
+    def test_caption_and_code_have_a_floor_too(self):
+        style = {'page_role': 'content', 'title_px': 40, 'body_px': 22, 'label_px': 26}
+        def scene(size):
+            nodes = [title(),
+                     {'id': 'P1.canvas.big', 'kind': 'text', 'text': '34', 'text_role': 'display', 'box': [64, 200, 300, 120], 'size': 96},
+                     {'id': 'P1.canvas.note', 'kind': 'text', 'text': '数据来源：年度报告', 'text_role': 'caption', 'box': [400, 200, 500, 40], 'size': size}]
+            s = content_page(nodes=nodes); s['page_style'] = style; return s
+        self.assertEqual([i['evidence']['size'] for i in scene_discipline(scene(12)) if i['code'] == 'type-undersized'], [12])
+        self.assertFalse([i for i in scene_discipline(scene(14)) if i['code'] == 'type-undersized'])
+
+    def test_large_outline_that_holds_nothing_is_an_empty_frame(self):
+        frame = {'id': 'P1.canvas.frame1', 'kind': 'vector', 'box': [794, 29, 461, 245]}  # 62,4,36,34% of the page
+        label = {'id': 'P1.canvas.name', 'kind': 'text', 'text': '产品名', 'box': [896, 100, 200, 60], 'size': 24}
+        for role in ('cover', 'content'):
+            codes = {i['code'] for i in scene_discipline(content_page(nodes=[title(), frame], role=role))}
+            self.assertIn('frame-empty', codes)
+            if role == 'cover':self.assertEqual(codes, {'frame-empty'})  # checked on every page, not only content pages
+            self.assertNotIn('frame-empty', {i['code'] for i in scene_discipline(content_page(nodes=[title(), frame, label], role=role))})
+        marked = dict(frame, decorative=True)
+        self.assertNotIn('frame-empty', {i['code'] for i in scene_discipline(content_page(nodes=[title(), marked], role='cover'))})
+        small = dict(frame, id='P1.canvas.mark', box=[794, 29, 51, 51])
+        self.assertNotIn('frame-empty', {i['code'] for i in scene_discipline(content_page(nodes=[title(), small], role='cover'))})
+        # The real 3.10.1 cover declared the same box decorative: that is legal, so it is a
+        # looking cue in the review report rather than a blocked build.
+        from easy_ppt.design_risks import scene_risks
+        codes = {r['code'] for r in scene_risks(content_page(nodes=[title(), marked], role='cover'))}
+        self.assertEqual(codes, {'decorative-frame'})
+        self.assertNotIn('decorative-frame', {r['code'] for r in scene_risks(content_page(nodes=[title(), dict(marked, fill='accent')], role='cover'))})
+
+    def test_manuscript_image_brief_is_not_body_text(self):
+        import tempfile
+        from easy_ppt.contract import source_units
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'outline.md'
+            path.write_text('## P1 封面\n先写清每页要讲什么。\n配图：深色底上的抽象几何插画，不含文字\n\n## P2 步骤\n- 第一步\n', encoding='utf-8')
+            units = source_units(path)
+        self.assertEqual(units['P1.image'], '深色底上的抽象几何插画，不含文字')
+        self.assertEqual([k for k in units if k.startswith('P1.body.')], ['P1.body.1'])
+        self.assertNotIn('P2.image', units)
+
+    def test_image_plan_must_be_written_down_and_then_fulfilled(self):
+        from easy_ppt.visual_discipline import image_issues
+        cover = content_page('P1', [title()], role='cover')
+        body = content_page('P2', [title()])
+        self.assertEqual([i['code'] for i in image_issues([cover, body], {'P1.title': 'x'})], ['image-plan-missing'])
+        self.assertEqual(image_issues([cover, body], None), [])  # no manuscript supplied: nothing to check
+        self.assertEqual(image_issues([cover, body], {'P1.title': 'x'}, '配图：无（宿主没有生图能力）\n## P1 封面\n'), [])
+        units = {'P1.image': '几何插画', 'P2.image': '无'}
+        self.assertEqual([i['code'] for i in image_issues([cover, body], units)], ['image-unfulfilled'])
+        with_image = content_page('P1', [title(), {'id': 'P1.canvas.photo', 'kind': 'image', 'box': [0, 0, 50, 100]}], role='cover')
+        self.assertEqual(image_issues([with_image, body], units), [])
+        errors = gate_errors([cover, body], units=units)
+        self.assertTrue(any(e.startswith('P1: image-unfulfilled') for e in errors), errors)
+
 
 if __name__ == '__main__':
     unittest.main()

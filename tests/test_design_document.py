@@ -53,11 +53,11 @@ class DesignDocumentTest(unittest.TestCase):
 
     def test_authorization_design_snapshot_and_file_mutation_remain_checked(self):
         deck = self.root / 'result.pptx'
-        self.assertEqual(self.call(build_main, [self.source, '--output', deck])[0], 2)
+        self.assertEqual(self.call(build_main, [self.source, '--output', deck, '--no-strict'])[0], 2)
         self.authorize()
-        code, message = self.call(build_main, [self.source, '--output', deck])
+        code, message = self.call(build_main, [self.source, '--output', deck, '--no-strict'])
         self.assertEqual(code, 0, message)
-        self.assertTrue(check(deck, require_full=True)['ok'])
+        self.assertTrue(check(deck, require_full=True, strict=False)['ok'])
         self.assertEqual(read_json(deck.with_suffix('.contract.json'))['input_snapshot'], read_input(self.source))
         self.assertIn('保留本段设计依据。', self.source.read_text())
         first = prepare(self.source)[3][0]['nodes']
@@ -65,7 +65,7 @@ class DesignDocumentTest(unittest.TestCase):
         value['pages'][0]['design']['layout'] = 'focus-right'
         write_input(self.source, value)
         self.assertNotEqual(first, prepare(self.source)[3][0]['nodes'])
-        self.assertFalse(check(deck, require_full=True)['ok'])
+        self.assertFalse(check(deck, require_full=True, strict=False)['ok'])
         self.assertIn('保留本段设计依据。', self.source.read_text())
 
     def test_pending_design_and_preview_cannot_become_full_delivery(self):
@@ -74,9 +74,9 @@ class DesignDocumentTest(unittest.TestCase):
         write_input(self.source, value)
         self.authorize()
         deck = self.root / 'draft.pptx'
-        self.assertEqual(self.call(build_main, [self.source, '--output', deck])[0], 2)
+        self.assertEqual(self.call(build_main, [self.source, '--output', deck, '--no-strict'])[0], 2)
         self.assertEqual(self.call(build_main, [self.source, '--pages', '1', '--output', deck])[0], 0)
-        self.assertFalse(check(deck, require_full=True)['ok'])
+        self.assertFalse(check(deck, require_full=True, strict=False)['ok'])
 
     def test_duplicate_or_conflicting_sources_are_rejected(self):
         text = self.source.read_text()
@@ -129,9 +129,9 @@ class DesignDocumentTest(unittest.TestCase):
         self.assertEqual(read_input(self.source)['pages'][0]['design'], alternate)
         self.assertIsInstance(read_input(self.source)['style'], dict)
         deck = self.root / 'selected.pptx'
-        code, message = self.call(build_main, [self.source, '--output', deck])
+        code, message = self.call(build_main, [self.source, '--output', deck, '--no-strict'])
         self.assertEqual(code, 0, message)
-        self.assertTrue(check(deck, require_full=True)['ok'])
+        self.assertTrue(check(deck, require_full=True, strict=False)['ok'])
         sample_scene = read_json((candidate.parent / 'sample.contract.json'))['scenes']
         self.assertEqual(sample_scene, read_json(deck.with_suffix('.contract.json'))['scenes'])
 

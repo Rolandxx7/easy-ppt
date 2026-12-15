@@ -55,25 +55,25 @@ class PageDesignTest(unittest.TestCase):
 
     def test_design_changes_actual_geometry_and_is_preserved_in_snapshot(self):
         self.authorize_fixture()
-        code,msg=self.call(generate,[self.source,'--output',self.output]);self.assertEqual(code,0,msg)
+        code,msg=self.call(generate,[self.source,'--output',self.output,'--no-strict']);self.assertEqual(code,0,msg)
         first=read_json(self.output.with_suffix('.contract.json'))
         raw=copy.deepcopy(self.raw);raw['pages'][0]['design']['layout']='focus-right'
         self.save(raw)
-        code,msg=self.call(generate,[self.source,'--output',self.output]);self.assertEqual(code,0,msg)
+        code,msg=self.call(generate,[self.source,'--output',self.output,'--no-strict']);self.assertEqual(code,0,msg)
         second=read_json(self.output.with_suffix('.contract.json'))
         self.assertNotEqual(first['scenes'][0]['nodes'],second['scenes'][0]['nodes'])
         self.assertEqual(second['input_snapshot'],raw)
-        report=check(self.output,require_full=True)
+        report=check(self.output,require_full=True,strict=False)
         self.assertTrue(report['ok'],report);self.assertEqual(report['design_check']['status'],'checked')
         self.assertIn('pending',report['acceptance_scope'])
 
     def test_missing_design_is_draft_only_even_after_visual_authorization(self):
         del self.raw['pages'][0]['design'];self.authorize_fixture()
-        code,msg=self.call(generate,[self.source,'--output',self.output])
+        code,msg=self.call(generate,[self.source,'--output',self.output,'--no-strict'])
         self.assertEqual(code,2);self.assertIn('逐页设计尚未完成',msg);self.assertFalse(self.output.exists())
         code,msg=self.call(generate,[self.source,'--pages','1','--output',self.output])
         self.assertEqual(code,0,msg);self.assertEqual(check(self.output)['design_check']['status'],'missing')
-        self.assertFalse(check(self.output,require_full=True)['ok'])
+        self.assertFalse(check(self.output,require_full=True,strict=False)['ok'])
         draft=scaffold('outline.md',self.units,False)
         self.assertEqual(draft['pages'][0]['design'],{'status':'pending'})
 
@@ -107,10 +107,10 @@ class PageDesignTest(unittest.TestCase):
         p['design']={'message':'真实步骤顺序','layout':'horizontal','visual':{'kind':'diagram','refs':[1,2,3]}}
         self.raw=raw;self.authorize_fixture()
         with patch('visual_contract.check_graphics',wraps=check_graphics) as graphic_check:
-            code,msg=self.call(generate,[self.source,'--output',self.output]);self.assertEqual(code,0,msg)
+            code,msg=self.call(generate,[self.source,'--output',self.output,'--no-strict']);self.assertEqual(code,0,msg)
             self.assertGreater(graphic_check.call_count,0)
             before=graphic_check.call_count
-            self.assertTrue(check(self.output,require_full=True)['ok'])
+            self.assertTrue(check(self.output,require_full=True,strict=False)['ok'])
             self.assertGreater(graphic_check.call_count,before)
 
     def test_bad_geometry_cannot_pass_by_recompiling_the_same_bad_plan(self):
@@ -120,11 +120,11 @@ class PageDesignTest(unittest.TestCase):
         wrong['pages'][0]['design'].pop('focus')
         bad=compile_deck(resolve_content(wrong,self.units),theme,self.units,self.root)[0]
         build(bad,theme,self.output)
-        self.call(generate,[self.source,'--output',self.root/'good.pptx'])
+        self.call(generate,[self.source,'--output',self.root/'good.pptx','--no-strict'])
         contract=read_json((self.root/'good.pptx').with_suffix('.contract.json'))
         contract['scenes']=bad;write_json(self.output.with_suffix('.contract.json'),contract)
         with patch('check_deck.prepare',return_value=(spec,outline,theme,bad,warnings)):
-            report=check(self.output,require_full=True)
+            report=check(self.output,require_full=True,strict=False)
         self.assertFalse(report['ok']);self.assertTrue(report['design_check']['errors'])
         self.assertTrue(any('焦点' in e for e in report['design_check']['errors']))
 
